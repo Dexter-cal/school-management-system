@@ -410,18 +410,67 @@ def generate_student_credential_pdf(student_name, student_username, student_pass
     return buffer
 
 
-def generate_payment_receipt_pdf(payment, school_name="Bitende Junior School"):
+def amount_in_ugx_words(amount):
+    """Convert an amount to words for receipts: 120000 -> 'One Hundred Twenty Thousand Shillings Only'."""
+    try:
+        n = int(round(float(amount)))
+    except (TypeError, ValueError):
+        return ''
+    if n < 0:
+        return 'Negative amount'
+    ones = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+            'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen']
+    tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety']
+    scales = [(1_000_000_000, 'Billion'), (1_000_000, 'Million'), (1_000, 'Thousand'), (100, 'Hundred')]
+
+    def to_words(x):
+        if x < 20:
+            return ones[x]
+        if x < 100:
+            return tens[x // 10] + ('' if x % 10 == 0 else ' ' + ones[x % 10])
+        for value, name in scales:
+            if x >= value:
+                head = to_words(x // value)
+                rest = x % value
+                return head + ' ' + name + ('' if rest == 0 else ' ' + to_words(rest))
+        return ones[x]
+
+    if n == 0:
+        return 'Zero Shillings Only'
+    return to_words(n) + ' Shillings Only'
+
+
+def _branding_school_name(default='Bitende Junior School'):
+    """Read the school name saved under SystemSetting key 'school_branding'."""
+    try:
+        from .models import SystemSetting
+        obj = SystemSetting.objects.filter(key='school_branding').first()
+        data = obj.value if obj else None
+        name = ((data or {}) or {}).get('school_name') or ''
+        if str(name).strip():
+            return str(name).strip()
+    except Exception:
+        pass
+    return default
+
+
+def generate_payment_receipt_pdf(payment, school_name=None):
     """
-    Minimal PDF receipt generator for finance/parents.
+    Receipt PDF for finance/parents: amount in words, human-readable dates,
+    term/academic-year line, and the school name from saved branding settings.
     """
+    if not school_name:
+        school_name = _branding_school_name()
     buffer = BytesIO()
     p = canvas.Canvas(buffer, pagesize=letter)
 
     p.setFont('Helvetica-Bold', 20)
-    p.drawCentredString(letter[0] / 2, 750, f"{school_name} - Payment Receipt")
+    p.drawCentredString(letter[0] / 2, 750, f"{school_name}")
+    p.setFont('Helvetica-Bold', 14)
+    p.drawCentredString(letter[0] / 2, 728, "Payment Receipt")
 
     p.setFont('Helvetica', 12)
-    y = 705
+    y = 700
     line = 18
 
     def row(label, value):
@@ -433,23 +482,34 @@ def generate_payment_receipt_pdf(payment, school_name="Bitende Junior School"):
         y -= line
 
     stu = getattr(payment, 'student', None)
-    row("Receipt Number", getattr(payment, 'receipt_number', None) or "-")
     received_at = getattr(payment, 'received_at', None)
-    row("Date", received_at.strftime('%Y-%m-%d %H:%M') if received_at else "-")
+    row("Receipt Number", getattr(payment, 'receipt_number', None) or "-")
+    row("Date", received_at.strftime('%d %b %Y, %H:%M') if received_at else "-")
     row("Student", f"{getattr(stu, 'first_name', '')} {getattr(stu, 'last_name', '')}".strip() if stu else "-")
     row("Student ID", getattr(stu, 'student_id', None) if stu else "-")
-    row("Amount (UGX)", f"UGX {float(payment.amount):,.2f}" if getattr(payment, 'amount', None) is not None else "-")
+    if stu and getattr(stu, 'current_class', None):
+        row("Class", f"{stu.current_class.level}{('-' + str(stu.section)) if stu.section else ''}")
+    term_number = getattr(payment, 'term_number', None)
+    academic_year = getattr(payment, 'academic_year', None)
+    if term_number and academic_year:
+        row("Paid For", f"Term {term_number} school fees, {academic_year}")
+    row("Amount (UGX)", f"UGX {float(payment.amount):,.0f}" if getattr(payment, 'amount', None) is not None else "-")
+    words = amount_in_ugx_words(getattr(payment, 'amount', None))
+    if words:
+        row("Amount in words", words)
     row("Method", getattr(payment, 'method', None))
     row("Reference", getattr(payment, 'reference', None))
     row("Status", getattr(payment, 'status', None))
+    row("Received By", getattr(getattr(payment, 'received_by', None), 'username', None))
     row("Approved By", getattr(getattr(payment, 'approved_by', None), 'username', None))
     approved_at = getattr(payment, 'approved_at', None)
-    row("Approved At", approved_at.strftime('%Y-%m-%d %H:%M') if approved_at else "-")
+    if approved_at:
+        row("Approved At", approved_at.strftime('%d %b %Y, %H:%M'))
 
     # Footer
     p.setFont('Helvetica', 10)
     p.setFillColor(colors.grey)
-    p.drawString(90, 80, "This receipt is system-generated.")
+    p.drawString(90, 80, "This receipt is system-generated. Keep it safe as proof of payment.")
     p.setFillColor(colors.black)
 
     p.showPage()

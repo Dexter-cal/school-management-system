@@ -1,4 +1,4 @@
-﻿{% load static %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -516,6 +516,7 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
     <div id="forgot-form" style="display:none">
       <div class="form-field"><label>Email or Phone</label><input class="form-input" id="fp-identifier" type="text" placeholder="0701234567 or name@gmail.com"></div>
       <button class="login-btn" type="button" id="fp-send-btn" onclick="requestPasswordReset()">Send Reset Code <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button>
+      <div class="sub" style="margin-top:10px;text-align:center">No code after a few minutes? Ask the school office to reset your account, or press Send Reset Code again.</div>
       <div id="fp-step2" style="display:none;margin-top:14px">
         <div class="form-field"><label>OTP Code</label><input class="form-input" id="fp-otp" inputmode="numeric" maxlength="6" placeholder="6-digit code"></div>
         <div class="form-field"><label>New Password</label><input class="form-input" id="fp-new-pass" type="password" autocomplete="new-password"></div>
@@ -602,7 +603,7 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" onclick="clearClassForm()">Clear</button>
-      <button class="btn btn-primary" onclick="saveClass()">Save</button>
+      <button class="btn btn-primary" onclick="saveClass()">Save Class</button>
     </div>
   </div>
 </div>
@@ -707,7 +708,7 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" onclick="clearTeacherForm()">Clear</button>
-      <button class="btn btn-primary" onclick="saveTeacher()">Save</button>
+      <button class="btn btn-primary" onclick="saveTeacher()">Save Teacher</button>
     </div>
   </div>
 </div>
@@ -717,7 +718,7 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
     <div class="modal-head"><div class="modal-title">Register Student</div><button onclick="closeModal('modal-student')" aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="modal-body">
       <input type="hidden" id="s-id">
-      <div class="field"><label>Student System ID</label><input class="field-input" id="s-sid" placeholder="Auto-generated" readonly></div>
+      <div class="field"><label>Student ID (auto)</label><input class="field-input" id="s-sid" placeholder="Auto-generated" readonly></div>
       <div class="field"><label>First Name</label><input class="field-input" id="s-fn"></div>
       <div class="field"><label>Last Name</label><input class="field-input" id="s-ln"></div>
       <div class="field"><label>Date of Birth</label><input class="field-input" id="s-dob" type="date"></div>
@@ -786,21 +787,21 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
         <div class="field"><label>Transport Route</label><input class="field-input" id="s-tr" placeholder="optional"></div>
         <div class="field"><label>Status</label>
           <select class="field-select" id="s-status">
-            <option value="active">active</option>
-            <option value="promoted">promoted</option>
-            <option value="repeating">repeating</option>
-            <option value="graduate">graduate</option>
-            <option value="transfer_out">transfer_out</option>
-            <option value="withdrawn">withdrawn</option>
-            <option value="alumnus">alumnus</option>
-            <option value="inactive">inactive</option>
+            <option value="active">Active</option>
+            <option value="promoted">Promoted</option>
+            <option value="repeating">Repeating</option>
+            <option value="graduate">Graduated</option>
+            <option value="transfer_out">Transferred out</option>
+            <option value="withdrawn">Withdrawn</option>
+            <option value="alumnus">Alumnus</option>
+            <option value="inactive">Inactive</option>
           </select>
         </div>
       </details>
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" onclick="clearStudentForm()">Clear</button>
-      <button class="btn btn-primary" onclick="saveStudent()">Save</button>
+      <button class="btn btn-primary" onclick="saveStudent()">Save Student</button>
     </div>
   </div>
 </div>
@@ -814,16 +815,16 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
       <div class="field"><label>Year</label><input class="field-input" id="f-year" type="number" min="2000" max="2100"></div>
       <div class="field"><label>Term</label>
         <select class="field-select" id="f-term">
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
+          <option value="1">Term 1</option>
+          <option value="2">Term 2</option>
+          <option value="3">Term 3</option>
         </select>
       </div>
       <div class="field"><label>Amount (UGX)</label><input class="field-input" id="f-amt" type="number" min="0"></div>
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" onclick="clearFeeForm()">Clear</button>
-      <button class="btn btn-primary" onclick="saveFee()">Save</button>
+      <button class="btn btn-primary" onclick="saveFee()">Save Fee Structure</button>
     </div>
   </div>
 </div>
@@ -836,11 +837,11 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
       <div class="field"><label>Amount (UGX)</label><input class="field-input" id="p-amt" type="number" min="0"></div>
       <div class="field"><label>Method</label>
         <select class="field-select" id="p-method">
-          <option value="cash">cash</option>
-          <option value="bank">bank</option>
-          <option value="mtn_momo">mtn_momo</option>
-          <option value="airtel_money">airtel_money</option>
-          <option value="other">other</option>
+          <option value="cash">Cash</option>
+          <option value="bank">Bank deposit</option>
+          <option value="mtn_momo">MTN MoMo</option>
+          <option value="airtel_money">Airtel Money</option>
+          <option value="other">Other</option>
         </select>
       </div>
       <div class="field"><label>Reference</label><input class="field-input" id="p-ref"></div>
@@ -885,8 +886,8 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
     </div>
     <div class="modal-foot" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
       <button class="btn btn-ghost" onclick="closeModal('modal-approval')">Cancel</button>
-      <button class="btn btn-ghost" onclick="approveFromModal()">Approve</button>
-      <button class="btn btn-primary" onclick="rejectFromModal()">Reject</button>
+      <button class="btn btn-ghost" onclick="rejectFromModal()">Reject</button>
+      <button class="btn btn-primary" onclick="approveFromModal()">Approve</button>
     </div>
   </div>
 </div>
@@ -1083,10 +1084,37 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
   </div>
 </div>
 
-<!-- Cache-bust to avoid stale SPA JS after deployments/edits. -->
-<link rel="stylesheet" href="{% static 'school/css/theme.css' %}?v=20261223">
+<!-- Cache-bust to avoid stale SPA JS after deployments/edits. --><link rel="stylesheet" href="{% static 'school/css/theme.css' %}?v=20261224">
 <div id="offline-badge" style="display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--or,#E65100);color:#fff;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:600;z-index:900;box-shadow:0 6px 18px rgba(0,0,0,.25);">You are offline - changes will be sent when you reconnect</div>
-<div class="modal-overlay" id="modal-tutorial" style="display:none">
+
+<div class="modal-overlay" id="modal-otp">
+  <div class="modal" style="max-width:480px;text-align:center;padding:24px">
+    <div style="color:var(--m,#7A0000);margin-bottom:8px" id="otp-modal-icon"></div>
+    <div style="font-size:18px;font-weight:800;color:var(--1a);margin-bottom:8px">Two-Factor Verification</div>
+    <div style="font-size:13px;color:var(--66);margin-bottom:16px;line-height:1.5">Enter the 6-digit code sent to your email or phone.</div>
+    <div class="form-field"><input class="form-input" id="otp-modal-code" inputmode="numeric" maxlength="6" placeholder="6-digit code" style="text-align:center;letter-spacing:6px;font-size:18px"></div>
+    <div id="otp-modal-error" style="display:none;color:var(--rd,#C62828);font-size:12px;margin-bottom:10px"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-ghost" onclick="cancelOtpLogin()">Cancel</button>
+      <button class="btn btn-primary" id="otp-modal-verify" onclick="verifyOtpLogin()">Verify &amp; Sign In</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-head"><div class="modal-title" id="cf-title">Are you sure?</div><button onclick="closeModal('modal-confirm')" aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="modal-body">
+      <div id="cf-body" style="font-size:13px;color:var(--66)"></div>
+      <div class="field" id="cf-input-wrap" style="margin:10px 0 0 0;display:none"><label id="cf-input-label">Type to confirm</label><input class="field-input" id="cf-input"></div>
+    </div>
+    <div class="modal-foot" style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('modal-confirm')">Cancel</button>
+      <button class="btn btn-primary" id="cf-ok" onclick="confirmActionOk()">Confirm</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-tutorial">
   <div class="modal">
     <div class="modal-head"><h3 class="modal-title" id="tt-ttl">Welcome</h3><button class="modal-x" onclick="closeModal('modal-tutorial')" aria-label="Close tutorial"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="modal-body">
@@ -1094,14 +1122,14 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
       <p class="muted" id="tt-meta" style="font-size:12px"></p>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" id="tt-prev" onclick="renderTutorialStep(-1)">Back</button>
-      <button class="btn btn-primary" id="tt-action" onclick="renderTutorialStep(1)">Next</button>
-      <button class="btn btn-g" id="tt-next" onclick="closeModal('modal-tutorial')">Got it</button>
+      <button class="btn btn-ghost" id="tt-prev" onclick="moveTutorialStep(-1)">Back</button>
+      <button class="btn btn-primary" id="tt-action" onclick="tutorialOpenCurrentAction()">Next</button>
+      <button class="btn btn-g" id="tt-next" onclick="moveTutorialStep(1)">Next</button>
     </div>
   </div>
 </div>
-<script src="{% static 'school/js/icons.js' %}?v=20261223"></script>
-<script src="{% static 'school/js/app.js' %}?v=20261223_ui1" defer></script>
+<script src="{% static 'school/js/icons.js' %}?v=20261224"></script>
+<script src="{% static 'school/js/app.js' %}?v=20261224_ui2" defer></script>
 <script>
   const svgEye = "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z'/><circle cx='12' cy='12' r='3'/></svg>";
   const svgEyeOff = "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 4l16 16'/><path d='M9.9 5.9A9.7 9.7 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17.5 17.5 0 0 1-2.8 3.6M6.6 6.6C4 8.4 2.5 12 2.5 12S6 18.5 12 18.5c1 0 2-.2 2.9-.5'/><path d='M9.9 9.9a3 3 0 0 0 4.2 4.2'/></svg>";
@@ -1119,13 +1147,7 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
     btn.setAttribute('aria-pressed', String(isVisible));
   }
 
-  document.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-      e.preventDefault();
-      const input = document.getElementById('search-input') || document.querySelector('.field-input');
-      if (input) input.focus();
-    }
-  });
+  document.addEventListener('keydown', (e) => { });
 </script>
 </body>
 </html>

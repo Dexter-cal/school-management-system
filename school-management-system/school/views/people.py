@@ -640,7 +640,16 @@ class StudentViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'], url_path='mine')
     def mine(self, request):
-        if get_role(request.user) != 'parent':
+        role = get_role(request.user)
+        if role == 'student':
+            # Students see exactly their own record (own marks/attendance/fees
+            # endpoints already scope the same way).
+            stu, _, _ = get_student_scope(request.user)
+            if not stu:
+                return Response([])
+            serializer = self.get_serializer([stu], many=True)
+            return Response(serializer.data)
+        if role != 'parent':
             return Response({'detail': 'Only parent users can access this.'}, status=status.HTTP_403_FORBIDDEN)
         serializer = self.get_serializer(self.get_queryset(), many=True)
         return Response(serializer.data)

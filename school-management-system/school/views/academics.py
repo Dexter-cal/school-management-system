@@ -719,11 +719,12 @@ class TimetableViewSet(viewsets.ModelViewSet):
             return qs.filter(school_class__level=lvl, section=sec).order_by('-academic_year', '-term_number', 'id')
 
         if role == 'parent':
-            phone = getattr(getattr(self.request.user, 'profile', None), 'phone_number', None)
-            if not phone:
+            # Guardian-link aware: linked parents (not only phone matches) see
+            # the timetables of every linked child's class.
+            linked = _students_for_parent_user(self.request.user)
+            if not linked:
                 return qs.none()
-            children = Student.objects.filter(Q(parent_phone=phone) | Q(parent_phone2=phone)).select_related('current_class')
-            pairs = {(c.current_class_id, (c.section or '').upper()) for c in children if c.current_class_id}
+            pairs = {(c.current_class_id, (c.section or '').upper()) for c in linked if c.current_class_id}
             if not pairs:
                 return qs.none()
             q = Q()

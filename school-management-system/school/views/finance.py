@@ -27,6 +27,7 @@ from .common import (  # explicit imports for names used below
     _record_fee_reminder_log,
     _refresh_finance_commitments,
     _require_active_term_target,
+    _students_for_parent_user,
     _term_attendance_percentage,
     _term_covers_range,
     _to_decimal,
@@ -54,6 +55,53 @@ class FeeStructureViewSet(viewsets.ModelViewSet):
         if role == 'superadmin' or is_admin_role(role) or role == 'bursar':
             return [permissions.IsAuthenticated()]
         return [permissions.IsAdminUser()]
+
+    @action(detail=False, methods=['post'], url_path='copy-previous')
+    def copy_previous(self, request):
+        """
+        Bulk-copy fee structures from one term to another (amounts that
+        already exist for the target term are left untouched).
+        Payload: {from_year, from_term, to_year, to_term}
+        """
+        role = get_role(request.user)
+        if not (role == 'superadmin' or is_admin_role(role) or role == 'bursar'):
+            return Response({'detail': 'Only admins and the bursar can copy fee structures.'}, status=status.HTTP_403_FORBIDDEN)
+        try:
+            from_year = int(request.data.get('from_year'))
+            from_term = int(request.data.get('from_term'))
+            to_year = int(request.data.get('to_year'))
+            to_term = int(request.data.get('to_term'))
+        except (TypeError, ValueError):
+            return Response({'detail': 'from_year, from_term, to_year, and to_term are required numbers.'}, status=status.HTTP_400_BAD_REQUEST)
+        if not (1 <= from_term <= 3 and 1 <= to_term <= 3):
+            return Response({'detail': 'Term numbers must be 1, 2, or 3.'}, status=status.HTTP_400_BAD_REQUEST)
+        if (from_year, from_term) == (to_year, to_term):
+            return Response({'detail': 'Source and target term are the same.'}, status=status.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            sources = list(FeeStructure.objects.select_related('school_class').filter(year=from_year, term=from_term))
+            created = 0
+            skipped = 0
+            for src in sources:
+                exists = FeeStructure.objects.filter(
+                    school_class=src.school_class, year=to_year, term=to_term
+                ).exists()
+                if exists:
+                    skipped += 1
+                    continue
+                FeeStructure.objects.create(
+                    school_class=src.school_class,
+                    year=to_year,
+                    term=to_term,
+                    amount=src.amount,
+                )
+                created += 1
+        SecurityAuditLog.objects.create(
+            user=request.user,
+            event_type='FEES_COPIED',
+            ip_address=get_client_ip(request),
+            details=f'Copied {created} fee structure(s) from T{from_term}/{from_year} to T{to_term}/{to_year} (skipped {skipped}).',
+        )
+        return Response({'copied': created, 'skipped': skipped, 'source_count': len(sources)})
 
 
 class ClassChargeViewSet(viewsets.ModelViewSet):
@@ -193,10 +241,10 @@ class ClassChargeViewSet(viewsets.ModelViewSet):
             })
 
         # parent
-        phone = getattr(getattr(request.user, 'profile', None), 'phone_number', None)
-        if not phone:
+        linked = _students_for_parent_user(request.user)
+        if not linked:
             return Response({'students': []})
-        kids = Student.objects.select_related('current_class').filter(Q(parent_phone=phone) | Q(parent_phone2=phone)).order_by('current_class__level', 'section', 'student_id')
+        kids = Student.objects.select_related('current_class').filter(id__in=[s.id for s in linked]).order_by('current_class__level', 'section', 'student_id')
         out = []
         for s in kids:
             out.append({

@@ -20,10 +20,11 @@ const API = {
         // Cap queue to avoid unbounded growth. 
         while (q.length > 50) q.shift(); 
         this._saveOfflineQueue(q); 
-        try { 
-            const el = document.getElementById('offline-badge'); 
-            if (el) el.textContent = String(q.length); 
-        } catch {} 
+        const el = document.getElementById('offline-badge');
+        if (el) {
+            el.textContent = `You are offline — ${q.length} action(s) will be sent when you reconnect`;
+            el.style.display = 'block';
+        }
     }, 
     async flushOfflineQueue() { 
         const q = this._loadOfflineQueue(); 
@@ -50,11 +51,16 @@ const API = {
                 next.push(it); 
             } 
         } 
-        this._saveOfflineQueue(next); 
-        try { 
-            const el = document.getElementById('offline-badge'); 
-            if (el) el.textContent = String(next.length); 
-        } catch {} 
+        this._saveOfflineQueue(next);
+        const el = document.getElementById('offline-badge');
+        if (el) {
+            if (next.length) {
+                el.textContent = `You are offline — ${next.length} action(s) will be sent when you reconnect`;
+                el.style.display = 'block';
+            } else {
+                el.style.display = 'none';
+            }
+        }
     }, 
     async refreshCsrfToken() { 
         // Ask the backend for a fresh token + cookie pair. 
@@ -1043,7 +1049,7 @@ const NAV = {
         { section: 'System' },
         { label: 'Settings', icon: 'S', page: 'settings' },
     ],
-    bursar: [{ section: 'Overview' }, { label: 'Chat & Messages', icon: 'CH', page: 'chat' }, { section: 'Finance' }, { label: 'Fees', icon: 'F', page: 'fees' }, { label: 'Class Charges', icon: 'CH', page: 'charges' }, { label: 'Payments', icon: '$', page: 'finance' }, { label: 'Cashbook', icon: 'CB', page: 'cashbook' }, { label: 'Approvals', icon: 'AP', page: 'approvals' }, { label: 'Installments', icon: 'IP', page: 'installment_plans' }, { label: 'Fee Promises', icon: 'FP', page: 'fee_promises' }, { label: 'Deposits', icon: 'DP', page: 'deposits' }, { label: 'Expenses', icon: 'EX', page: 'expenses' }, { label: 'Adjustments', icon: 'ADJ', page: 'adjustments' }, { label: 'Payroll & Profit', icon: 'PP', page: 'payroll' }, { label: 'Delivery Logs', icon: 'DL', page: 'delivery_logs' }, { label: 'Settings', icon: 'S', page: 'settings' }],
+    bursar: [{ section: 'Overview' }, { label: 'Dashboard', icon: 'D', page: 'dashboard' }, { label: 'Chat & Messages', icon: 'CH', page: 'chat' }, { section: 'Students' }, { label: 'Student Search', icon: 'S', page: 'students' }, { section: 'Finance' }, { label: 'Fees', icon: 'F', page: 'fees' }, { label: 'Class Charges', icon: 'CH', page: 'charges' }, { label: 'Payments', icon: '$', page: 'finance' }, { label: 'Cashbook', icon: 'CB', page: 'cashbook' }, { label: 'Approvals', icon: 'AP', page: 'approvals' }, { label: 'Installments', icon: 'IP', page: 'installment_plans' }, { label: 'Fee Promises', icon: 'FP', page: 'fee_promises' }, { label: 'Deposits', icon: 'DP', page: 'deposits' }, { label: 'Expenses', icon: 'EX', page: 'expenses' }, { label: 'Adjustments', icon: 'ADJ', page: 'adjustments' }, { label: 'Payroll & Profit', icon: 'PP', page: 'payroll' }, { label: 'Delivery Logs', icon: 'DL', page: 'delivery_logs' }, { label: 'Settings', icon: 'ST', page: 'settings' }],
     teacher: [
         { section: 'Overview' },
         { label: 'Chat & Messages', icon: 'CH', page: 'chat' },
@@ -1051,8 +1057,8 @@ const NAV = {
         { label: 'My Timetable', icon: 'TT', page: 'timetable' },
         { section: 'Academic' },
         { label: 'My Class', icon: 'CL', page: 'my_class' },
-        { label: 'Gradebook', icon: 'GB', page: 'my_class' },
         { label: 'Exams Upload', icon: 'EX', page: 'exams' },
+        { label: 'My Attendance', icon: 'TA', page: 'teacher_attendance' },
         { label: 'My Pay', icon: 'PP', page: 'my_pay' },
         { cap: 'ai_tools', label: 'AI Tools', icon: 'AI', page: 'ai_tools' },
         { section: 'School' },
@@ -1061,10 +1067,10 @@ const NAV = {
         { label: 'Communications', icon: 'CM', page: 'communications' },
         { label: 'Delivery Logs', icon: 'DL', page: 'delivery_logs' },
         { section: 'System' },
-        { label: 'Settings', icon: 'S', page: 'settings' },
+        { label: 'Settings', icon: 'ST', page: 'settings' },
     ],
-    parent: [{ section: 'Home' }, { label: 'Chat & Messages', icon: 'CH', page: 'chat' }, { label: 'Child Dashboard', icon: 'D', page: 'dashboard' }, { label: 'Fees & Payments', icon: '$', page: 'my_fees' }, { label: 'Events', icon: 'EV', page: 'events' }, { label: 'Announcements', icon: 'AN', page: 'announcements' }, { label: 'Settings', icon: 'S', page: 'settings' }],
-    student: [{ section: 'School' }, { label: 'Chat & Messages', icon: 'CH', page: 'chat' }, { label: 'My Dashboard', icon: 'D', page: 'dashboard' }, { label: 'My Fees', icon: '$', page: 'my_fees' }, { label: 'Timetable', icon: 'TT', page: 'timetable' }, { label: 'Events', icon: 'EV', page: 'events' }, { label: 'Announcements', icon: 'AN', page: 'announcements' }, { label: 'Settings', icon: 'S', page: 'settings' }],
+    parent: [{ section: 'Home' }, { label: 'Chat & Messages', icon: 'CH', page: 'chat' }, { label: 'Child Dashboard', icon: 'D', page: 'dashboard' }, { label: 'Fees & Payments', icon: '$', page: 'my_fees' }, { label: 'Report Cards', icon: 'RC', page: 'my_reports' }, { label: 'Timetable', icon: 'TT', page: 'timetable' }, { label: 'Events', icon: 'EV', page: 'events' }, { label: 'Announcements', icon: 'AN', page: 'announcements' }, { label: 'Settings', icon: 'ST', page: 'settings' }],
+    student: [{ section: 'School' }, { label: 'Chat & Messages', icon: 'CH', page: 'chat' }, { label: 'My Dashboard', icon: 'D', page: 'dashboard' }, { label: 'My Grades', icon: 'RC', page: 'my_grades' }, { label: 'My Fees', icon: '$', page: 'my_fees' }, { label: 'Timetable', icon: 'TT', page: 'timetable' }, { label: 'Report Cards', icon: 'GB', page: 'my_reports' }, { label: 'Events', icon: 'EV', page: 'events' }, { label: 'Announcements', icon: 'AN', page: 'announcements' }, { label: 'Settings', icon: 'ST', page: 'settings' }],
     reception: [
         { section: 'Overview' },
         { label: 'Chat & Messages', icon: 'CH', page: 'chat' },
@@ -1076,21 +1082,19 @@ const NAV = {
         { label: 'Teacher Attendance', icon: 'TA', page: 'teacher_attendance' }, 
         { label: 'Print Queue', icon: 'PQ', page: 'printqueue' }, 
         { label: 'Print Desk', icon: 'PR', page: 'printdesk' }, 
-        { label: 'Exams Print', icon: 'EX', page: 'printdesk' }, 
         { label: 'Communications', icon: 'CM', page: 'communications' },
         { label: 'Delivery Logs', icon: 'DL', page: 'delivery_logs' },
-        { label: 'Events', icon: 'EV', page: 'events' }, 
-        { label: 'Announcements', icon: 'AN', page: 'announcements' },
         { section: 'System' },
-        { label: 'Settings', icon: 'S', page: 'settings' }
+        { label: 'Settings', icon: 'ST', page: 'settings' }
     ]
 };
 
 document.addEventListener('DOMContentLoaded', async () => { 
     // Prime CSRF token early so the first POST/PATCH/DELETE works reliably. 
     try { await API.refreshCsrfToken(); } catch {} 
-    // Retry any queued offline actions when the connection comes back. 
-    window.addEventListener('online', () => { try { API.flushOfflineQueue(); } catch {} }); 
+    // Retry any queued offline actions when the connection comes back.
+    window.addEventListener('online', () => { try { API.flushOfflineQueue(); const el = document.getElementById('offline-badge'); if (el && !(API._loadOfflineQueue() || []).length) el.style.display = 'none'; } catch {} });
+    window.addEventListener('offline', () => { try { const el = document.getElementById('offline-badge'); if (el) { el.textContent = 'You are offline — changes will be sent when you reconnect'; el.style.display = 'block'; } } catch {} });
     try { await API.flushOfflineQueue(); } catch {} 
  
     const showLoginScreen = () => { 
@@ -1107,20 +1111,38 @@ document.addEventListener('DOMContentLoaded', async () => {
         }, 500);
     };
 
-    // Surface JS errors to the user (otherwise it looks like "nothing happens").
+    // Surface JS errors without ejecting the user out of the app.
+    // (Previously ANY runtime error or failed save yanked users to the login
+    // screen mid-task, destroying everything they had typed.)
     window.addEventListener('error', (ev) => {
         try {
             const msg = (ev && ev.message) ? ev.message : 'Unexpected error';
-            setLoginError('UI error: ' + msg);
-            showLoginScreen();
+            console.error('UI error:', msg);
+            const appShown = document.getElementById('app') && document.getElementById('app').classList.contains('show');
+            if (!appShown) {
+                setLoginError('UI error: ' + msg);
+                showLoginScreen();
+            } else {
+                flash('UI error: ' + msg, 'error');
+            }
         } catch {}
     });
     window.addEventListener('unhandledrejection', (ev) => {
         try {
             const r = ev && ev.reason ? ev.reason : null;
             const msg = (r && (r.detail || r.message)) ? (r.detail || r.message) : 'Unexpected error';
-            setLoginError('UI error: ' + msg);
-            showLoginScreen();
+            console.error('Unhandled rejection:', r);
+            const appShown = document.getElementById('app') && document.getElementById('app').classList.contains('show');
+            if (!appShown) {
+                setLoginError('Error: ' + msg);
+            } else if (r && Number(r.status) === 401) {
+                // Session really ended mid-task: send to login with context.
+                currentUser = null;
+                showLoginScreen();
+                setLoginError('Your session ended. Please sign in again.');
+            } else {
+                flash(msg, 'error');
+            }
         } catch {}
     });
 
@@ -1177,12 +1199,14 @@ async function doLogin() {
     setLoginError('');
     try {
         const btn = document.getElementById('login-btn');
-        if (btn) { btn.disabled = true; btn.textContent = 'Signing in...'; }
+        if (btn) {
+            if (!btn.dataset.originalHtml) btn.dataset.originalHtml = btn.innerHTML;
+            btn.disabled = true; btn.textContent = 'Signing in...';
+        }
         const res = await API.fetch('/auth/login/', { method: 'POST', body: JSON.stringify({ identifier, password }) });
         if (res && res.status === 'otp_required') {
-            const code = prompt('Enter the OTP sent to your email/phone:');
-            if (!code) throw { detail: 'OTP required.' };
-            await API.fetch('/auth/confirm-2fa/', { method: 'POST', body: JSON.stringify({ otp_code: String(code).trim() }) });
+            openOtpLoginModal();
+            return; // Login continues in verifyOtpLogin() once the code is entered.
         }
         // Require server-confirmed session identity.
         // If cookies are blocked or you're switching between localhost and 127.0.0.1,
@@ -1200,7 +1224,50 @@ async function doLogin() {
             : msg);
     } finally {
         const btn = document.getElementById('login-btn');
-        if (btn) { btn.disabled = false; btn.textContent = 'Sign In ->'; }
+        if (btn) { btn.disabled = false; if (btn.dataset.originalHtml) btn.innerHTML = btn.dataset.originalHtml; }
+    }
+}
+
+let OTP_LOGIN_PENDING = false;
+function openOtpLoginModal() {
+    OTP_LOGIN_PENDING = true;
+    const icon = document.getElementById('otp-modal-icon');
+    if (icon && typeof svgIcon === 'function') icon.innerHTML = svgIcon('shield', 34);
+    const err = document.getElementById('otp-modal-error');
+    if (err) { err.style.display = 'none'; err.textContent = ''; }
+    const code = document.getElementById('otp-modal-code');
+    if (code) code.value = '';
+    openModal('modal-otp');
+    setTimeout(() => { try { code && code.focus(); } catch {} }, 80);
+}
+
+function cancelOtpLogin() {
+    OTP_LOGIN_PENDING = false;
+    closeModal('modal-otp');
+    setLoginError('Two-factor sign-in cancelled. Enter your password to try again.');
+}
+
+async function verifyOtpLogin() {
+    const code = (document.getElementById('otp-modal-code')?.value || '').trim();
+    const err = document.getElementById('otp-modal-error');
+    if (!code) {
+        if (err) { err.textContent = 'Enter the 6-digit code.'; err.style.display = 'block'; }
+        return;
+    }
+    const btn = document.getElementById('otp-modal-verify');
+    if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
+    try {
+        await API.fetch('/auth/confirm-2fa/', { method: 'POST', body: JSON.stringify({ otp_code: code }) });
+        OTP_LOGIN_PENDING = false;
+        closeModal('modal-otp');
+        currentUser = await API.fetch('/auth/me/');
+        enterApp();
+        flash('Logged in.');
+    } catch (e) {
+        if (err) { err.textContent = (e && e.detail) ? e.detail : 'Invalid or expired code.'; err.style.display = 'block'; }
+    } finally {
+        const b = document.getElementById('otp-modal-verify');
+        if (b) { b.disabled = false; b.textContent = 'Verify & Sign In'; }
     }
 }
 
@@ -1258,7 +1325,11 @@ async function confirmPasswordReset() {
     }
 }
 
-function doLogout() { API.fetch('/auth/logout/', { method: 'POST' }).then(() => location.reload()); }
+function doLogout() {
+    API.fetch('/auth/logout/', { method: 'POST' })
+        .then(() => location.reload())
+        .catch((e) => { flash((e && e.detail) ? e.detail : 'Sign out failed — check your connection.', 'error'); location.reload(); });
+}
 
 function enterApp() {
     try { document.body.dataset.boot = 'app'; } catch {}
@@ -1302,8 +1373,8 @@ function enterApp() {
 
     try {
         if (currentUser && currentUser.profile && currentUser.profile.must_change_password) {
-            flash('Security: please change your password now.');
-            loadPage('settings', null, 'Settings');
+            showMustChangePasswordScreen();
+            return;
         }
     } catch {}
 }
@@ -1679,7 +1750,7 @@ function buildSidebar() {
 
         // Always provide a clear logout action outside Settings.
         htmlContent += `<div class="sb-section">Account</div>`;
-        htmlContent += `<div class="sb-link" onclick="doLogout()"><span class="sb-icon">LO</span><span class="sb-text">Logout</span></div>`;
+        htmlContent += `<div class="sb-link" onclick="doLogout()"><span class="sb-icon">${safeIcon('LO', 'Logout')}</span><span class="sb-text">Logout</span></div>`;
 
         nav.innerHTML = htmlContent;
         if (nav.innerHTML.length === 0) {
@@ -1775,10 +1846,10 @@ async function loadPage(page, el, label) {
                     <div class="card-head"><div class="card-title">Control Center</div></div>
                     <div class="card-body">
                       <div class="qa-grid">
-                        <button class="qa-btn" onclick="loadPage('users', null, 'User Accounts')"><span class="qi">U</span><span class="ql">Users</span></button>
-                        <button class="qa-btn" onclick="loadPage('credentials', null, 'API Credentials')"><span class="qi">K</span><span class="ql">API Keys</span></button>
-                        <button class="qa-btn" onclick="loadPage('auditlogs', null, 'Audit Logs')"><span class="qi">L</span><span class="ql">Audit Logs</span></button>
-                        <button class="qa-btn" onclick="loadPage('finance', null, 'Payments')"><span class="qi">$</span><span class="ql">Payments</span></button>
+                        <button class="qa-btn" onclick="loadPage('users', null, 'User Accounts')"><span class="qi">${safeIcon('U')}</span><span class="ql">Users</span></button>
+                        <button class="qa-btn" onclick="loadPage('credentials', null, 'API Credentials')"><span class="qi">${safeIcon('K')}</span><span class="ql">API Keys</span></button>
+                        <button class="qa-btn" onclick="loadPage('auditlogs', null, 'Audit Logs')"><span class="qi">${safeIcon('L')}</span><span class="ql">Audit Logs</span></button>
+                        <button class="qa-btn" onclick="loadPage('finance', null, 'Payments')"><span class="qi">${safeIcon('$')}</span><span class="ql">Payments</span></button>
                       </div>
                       <div style="margin-top:12px;font-size:12px;color:var(--99)">Payments total recorded: <strong style="color:var(--1a)">UGX ${fmt(total.toFixed(0))}</strong></div>
                     </div>
@@ -1839,19 +1910,19 @@ async function loadPage(page, el, label) {
                 ${renderSchoolCalendarBanner(dashboardActiveTerm, dashboardEvents)}
                 <div class="stats stats-4">
                   <div class="stat-card"><div class="stat-num">${totalStudents}</div><div class="stat-label">My Students</div><div class="stat-accent blue"></div></div>
-                  <div class="stat-card"><div class="stat-num">${today}</div><div class="stat-label">Today</div><div class="stat-accent gold"></div></div>
-                  <div class="stat-card"><div class="stat-num">${st ? `<span class="badge green">${escapeHtml(st.status || 'present')}</span>` : '<span class="badge">not marked</span>'}</div><div class="stat-label">My Attendance</div><div class="stat-accent green"></div></div>
-                  <div class="stat-card"><div class="stat-num">${aiOk ? 'ON' : 'OFF'}</div><div class="stat-label">AI Tools</div><div class="stat-accent red"></div></div>
+                  <div class="stat-card"><div class="stat-num">${st ? `<span class="badge green">${escapeHtml(st.status || 'present')}</span>` : '<span class="badge">not marked</span>'}</div><div class="stat-label">My Attendance Today</div><div class="stat-accent green"></div></div>
+                  <div class="stat-card"><div class="stat-num">${(anns || []).filter(a => a.is_archived !== true).length}</div><div class="stat-label">Announcements</div><div class="stat-accent gold"></div></div>
+                  <div class="stat-card"><div class="stat-num">${dashboardActiveTerm ? `T${escapeHtml(String(dashboardActiveTerm.term_number))}/${escapeHtml(String(dashboardActiveTerm.academic_year))}` : '-'}</div><div class="stat-label">Current Term</div><div class="stat-accent red"></div></div>
                 </div>
                 <div class="g21">
                   <div class="card">
                     <div class="card-head"><div class="card-title">Quick Actions</div></div>
                     <div class="card-body">
                       <div class="qa-grid">
-                        <button class="qa-btn" onclick="loadPage('my_class', null, 'My Class')"><span class="qi">CL</span><span class="ql">Attendance</span></button>
-                        <button class="qa-btn" onclick="loadPage('my_class', null, 'My Class')"><span class="qi">M</span><span class="ql">Enter Marks</span></button>
-                        <button class="qa-btn" onclick="loadPage('timetable', null, 'Timetable')"><span class="qi">TT</span><span class="ql">Timetable</span></button>
-                        <button class="qa-btn" onclick="loadPage('teacher_attendance', null, 'Teacher Attendance')"><span class="qi">TA</span><span class="ql">My Attendance</span></button>
+                        <button class="qa-btn" onclick="loadPage('my_class', null, 'My Class')"><span class="qi">${safeIcon('CL')}</span><span class="ql">Attendance</span></button>
+                        <button class="qa-btn" onclick="loadPage('my_class', null, 'My Class')"><span class="qi">${safeIcon('MC')}</span><span class="ql">Enter Marks</span></button>
+                        <button class="qa-btn" onclick="loadPage('timetable', null, 'Timetable')"><span class="qi">${safeIcon('TT')}</span><span class="ql">Timetable</span></button>
+                        <button class="qa-btn" onclick="loadPage('teacher_attendance', null, 'Teacher Attendance')"><span class="qi">${safeIcon('TA')}</span><span class="ql">My Attendance</span></button>
                       </div>
                       <div style="margin-top:12px" class="sub">${escapeHtml(ttHint)}</div>
                       <div style="margin-top:10px;font-size:12px;color:var(--66)">Scan the Reception QR while logged in to mark your staff attendance.</div>
@@ -1924,21 +1995,21 @@ async function loadPage(page, el, label) {
                   <div class="stat-card"><div class="stat-num">${students.length}</div><div class="stat-label">Students</div><div class="stat-accent red"></div></div>
                   <div class="stat-card"><div class="stat-num">${teachers.length}</div><div class="stat-label">Teachers</div><div class="stat-accent gold"></div></div>
                   <div class="stat-card"><div class="stat-num">${classes.length}</div><div class="stat-label">Classes</div><div class="stat-accent blue"></div></div>
-                  <div class="stat-card"><div class="stat-num">Ready</div><div class="stat-label">Promotions / Reports</div><div class="stat-accent green"></div></div>
+                  <div class="stat-card"><div class="stat-num">${(dashboardEvents || []).filter(e => e.is_published).length}</div><div class="stat-label">Published Events</div><div class="stat-accent green"></div></div>
                 </div>
-                ${(!classes || classes.length === 0) ? `<div class="card" style="border-left:4px solid var(--rd)"><div class="card-body"><strong>No classes configured.</strong> Add class levels before registering students. <button class="btn btn-xs btn-ghost" onclick="loadPage('classes',null,'Classes')">Open Classes</button></div></div><div style="height:12px"></div>` : ''}
+                ${(!classes || classes.length === 0) ? `<div class="card" style="border-left:4px solid var(--rd)"><div class="card-body"><strong>No classes configured.</strong> Start with these steps: <strong>1.</strong> Add Classes → <strong>2.</strong> Set Terms → <strong>3.</strong> Set Fee Structures → <strong>4.</strong> Register Students → <strong>5.</strong> Register Teachers. <button class="btn btn-xs btn-ghost" onclick="loadPage('classes',null,'Classes')">Open Classes</button></div></div><div style="height:12px"></div>` : ''}
                 <div class="grid-2">
                   <div>
                     <div class="card"><div class="card-head"><div class="card-title">Quick Actions</div></div>
                       <div class="card-body"><div class="qa-grid">
-                        <button class="qa-btn" onclick="loadPage('students', null, 'Students')"><span class="qi">S</span><span class="ql">Students</span></button>
-                        <button class="qa-btn" onclick="loadPage('teachers', null, 'Teachers')"><span class="qi">T</span><span class="ql">Teachers</span></button>
-                        <button class="qa-btn" onclick="loadPage('promotions', null, 'Promotions')"><span class="qi">P</span><span class="ql">Promotions</span></button>
-                    ${((currentUser && currentUser.caps && currentUser.caps.term_manage) ? `<button class="qa-btn" onclick="loadPage('terms', null, 'Terms')"><span class="qi">R</span><span class="ql">Terms</span></button>` : '')}
+                        <button class="qa-btn" onclick="loadPage('students', null, 'Students')"><span class="qi">${safeIcon('S')}</span><span class="ql">Students</span></button>
+                        <button class="qa-btn" onclick="loadPage('teachers', null, 'Teachers')"><span class="qi">${safeIcon('T')}</span><span class="ql">Teachers</span></button>
+                        <button class="qa-btn" onclick="loadPage('promotions', null, 'Promotions')"><span class="qi">${safeIcon('P')}</span><span class="ql">Promotions</span></button>
+                    ${((currentUser && currentUser.caps && currentUser.caps.term_manage) ? `<button class="qa-btn" onclick="loadPage('terms', null, 'Terms')"><span class="qi">${safeIcon('R')}</span><span class="ql">Terms</span></button>` : '')}
                       </div></div>
                     </div>
                     <div style="height:12px"></div>
-                    <div class="card"><div class="card-head"><div class="card-title">Upcoming Events</div><button class="btn btn-xs btn-ghost" onclick="loadPage('events',null,'Events')">Manage</button></div><div class="card-body">${(dashboardEvents || []).filter(e => e.is_published).slice(0, 3).map(e => `<div class="ri"><div class="ri-info"><div class="rn">${e.title}</div><div class="rd">${e.start_date}${e.end_date ? ' -> ' + e.end_date : ''}</div></div></div>`).join('') || '<div style="color:var(--99)">No events posted yet.</div>'}</div></div>
+                    <div class="card"><div class="card-head"><div class="card-title">Upcoming Events</div><button class="btn btn-xs btn-ghost" onclick="loadPage('events',null,'Events')">Manage</button></div><div class="card-body">${(dashboardEvents || []).filter(e => e.is_published).slice(0, 3).map(e => `<div class="ri"><div class="ri-info"><div class="rn">${escapeHtml(e.title || 'Event')}</div><div class="rd">${escapeHtml(e.start_date || '')}${e.end_date ? ' -> ' + escapeHtml(e.end_date) : ''}</div></div></div>`).join('') || '<div style="color:var(--99)">No events posted yet.</div>'}</div></div>
                     <div style="height:12px"></div>
                     ${renderCashierHandoverCard(handover)}
                   </div>
@@ -1983,7 +2054,7 @@ async function loadPage(page, el, label) {
                   <button class="btn btn-primary" onclick="loadPage('my_fees',null,'Fees & Payments')">View Fees & Payments</button>
                 </div></div>
                 <div style="height:12px"></div>
-                ${groups || `<div class="card"><div class="card-body">No linked students found.</div></div>`}
+                ${groups || `<div class="card"><div class="card-body">No linked students found.${(!dashboardActiveTerm || !dashboardActiveTerm.academic_year) ? ' There is also no active term — the school must start a term before fee tracking works.' : ''}</div></div>`}
               </div>`;
             return;
         }
@@ -2023,10 +2094,10 @@ async function loadPage(page, el, label) {
                   <div>
                     <div class="card"><div class="card-head"><div class="card-title">Quick Actions</div></div>
                       <div class="card-body"><div class="qa-grid">
-                        <button class="qa-btn" onclick="loadPage('finance', null, 'Payments')"><span class="qi">$</span><span class="ql">Record Payment</span></button>
-                        <button class="qa-btn" onclick="loadPage('finance', null, 'Payments')"><span class="qi">H</span><span class="ql">Search History</span></button>
-                        <button class="qa-btn" onclick="loadPage('cashbook', null, 'Cashbook')"><span class="qi">CB</span><span class="ql">Close Cashbook</span></button>
-                        <button class="qa-btn" onclick="loadPage('fees', null, 'Fees')"><span class="qi">F</span><span class="ql">Fee Structure</span></button>
+                        <button class="qa-btn" onclick="loadPage('finance', null, 'Payments')"><span class="qi">${safeIcon('$')}</span><span class="ql">Record Payment</span></button>
+                        <button class="qa-btn" onclick="loadPage('finance', null, 'Payments')"><span class="qi">${safeIcon('K')}</span><span class="ql">Search History</span></button>
+                        <button class="qa-btn" onclick="loadPage('cashbook', null, 'Cashbook')"><span class="qi">${safeIcon('CB')}</span><span class="ql">Close Cashbook</span></button>
+                        <button class="qa-btn" onclick="loadPage('fees', null, 'Fees')"><span class="qi">${safeIcon('F')}</span><span class="ql">Fee Structure</span></button>
                       </div></div>
                     </div>
                     <div style="height:12px"></div>
@@ -2052,33 +2123,86 @@ async function loadPage(page, el, label) {
                 <div class="stats stats-4">
                   <div class="stat-card"><div class="stat-num">${students.length}</div><div class="stat-label">Students</div><div class="stat-accent red"></div></div>
                   <div class="stat-card"><div class="stat-num">${classes.length}</div><div class="stat-label">Classes</div><div class="stat-accent blue"></div></div>
-                  <div class="stat-card"><div class="stat-num">Reports</div><div class="stat-label">Print individual reports</div><div class="stat-accent gold"></div></div>
-                  <div class="stat-card"><div class="stat-num">TT</div><div class="stat-label">Timetable access</div><div class="stat-accent green"></div></div>
+                  <div class="stat-card"><div class="stat-num">${(dashboardEvents || []).filter(e => e.is_published).length}</div><div class="stat-label">Upcoming Events</div><div class="stat-accent gold"></div></div>
+                  <div class="stat-card"><div class="stat-num">${termLbl !== 'No active term' ? 'Yes' : 'No'}</div><div class="stat-label">Active Term</div><div class="stat-accent green"></div></div>
                 </div>
                 <div class="card"><div class="card-head"><div class="card-title">Quick Actions</div></div>
                   <div class="card-body"><div class="qa-grid">
-                    <button class="qa-btn" onclick="loadPage('students', null, 'Students')"><span class="qi">S</span><span class="ql">Find Student</span></button>
-                    <button class="qa-btn" onclick="loadPage('reportcards', null, 'Report Cards')"><span class="qi">R</span><span class="ql">Print Reports</span></button>
-                    <button class="qa-btn" onclick="loadPage('timetable', null, 'Timetable')"><span class="qi">TT</span><span class="ql">Timetable</span></button>
-                    <button class="qa-btn" onclick="loadPage('settings', null, 'Settings')"><span class="qi">S</span><span class="ql">Settings</span></button>
+                    <button class="qa-btn" onclick="loadPage('students', null, 'Students')"><span class="qi">${safeIcon('S')}</span><span class="ql">Find Student</span></button>
+                    <button class="qa-btn" onclick="loadPage('reportcards', null, 'Report Cards')"><span class="qi">${safeIcon('R')}</span><span class="ql">Print Reports</span></button>
+                    <button class="qa-btn" onclick="loadPage('timetable', null, 'Timetable')"><span class="qi">${safeIcon('TT')}</span><span class="ql">Timetable</span></button>
+                    <button class="qa-btn" onclick="loadPage('settings', null, 'Settings')"><span class="qi">${safeIcon('S')}</span><span class="ql">Settings</span></button>
                   </div></div>
                 </div>
               </div>`;
             return;
         }
 
-        // Fallback dashboard.
-        const [students, teachers, classes] = await Promise.all([API.fetch('/students/'), API.fetch('/teachers/'), API.fetch('/classes/')]);
-        main.innerHTML = `
-            <div class="page">
-                <div class="page-hero"><div class="page-title">Dashboard</div></div>
+        if (role === 'student') {
+            const [mine, marks, att, invMine, mytt] = await Promise.all([
+                API.fetch('/students/mine/').catch(() => []),
+                API.fetch('/marks/').catch(() => []),
+                (dashboardActiveTerm && dashboardActiveTerm.academic_year) ? API.fetch(`/attendance/?year=${encodeURIComponent(dashboardActiveTerm.academic_year)}&term=${encodeURIComponent(dashboardActiveTerm.term_number)}`).catch(() => []) : Promise.resolve([]),
+                API.fetch('/invoices/mine/').catch(() => null),
+                API.fetch('/timetable/mine/').catch(() => []),
+            ]);
+            const me = (mine || [])[0] || null;
+            const termMarks = (marks || []).filter(m => (!dashboardActiveTerm || !dashboardActiveTerm.academic_year) || (Number(m.year) === Number(dashboardActiveTerm.academic_year) && Number(m.term) === Number(dashboardActiveTerm.term_number)));
+            const avg = termMarks.length ? termMarks.reduce((s, m) => s + Number(m.score || 0), 0) / termMarks.length : null;
+            const attTotal = (att || []).length;
+            const attPresent = (att || []).filter(a => String(a.status || '').toLowerCase() === 'present').length;
+            const attPct = attTotal ? Math.round((attPresent / attTotal) * 100) : null;
+            const bal = ((invMine && invMine.students) || []).reduce((s, x) => s + Number(x.balance || 0), 0);
+            let todayLessons = [];
+            try {
+                const tt = (mytt || [])[0] || null;
+                const slots = tt ? (tt.slots || {}) : {};
+                const periods = slots.periods || [];
+                const times = slots.times || {};
+                const cells = slots.cells || tt.cells || {};
+                const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                const d = new Date();
+                const nairobiDay = dayNames[new Date(d.getTime() + (3 * 60 + d.getTimezoneOffset()) * 60000).getDay()];
+                todayLessons = periods.map(p => {
+                    const hit = Object.entries(cells).find(([k]) => String(k).split('|')[0] === String(p) && String(k).toLowerCase().includes(nairobiDay.slice(0, 3).toLowerCase()));
+                    if (!hit) return null;
+                    const c = hit[1] || {};
+                    if (!(c.subject || c.subject_name)) return null;
+                    return { p, time: times[p] || '', subj: c.subject_name || c.subject, teacher: c.teacher_name || '', sub: c.substitution || null };
+                }).filter(Boolean);
+            } catch {}
+            const recentMarks = (marks || []).slice(0, 8).map(m => `<div class="ri"><div class="ri-info"><div class="rn">${escapeHtml(m.subject || '')}</div><div class="rd">Term ${escapeHtml(String(m.term || ''))}/${escapeHtml(String(m.year || ''))}${m.exam_type_name ? ' · ' + escapeHtml(m.exam_type_name) : ''}</div></div><div class="ri-end" style="font-weight:900">${fmt(Number(m.score || 0).toFixed(0))}%</div></div>`).join('') || '<div class="sub">No marks recorded yet this term.</div>';
+            const lessonsHtml = todayLessons.map(l => `<div class="ri"><div class="ri-info"><div class="rn">${escapeHtml(l.subj)}</div><div class="rd">${escapeHtml(l.time || l.p)}${l.teacher ? ' · ' + escapeHtml(l.teacher) : ''}${l.sub && l.sub.teacher_name ? ` · <span class="badge">Sub: ${escapeHtml(l.sub.teacher_name)}</span>` : ''}</div></div></div>`).join('') || '<div class="sub">No lessons scheduled for today.</div>';
+            main.innerHTML = `
+              <div class="page">
+                <div class="page-hero"><div class="page-title">My Dashboard</div><div class="sub">${me ? escapeHtml((me.first_name || '') + ' ' + (me.last_name || '') + ' · ' + (me.current_class_level || '') + (me.section || '')) : 'Welcome'}</div></div>
                 ${renderSchoolCalendarBanner(dashboardActiveTerm, dashboardEvents)}
                 <div class="stats stats-4">
-                    <div class="stat-card"><div class="stat-num">${students.length}</div><div class="stat-label">Students</div><div class="stat-accent red"></div></div>
-                    <div class="stat-card"><div class="stat-num">${teachers.length}</div><div class="stat-label">Teachers</div><div class="stat-accent gold"></div></div>
-                    <div class="stat-card"><div class="stat-num">${classes.length}</div><div class="stat-label">Classes</div><div class="stat-accent blue"></div></div>
-                    <div class="stat-card"><div class="stat-num">OK</div><div class="stat-label">Status</div><div class="stat-accent green"></div></div>
+                  <div class="stat-card"><div class="stat-num">${avg != null ? fmt(avg.toFixed(1)) + '%' : '-'}</div><div class="stat-label">Term Average</div><div class="stat-accent blue"></div></div>
+                  <div class="stat-card"><div class="stat-num">${attPct != null ? attPct + '%' : '-'}</div><div class="stat-label">Attendance This Term</div><div class="stat-accent green"></div></div>
+                  <div class="stat-card"><div class="stat-num">UGX ${fmt(bal.toFixed(0))}</div><div class="stat-label">Fee Balance</div><div class="stat-accent ${bal > 0 ? 'red' : 'green'}"></div></div>
+                  <div class="stat-card"><div class="stat-num">${dashboardActiveTerm ? `T${escapeHtml(String(dashboardActiveTerm.term_number))}/${escapeHtml(String(dashboardActiveTerm.academic_year))}` : '-'}</div><div class="stat-label">Current Term</div><div class="stat-accent gold"></div></div>
                 </div>
+                <div class="grid-2">
+                  <div class="card"><div class="card-head"><div class="card-title">Today's Lessons</div><button class="btn btn-xs btn-ghost" onclick="loadPage('timetable',null,'Timetable')">Full Timetable</button></div><div class="card-body">${lessonsHtml}</div></div>
+                  <div class="card"><div class="card-head"><div class="card-title">Recent Marks</div><button class="btn btn-xs btn-ghost" onclick="loadPage('my_grades',null,'My Grades')">All Grades</button></div><div class="card-body">${recentMarks}</div></div>
+                </div>
+                <div style="height:12px"></div>
+                <div class="card"><div class="card-body"><div class="qa-grid">
+                  <button class="qa-btn" onclick="loadPage('my_grades', null, 'My Grades')"><span class="qi">${safeIcon('RC')}</span><span class="ql">My Grades</span></button>
+                  <button class="qa-btn" onclick="loadPage('my_fees', null, 'My Fees')"><span class="qi">${safeIcon('$')}</span><span class="ql">My Fees</span></button>
+                  <button class="qa-btn" onclick="loadPage('my_reports', null, 'Report Cards')"><span class="qi">${safeIcon('GB')}</span><span class="ql">Report Cards</span></button>
+                  <button class="qa-btn" onclick="loadPage('announcements', null, 'Announcements')"><span class="qi">${safeIcon('AN')}</span><span class="ql">Announcements</span></button>
+                </div></div></div>
+              </div>`;
+            return;
+        }
+
+        // Generic fallback (unknown role) — no admin-only endpoints.
+        main.innerHTML = `
+            <div class="page">
+                <div class="page-hero"><div class="page-title">Dashboard</div><div class="sub">Use the menu to get started.</div></div>
+                ${renderSchoolCalendarBanner(dashboardActiveTerm, dashboardEvents)}
             </div>`;
     } else if (page === 'classes') {
         const classes = await API.fetch('/classes/');
@@ -2199,7 +2323,7 @@ async function loadPage(page, el, label) {
                 <div class="page-hero"><div class="page-title">Students</div>${canEdit ? `<button class="btn btn-primary" onclick="openStudentAdd()">+ Register Student</button>` : ''}</div>
                 <div class="card"><div class="card-body">
                   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-                    <div class="field" style="margin:0;min-width:260px"><label>Search</label><input class="field-input" id="stu-q" placeholder="Name or ID" value="${qRaw.replace(/\"/g,'&quot;')}" oninput="loadPage('students')"></div>
+                    <div class="field" style="margin:0;min-width:260px"><label>Search</label><input class="field-input" id="stu-q" placeholder="Name or ID" value="${qRaw.replace(/\"/g,'&quot;')}" oninput="debouncedSearchReload('students','stu-q','Students')"></div>
                     <div class="field" style="margin:0;min-width:200px"><label>Class</label><select class="field-select" id="stu-cls" onchange="loadPage('students')"><option value=\"\">All</option>${classOptions}</select></div>
                     <button class="btn btn-ghost" onclick="document.getElementById('stu-q').value='';document.getElementById('stu-cls').value='';loadPage('students')">Reset</button>
                   </div>
@@ -2684,6 +2808,21 @@ async function loadPage(page, el, label) {
                   </div></div>
                 </div>
                 <div style="height:12px"></div>
+                ${(currentUser && currentUser.caps && (['superadmin','bursar','headteacher','admin'].includes((currentUser.profile||{}).role))) ? `
+                <div class="card" style="border-left:4px solid var(--bl)"><div class="card-head"><div class="card-title">Results Hold Controls</div><div class="sub">Bulk hold/release by class — blocks report card PDFs until fees clear</div></div>
+                  <div class="card-body">
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+                      <div class="field" style="margin:0;min-width:240px"><label>Class</label><select class="field-select" id="rh-class"><option value="">All classes</option>${classOptions}</select></div>
+                      <div class="field" style="margin:0;min-width:320px"><label>Hold reason (optional)</label><input class="field-input" id="rh-reason" placeholder="Outstanding fees"></div>
+                      <button class="btn btn-ghost" onclick="holdResultsForClass()">Hold Results</button>
+                      <button class="btn btn-ghost" onclick="releaseResultsForClass()">Release Results</button>
+                      <div style="flex:1"></div>
+                      <button class="btn btn-ghost" onclick="loadPage('auditlogs',null,'Audit Logs')">View Audit</button>
+                    </div>
+                    <div style="margin-top:8px" class="sub">Partial-release is enabled: parents can see the summary, but the PDF stays blocked until released.</div>
+                  </div>
+                </div>
+                <div style="height:12px"></div>` : ''}
                 <div class="card"><div class="card-body">
                   <div style="font-weight:700;margin-bottom:8px">Email All Parents (by class)</div>
                   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
@@ -3675,7 +3814,7 @@ async function loadPage(page, el, label) {
                     </div>
                     <div style="padding:12px 16px;background:#fff;border-top:1px solid var(--f0);display:flex;gap:10px;align-items:center">
                       <input class="fin2" id="chat-input-msg" placeholder="Type a message..." onkeypress="if(event.key==='Enter') sendChatMessage(${activeContactId})" style="flex:1">
-                      <button class="btn btn-p" onclick="sendChatMessage(${activeContactId})">Send '+svgIcon('send',14)+'</button>
+                      <button class="btn btn-p" onclick="sendChatMessage(${activeContactId})">Send ${svgIcon('send', 14)}</button>
                     </div>
                   </div>
                 </div>
@@ -3735,6 +3874,9 @@ async function loadPage(page, el, label) {
                 return;
             }
             try {
+                // Don't wipe a message the user is typing.
+                const chatInput = document.getElementById('chat-input-msg');
+                if (chatInput && (chatInput.value || document.activeElement === chatInput)) return;
                 const latest = await API.fetch('/chat-messages/').catch(() => []);
                 const knownIds = new Set(messages.map(m => String(m.id)));
                 if (latest && latest.some(m => !knownIds.has(String(m.id)))) {
@@ -3770,19 +3912,23 @@ async function loadPage(page, el, label) {
             const pin = a.is_pinned ? '<span class="badge green">pinned</span>' : '';
             const arch = a.is_archived ? '<span class="badge red">archived</span>' : '';
             const exp = a.expires_at ? `<span class="badge">expires</span> <span class="sub mono">${String(a.expires_at).slice(0, 16).replace('T',' ')}</span>` : '';
-            return `<tr>
-              <td>
-                <div style="display:flex;gap:10px;align-items:center">
-                  ${a.image_url ? `<div style="width:34px;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--e);background:#fff;flex-shrink:0"><img alt="" src="${a.image_url}" style="width:34px;height:34px;object-fit:cover"></div>` : `<div style="width:34px;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--e);background:var(--f0);flex-shrink:0"></div>`}
-                  <div><strong>${a.title}</strong><div class="sub">${(a.body || '').slice(0, 80)}${(a.body || '').length > 80 ? '...' : ''}</div></div>
-                </div>
-              </td>
-              <td style="font-size:12px;color:var(--66)">${aud}</td>
-              <td>${pub} ${pin} ${arch}<div class="sub" style="margin-top:3px">${exp}</div></td>
-              <td style="font-size:12px;color:var(--66)">${(a.created_at || '').toString().slice(0, 19).replace('T', ' ')}</td>
-              <td>${canEdit ? `<button class="btn btn-xs btn-ghost" onclick="openAnnouncementEdit(${a.id})">Edit</button>` : ''}</td>
-            </tr>`;
         }).join('');
+
+        const readerView = ['parent', 'student'].includes(role);
+        const annFeedHtml = readerView ? (items || [])
+            .filter(a => a.is_published && !a.is_archived)
+            .sort((a, b) => ((b.is_pinned ? 1 : 0) - (a.is_pinned ? 1 : 0)) || String(b.created_at || '').localeCompare(String(a.created_at || '')))
+            .slice(0, 40).map(a => `
+              <div class="ann-card ${a.is_pinned ? 'pinned' : ''}">
+                ${a.image_url ? `<img alt="" src="${escapeHtml(a.image_url)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:10px">` : ''}
+                <h4>${escapeHtml(a.title || 'Announcement')}</h4>
+                <div class="ann-body">${escapeHtml(a.body || '')}</div>
+                <div class="ann-meta">
+                  ${a.created_at ? `<span>Posted ${escapeHtml(formatDateTime(a.created_at))}</span>` : ''}
+                  ${a.is_pinned ? '<span class="badge green">pinned</span>' : ''}
+                  ${a.expires_at ? `<span>Expires ${escapeHtml(String(a.expires_at).slice(0, 10))}</span>` : ''}
+                </div>
+              </div>`).join('') : '';
 
         main.innerHTML = `
           <div class="page">
@@ -3835,12 +3981,14 @@ async function loadPage(page, el, label) {
               </div></div>
               <div style="height:12px"></div>
             ` : ''}
-            <div class="card"><div class="card-body no-pad"><div class="tw">
-              <table class="tbl">
-                <thead><tr><th>Announcement</th><th>Audience</th><th>Status</th><th>Created</th><th></th></tr></thead>
-                <tbody>${rows}</tbody>
-              </table>
-            </div></div></div>
+            ${readerView
+              ? `<div class="ann-feed">${annFeedHtml || '<div class="card"><div class="card-body">No announcements yet. School notices will appear here.</div></div>'}</div>`
+              : `<div class="card"><div class="card-body no-pad"><div class="tw">
+                  <table class="tbl">
+                    <thead><tr><th>Announcement</th><th>Audience</th><th>Status</th><th>Created</th><th></th></tr></thead>
+                    <tbody>${rows}</tbody>
+                  </table>
+                </div></div></div>`}
           </div>`;
         if (canEdit) setTimeout(() => { try { wireAnnouncementImageControls(); } catch {} }, 0);
     } else if (page === 'events') {
@@ -3949,7 +4097,7 @@ async function loadPage(page, el, label) {
                 <div class="page-hero"><div class="page-title">Audit Logs</div></div>
                 <div class="card"><div class="card-body">
                   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-                    <div class="field" style="margin:0;min-width:280px"><label>Search</label><input class="field-input" id="al-q" placeholder="student id / username / keyword" value="${escapeHtml(q)}" oninput="loadPage('auditlogs',null,'Audit Logs')"></div>
+                    <div class="field" style="margin:0;min-width:280px"><label>Search</label><input class="field-input" id="al-q" placeholder="student id / username / keyword" value="${escapeHtml(q)}" oninput="debouncedSearchReload('auditlogs','al-q','Audit Logs')"></div>
                     <div class="field" style="margin:0;min-width:240px"><label>Event</label>
                       <select class="field-select" id="al-ev" onchange="loadPage('auditlogs',null,'Audit Logs')">
                         <option value="">All</option>
@@ -4488,22 +4636,29 @@ async function loadPage(page, el, label) {
           <div class="page">
             <div class="page-hero"><div class="page-title">Payments</div></div>
             ${(!activeTerm || !activeTerm.academic_year) ? `<div class="card" style="border-left:4px solid var(--or)"><div class="card-body"><strong>No active term found.</strong> Payments will still be recorded, but invoice tracking works best after starting a term.${((currentUser && currentUser.caps && currentUser.caps.term_manage) ? ` <button class="btn btn-xs btn-ghost" onclick="loadPage('terms',null,'Terms')">Start Term</button>` : '')}</div></div><div style="height:12px"></div>` : ''}
-            ${noFinanceData ? financeHintCard(
-                'Finance workspace is empty',
-                'No students or finance records are available yet. Register students first, or use the local demo seed so we can walk through payments, cashbook, installments, promises, and results holds end to end.',
-                `<button class="btn btn-xs btn-ghost" onclick="loadPage('students', null, 'Students')">Open Students</button><button class="btn btn-xs btn-ghost" onclick="loadPage('cashbook', null, 'Cashbook')">Open Cashbook</button>`
-            ) + '<div style="height:12px"></div>' : ''}
-            <div class="card" style="margin-bottom:12px"><div class="card-head"><div class="card-title">Finance Navigator</div><div class="sub">Open a focused page instead of staying in one crowded workspace</div></div><div class="card-body">
-              <div class="qa-grid">
-                <button class="qa-btn" onclick="loadPage('approvals', null, 'Approvals')"><span class="qi">AP</span><span class="ql">Approvals</span></button>
-                <button class="qa-btn" onclick="loadPage('cashbook', null, 'Cashbook')"><span class="qi">CB</span><span class="ql">Cashbook Close</span></button>
-                <button class="qa-btn" onclick="loadPage('installment_plans', null, 'Installments')"><span class="qi">IP</span><span class="ql">Installments</span></button>
-                <button class="qa-btn" onclick="loadPage('fee_promises', null, 'Fee Promises')"><span class="qi">FP</span><span class="ql">Fee Promises</span></button>
-                <button class="qa-btn" onclick="loadPage('deposits', null, 'Deposits')"><span class="qi">DP</span><span class="ql">Deposits</span></button>
-                <button class="qa-btn" onclick="loadPage('adjustments', null, 'Adjustments')"><span class="qi">ADJ</span><span class="ql">Adjustments</span></button>
-                <button class="qa-btn" onclick="loadPage('payroll', null, 'Payroll & Profit')"><span class="qi">PP</span><span class="ql">Payroll & Profit</span></button>
+            <div class="card" style="border-left:4px solid var(--m)"><div class="card-body">
+              <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+                <div style="min-width:260px;flex:1">
+                  <div style="font-weight:900;font-size:16px">Take a Payment</div>
+                  <div class="sub" style="margin-top:3px">Search the student, enter the amount, pick Cash / MTN MoMo / Airtel / Bank. The receipt number appears as soon as it is saved.</div>
+                </div>
+                <button class="btn btn-primary" onclick="openPaymentModal()">+ Record Payment</button>
+              </div>
+              <div style="height:12px"></div>
+              <div class="today-strip">
+                <div class="today-cell"><div class="t-num" id="ts-cash">UGX 0</div><div class="t-lbl">Cash today</div></div>
+                <div class="today-cell"><div class="t-num" id="ts-momo">UGX 0</div><div class="t-lbl">MTN MoMo today</div></div>
+                <div class="today-cell"><div class="t-num" id="ts-airtel">UGX 0</div><div class="t-lbl">Airtel today</div></div>
+                <div class="today-cell"><div class="t-num" id="ts-bank">UGX 0</div><div class="t-lbl">Bank today</div></div>
+                <div class="today-cell"><div class="t-num" id="ts-count">0</div><div class="t-lbl">Payments today</div></div>
               </div>
             </div></div>
+            <div style="height:12px"></div>
+            ${noFinanceData ? financeHintCard(
+                'Finance workspace is empty',
+                'No students or finance records are available yet. Register students first — then record payments, close the cashbook, and set fee structures.',
+                `<button class="btn btn-xs btn-ghost" onclick="loadPage('students', null, 'Students')">Open Students</button><button class="btn btn-xs btn-ghost" onclick="loadPage('cashbook', null, 'Cashbook')">Open Cashbook</button>`
+            ) + '<div style="height:12px"></div>' : ''}
             <div class="card" style="border-left:4px solid var(--m)"><div class="card-body">
               <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
                 <div class="field" style="margin:0;min-width:160px"><label>Academic Year</label><input class="field-input" id="fin-year" type="number" value="${selYear}"></div>
@@ -4515,14 +4670,15 @@ async function loadPage(page, el, label) {
                   </select>
                 </div>
                 <button class="btn btn-primary" onclick="setFinanceFilterAndReload()">Load Term Dashboard</button>
+                <button class="btn btn-ghost" onclick="copyFeesFromPreviousTerm(${selYear}, ${selTerm})">Copy Fees from Previous Term</button>
                 <div class="sub" style="flex:1;min-width:240px">Includes arrears carried forward and credits paid in advance for this term.</div>
               </div>
             </div></div>
             <div class="stats stats-4" style="margin-bottom:12px">
-              <div class="stat-card"><div class="stat-num">UGX ${fmt(totalDue.toFixed(0))}</div><div class="stat-label">Due (T${selTerm}/${selYear})</div><div class="stat-accent gold"></div></div>
-              <div class="stat-card"><div class="stat-num">UGX ${fmt(totalPaid.toFixed(0))}</div><div class="stat-label">Paid Applied</div><div class="stat-accent green"></div></div>
-              <div class="stat-card"><div class="stat-num">UGX ${fmt(totalBal.toFixed(0))}</div><div class="stat-label">Outstanding</div><div class="stat-accent red"></div></div>
-              <div class="stat-card"><div class="stat-num">${ledArr.filter(i => i.status !== 'paid').length}</div><div class="stat-label">Defaulters</div><div class="stat-accent blue"></div></div>
+              <div class="stat-card"><div class="stat-num" id="fin-due">UGX ${fmt(totalDue.toFixed(0))}</div><div class="stat-label">Due (T${selTerm}/${selYear})</div><div class="stat-accent gold"></div></div>
+              <div class="stat-card"><div class="stat-num" id="fin-paid">UGX ${fmt(totalPaid.toFixed(0))}</div><div class="stat-label">Paid Applied</div><div class="stat-accent green"></div></div>
+              <div class="stat-card"><div class="stat-num" id="fin-bal">UGX ${fmt(totalBal.toFixed(0))}</div><div class="stat-label">Outstanding</div><div class="stat-accent red"></div></div>
+              <div class="stat-card"><div class="stat-num" id="fin-def">${ledArr.filter(i => i.status !== 'paid').length}</div><div class="stat-label">Defaulters</div><div class="stat-accent blue"></div></div>
             </div>
             ${(planRows.length || promiseRows.length) ? `<div class="stats stats-4" style="margin-bottom:12px">
               <div class="stat-card"><div class="stat-num">${overdueInstallments}</div><div class="stat-label">Overdue Installments</div><div class="stat-accent red"></div></div>
@@ -4535,37 +4691,6 @@ async function loadPage(page, el, label) {
                 `There are ${overdueInstallments} overdue installment lines and ${overduePromises.length} overdue fee promises for this term.`,
                 `<button class="btn btn-xs btn-ghost" onclick="loadPage('installment_plans', null, 'Installments')">Review Installments</button><button class="btn btn-xs btn-ghost" onclick="loadPage('fee_promises', null, 'Fee Promises')">Review Promises</button>`
             ) + '<div style="height:12px"></div>' : ''}
-            <div class="card"><div class="card-body">
-              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-                <button class="btn btn-ghost" onclick="loadPage('approvals', null, 'Approvals')">Open Approvals ${pending.length ? `(${pending.length})` : ''}</button>
-                <button class="btn btn-ghost" onclick="loadPage('cashbook', null, 'Cashbook')">Close Cashbook</button>
-                <button class="btn btn-ghost" onclick="loadPage('installment_plans', null, 'Installments')">Installments</button>
-                <button class="btn btn-ghost" onclick="loadPage('fee_promises', null, 'Fee Promises')">Fee Promises</button>
-                <button class="btn btn-ghost" onclick="loadPage('deposits', null, 'Deposits')">Bank Deposits</button>
-                <button class="btn btn-ghost" onclick="loadPage('expenses', null, 'Expenses')">Expenses</button>
-                <button class="btn btn-ghost" onclick="loadPage('payroll', null, 'Payroll & Profit')">Payroll & Profit</button>
-                <button class="btn btn-ghost" onclick="loadPage('adjustments', null, 'Adjustments')">Adjustments</button>
-                <button class="btn btn-ghost" onclick="loadPage('students', null, 'Students')">Student Search</button>
-                <div class="sub" style="margin-left:auto">Bursar workspace: record payments, close the day, track commitments, reconcile deposits, and follow every student finance event in one area.</div>
-              </div>
-            </div></div>
-            <div style="height:12px"></div>
-
-            ${canHoldResults ? `
-            <div class="card" style="border-left:4px solid var(--bl)"><div class="card-head"><div class="card-title">Results Hold Controls</div><div class="sub">Bulk hold/release by class for the selected term</div></div>
-              <div class="card-body">
-                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-                  <div class="field" style="margin:0;min-width:240px"><label>Class</label><select class="field-select" id="rh-class"><option value="">All classes</option>${classOptionsSimple}</select></div>
-                  <div class="field" style="margin:0;min-width:320px"><label>Hold reason (optional)</label><input class="field-input" id="rh-reason" placeholder="Outstanding fees"></div>
-                  <button class="btn btn-ghost" onclick="holdResultsForClass()">Hold Results</button>
-                  <button class="btn btn-ghost" onclick="releaseResultsForClass()">Release Results</button>
-                  <div style="flex:1"></div>
-                  <button class="btn btn-ghost" onclick="loadPage('auditlogs',null,'Audit Logs')">View Audit</button>
-                </div>
-                <div style="margin-top:8px" class="sub">Partial-release is enabled: parents can see the summary, but the PDF stays blocked until released.</div>
-              </div>
-            </div>
-            <div style="height:12px"></div>` : ''}
 
             ${(pending.length) ? `
             <div class="card" style="border-left:4px solid var(--or)"><div class="card-head"><div class="card-title">Bank Payment Approvals</div><div class="sub">${pending.length} pending</div></div>
@@ -4577,43 +4702,17 @@ async function loadPage(page, el, label) {
             <div style="height:12px"></div>` : ''}
 
             <div class="card"><div class="card-body">
-              <div style="font-weight:700;margin-bottom:10px">Manual Payment Entry</div>
-              ${!(students || []).length ? `<div class="sub" style="margin-bottom:10px;color:var(--66)">No students are available for manual payment entry yet. Register students or seed demo data, then come back here to record cash, bank, MTN, or Airtel collections.</div>` : ''}
-              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-                <div class="field" style="margin:0;min-width:320px"><label>Student</label><select class="field-select" id="pay-stu">${studentOptions}</select></div>
-                <div class="field" style="margin:0;min-width:160px"><label>Amount (UGX)</label><input class="field-input" id="pay-amt" type="number" min="0"></div>
-                <div class="field" style="margin:0;min-width:120px"><label>Term</label><input class="field-input" id="pay-term" type="number" min="1" max="3" value="${defTerm}"></div>
-                <div class="field" style="margin:0;min-width:140px"><label>Year</label><input class="field-input" id="pay-year" type="number" value="${defYear}"></div>
-                <div class="field" style="margin:0;min-width:180px"><label>Method</label>
-                  <select class="field-select" id="pay-method">
-                    <option value="cash">cash</option>
-                    <option value="bank">bank</option>
-                    <option value="mtn_momo">mtn_momo</option>
-                    <option value="airtel_money">airtel_money</option>
-                    <option value="other">other</option>
-                  </select>
-                </div>
-                <div class="field" style="margin:0;min-width:220px"><label>Reference</label><input class="field-input" id="pay-ref" placeholder="Receipt / Txn ID"></div>
-                <div class="field" style="margin:0;min-width:260px"><label>Notes</label><input class="field-input" id="pay-notes" placeholder="Optional"></div>
-                <button class="btn btn-primary" onclick="savePayment()" ${!(students || []).length ? 'disabled' : ''}>Record Payment</button>
-                <button class="btn btn-ghost" onclick="openStudentHistoryFromPaymentSelect()" ${!(students || []).length ? 'disabled' : ''}>Student History</button>
-              </div>
-              <div style="height:10px"></div>
-              <div class="card" style="border-style:dashed"><div class="card-body" style="padding:12px 14px">
-                <div style="font-weight:800;color:var(--md)">Term summary</div>
-                <div style="font-size:12px;color:var(--66);margin-top:4px">Showing invoice status for Term <strong>${defTerm}</strong>, Year <strong>${defYear}</strong>.</div>
-              </div></div>
-              <div style="height:12px"></div>
+              <div style="font-weight:700;margin-bottom:10px">Find a Payment</div>
               <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
                 <div class="field" style="margin:0;min-width:260px"><label>Search</label><input class="field-input" id="pay-q" placeholder="Student name / ID / reference"></div>
                 <div class="field" style="margin:0;min-width:190px"><label>Method</label>
                   <select class="field-select" id="pay-f-method">
                     <option value="">All</option>
-                    <option value="cash">cash</option>
-                    <option value="bank">bank</option>
-                    <option value="mtn_momo">mtn_momo</option>
-                    <option value="airtel_money">airtel_money</option>
-                    <option value="other">other</option>
+                    <option value="cash">Cash</option>
+                    <option value="bank">Bank deposit</option>
+                    <option value="mtn_momo">MTN MoMo</option>
+                    <option value="airtel_money">Airtel Money</option>
+                    <option value="other">Other</option>
                   </select>
                 </div>
                 <div class="field" style="margin:0;min-width:170px"><label>Status</label>
@@ -4639,7 +4738,9 @@ async function loadPage(page, el, label) {
               </div>
             </div></div>
             <div style="height:12px"></div>
-            <div class="card"><div class="card-head"><div class="card-title">Invoice Status (This Term)</div></div>
+            <div class="card"><div class="card-head"><div class="card-title">Balances &amp; Invoice Status (Term ${defTerm}/${defYear})</div>
+              <div class="field" style="margin:0;min-width:240px"><input class="field-input" id="ledger-q" placeholder="Filter by student name or ID..." oninput="filterLedgerTable(this.value)"></div>
+            </div>
               <div class="card-body no-pad"><div class="tw">
                 <table class="tbl">
                   <thead><tr><th>Student</th><th>Opening</th><th>Term Due</th><th>Paid Applied</th><th>Balance</th><th>Status</th></tr></thead>
@@ -4682,7 +4783,8 @@ async function loadPage(page, el, label) {
                                <span class="badge ${badge}">${st}</span>
                                ${rbBadge}
                                <button class="btn btn-xs btn-ghost" onclick="openStudentHistory(${s.id})">History</button>
-                               <button class="btn btn-xs btn-ghost" onclick="smsReminder(${s.id}, ${selTerm}, ${selYear})">SMS</button>
+                               ${canApprove ? `<button class="btn btn-xs btn-ghost" onclick="openStatementPdf(${s.id}, ${selYear})">Statement</button>` : ''}
+                               <button class="btn btn-xs btn-ghost" onclick="smsReminder(${s.id}, ${selTerm}, ${selYear}, '${escapeHtml(s.first_name + ' ' + s.last_name)}', 'UGX ${fmt(bal.toFixed(0))}')">SMS</button>
                                ${canApprove ? `<button class="btn btn-xs btn-ghost" onclick="openAdjustmentAdd(${s.id}, ${selYear}, ${selTerm})">Adjust</button>` : ''}
                                ${rbBtn}
                              </td>
@@ -4696,12 +4798,67 @@ async function loadPage(page, el, label) {
               </div></div>
             </div>
             <div style="height:12px"></div>
-            <div class="card"><div class="card-body no-pad">
+            <div class="card"><div class="card-head"><div class="card-title">Payment Records</div><div class="sub" id="pay-count"></div></div><div class="card-body no-pad">
               <table class="tbl">
-                <thead><tr><th>Time</th><th>Student</th><th>Selected Child</th><th>Payer Phone</th><th>Purpose</th><th>Amount</th><th>Method</th><th>Receipt</th><th>Reference</th><th>Received By</th><th>Approved By</th><th>Status</th><th></th></tr></thead>
-                <tbody id="pay-body">${rows}</tbody>
+                <thead><tr><th>Time</th><th>Student</th><th>Amount</th><th>Method</th><th>Receipt</th><th>Status</th><th></th></tr></thead>
+                <tbody id="pay-body">${renderPaymentsRows(payments, canApprove)}</tbody>
               </table>
             </div></div>
+          </div>`;
+        renderTodayStrip(payments);
+    } else if (page === 'my_grades') {
+        const role = (currentUser.profile && currentUser.profile.role) || 'student';
+        if (!['student', 'parent'].includes(role)) {
+            main.innerHTML = `<div class="page"><div class="card"><div class="card-body">This page is for students and parents.</div></div></div>`;
+            return;
+        }
+        const [marks] = await Promise.all([API.fetch('/marks/').catch(() => [])]);
+        const groups = {};
+        (marks || []).forEach(m => {
+            const key = `${m.year}/${m.term}`;
+            if (!groups[key]) groups[key] = [];
+            groups[key].push(m);
+        });
+        const keys = Object.keys(groups).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+        const sections = keys.map(k => {
+            const list = (groups[k] || []).slice().sort((a, b) => String(a.subject || '').localeCompare(String(b.subject || '')));
+            const avg = list.length ? list.reduce((s, m) => s + Number(m.score || 0), 0) / list.length : 0;
+            const rows = list.map(m => `<tr><td><strong>${escapeHtml(m.subject || '')}</strong>${m.exam_type_name ? `<div class="sub">${escapeHtml(m.exam_type_name)}</div>` : ''}</td><td style="font-weight:900">${fmt(Number(m.score || 0).toFixed(0))}%</td></tr>`).join('');
+            return `<div class="card" style="margin-bottom:12px"><div class="card-head"><div class="card-title">Term ${escapeHtml(k.split('/')[1] || '')} · ${escapeHtml(k.split('/')[0] || '')}</div><div class="sub">Average: <strong>${fmt(avg.toFixed(1))}%</strong> · ${list.length} marks</div></div><div class="card-body no-pad"><div class="tw"><table class="tbl"><thead><tr><th>Subject</th><th>Score</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+        }).join('');
+        main.innerHTML = `
+          <div class="page">
+            <div class="page-hero"><div class="page-title">My Grades</div></div>
+            ${sections || '<div class="card"><div class="card-body">No marks have been recorded yet. Check back after your teachers publish exam results.</div></div>'}
+          </div>`;
+    } else if (page === 'my_reports') {
+        const role = (currentUser.profile && currentUser.profile.role) || 'student';
+        if (!['student', 'parent'].includes(role)) {
+            main.innerHTML = `<div class="page"><div class="card"><div class="card-body">This page is for students and parents.</div></div></div>`;
+            return;
+        }
+        const [kids, allTerms] = await Promise.all([
+            API.fetch('/students/mine/').catch(() => []),
+            API.fetch('/terms/all').catch(() => []),
+        ]);
+        const activeT = await getActiveTermCached().catch(() => null);
+        const childOpts = (kids || []).map(s => `<option value="${s.id}">${escapeHtml((s.first_name || '') + ' ' + (s.last_name || ''))} (${escapeHtml(s.student_id || '')})</option>`).join('');
+        const termOpts = (allTerms || []).slice().sort((a, b) => Number(b.academic_year) - Number(a.academic_year) || Number(b.term_number) - Number(a.term_number)).map(t => `<option value="${t.term_number}|${t.academic_year}" ${activeT && Number(t.term_number) === Number(activeT.term_number) && Number(t.academic_year) === Number(activeT.academic_year) ? 'selected' : ''}>Term ${escapeHtml(String(t.term_number))} / ${escapeHtml(String(t.academic_year))}</option>`).join('');
+        main.innerHTML = `
+          <div class="page">
+            <div class="page-hero"><div class="page-title">Report Cards</div></div>
+            ${(!(kids || []).length) ? '<div class="card"><div class="card-body">No linked students found.</div></div>' : ''}
+            ${((kids || []).length > 1) ? `<div class="card"><div class="card-body"><div class="field" style="margin:0"><label>Child</label><select class="field-select" id="mr-stu">${childOpts}</select></div></div></div>` : `<input type="hidden" id="mr-stu" value="${((kids || [])[0] || {}).id || ''}">`}
+            <div class="card"><div class="card-body">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+                <div class="field" style="margin:0;min-width:200px"><label>Term</label><select class="field-select" id="mr-term">${termOpts || '<option value="1|' + new Date().getFullYear() + '">Term 1 / ' + new Date().getFullYear() + '</option>'}</select></div>
+                <button class="btn btn-primary" onclick="myReportsView()">View Report</button>
+                <button class="btn btn-ghost" onclick="myReportsPdf()">Download PDF</button>
+              </div>
+              <div class="sub" style="margin-top:8px">If fees are still outstanding, the summary may show while the PDF stays blocked until the bursar releases results.</div>
+            </div></div>
+            <div style="height:12px"></div>
+            <div id="mr-summary" class="sub">Choose a term and press “View Report”.</div>
           </div>`;
     } else if (page === 'payroll') {
         const role = (currentUser.profile && currentUser.profile.role) || 'admin';
@@ -5364,7 +5521,7 @@ async function loadPage(page, el, label) {
             <td>${escapeHtml(b.reference || '')}</td>
             <td>${b.total_amount ? `UGX ${fmt(Number(b.total_amount || 0).toFixed(0))}` : '-'}</td>
             <td>${b.payments_count ?? '-'}</td>
-            <td>${b.is_posted ? '<span class="badge red">Posted</span>' : '<span class="badge green">Open</span>'}</td>
+            <td>${b.is_posted ? '<span class="badge green">Posted</span>' : '<span class="badge">Open</span>'}</td>
             <td style="white-space:nowrap">
               <button class="btn btn-xs btn-ghost" onclick="openDepositBatch(${b.id})">Open</button>
               ${b.slip_image_url ? `<button class="btn btn-xs btn-ghost" onclick="viewImage('${escapeHtml(b.slip_image_url)}','Deposit Slip')">Slip</button>` : ''}
@@ -5777,7 +5934,7 @@ async function loadPage(page, el, label) {
         }
         main.innerHTML = `
             <div class="page">
-              <div class="page-hero"><div class="page-title">Settings</div></div>
+              <div class="page-hero"><div class="page-title">Settings</div><button class="btn btn-ghost" onclick="openTutorial(true)">Replay Tutorial</button></div>
               <div class="card"><div class="card-body">
                 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
                   <div>
@@ -5790,9 +5947,9 @@ async function loadPage(page, el, label) {
                 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
                   <div class="field" style="margin:0;min-width:220px"><label>First Name</label><input class="field-input" id="me-fn" value="${currentUser.first_name || ''}"></div>
                   <div class="field" style="margin:0;min-width:220px"><label>Last Name</label><input class="field-input" id="me-ln" value="${currentUser.last_name || ''}"></div>
-                  <div class="field" style="margin:0;min-width:260px"><label>Account Email (Django)</label><input class="field-input" id="me-email" type="email" value="${currentUser.email || ''}"></div>
+                  <div class="field" style="margin:0;min-width:260px"><label>Sign-in Email (used to log in)</label><input class="field-input" id="me-email" type="email" value="${currentUser.email || ''}"></div>
                   <div class="field" style="margin:0;min-width:220px"><label>Phone Number</label><input class="field-input" id="me-phone" type="tel" value="${(currentUser.profile && currentUser.profile.phone_number) ? currentUser.profile.phone_number : ''}"></div>
-                  <div class="field" style="margin:0;min-width:260px"><label>Login Email (profile)</label><input class="field-input" id="me-pemail" type="email" value="${(currentUser.profile && currentUser.profile.email_address) ? currentUser.profile.email_address : ''}"></div>
+                  <div class="field" style="margin:0;min-width:260px"><label>Contact Email (notices & receipts)</label><input class="field-input" id="me-pemail" type="email" value="${(currentUser.profile && currentUser.profile.email_address) ? currentUser.profile.email_address : ''}"></div>
                   <div class="field" style="margin:0;min-width:220px"><label>Job Title (optional)</label><input class="field-input" id="me-job" value="${(currentUser.profile && currentUser.profile.profile_data && currentUser.profile.profile_data.job_title) ? escapeHtml(currentUser.profile.profile_data.job_title) : ''}"></div>
                   <div class="field" style="margin:0;min-width:360px"><label>Address (optional)</label><input class="field-input" id="me-addr" value="${(currentUser.profile && currentUser.profile.profile_data && currentUser.profile.profile_data.address) ? escapeHtml(currentUser.profile.profile_data.address) : ''}"></div>
                   <div class="field" style="margin:0;min-width:360px"><label>Bio (optional)</label><input class="field-input" id="me-bio" value="${(currentUser.profile && currentUser.profile.profile_data && currentUser.profile.profile_data.bio) ? escapeHtml(currentUser.profile.profile_data.bio) : ''}"></div>
@@ -6652,17 +6809,30 @@ async function viewTermCalendar(id) {
     const events = Array.isArray(data.events) ? data.events : [];
     const timetables = Array.isArray(data.timetables) ? data.timetables : [];
     const holiday = data.holiday_break || {};
-    const lines = [
-        `Year ${term.academic_year} Term ${term.term_number}`,
-        `Status: ${data.status || '-'}`,
-        `Dates: ${term.start_date} to ${term.end_date}`,
-        `Instruction days: ${data.instructional_days || 0}`,
-        `Weekend days: ${data.weekend_count || 0}`,
-        `Holiday break: ${holiday.days || 0} day(s)${holiday.start_date ? ` (${holiday.start_date} to ${holiday.end_date})` : ''}`,
-        `Events in range: ${events.length}`,
-        `Timetables linked: ${timetables.length}`,
+    const facts = [
+        ['Status', data.status || '-'],
+        ['Dates', `${term.start_date} to ${term.end_date}`],
+        ['Instruction days', data.instructional_days || 0],
+        ['Weekend days', data.weekend_count || 0],
+        ['Holiday break', `${holiday.days || 0} day(s)${holiday.start_date ? ` (${holiday.start_date} to ${holiday.end_date})` : ''}`],
+        ['Events in range', events.length],
+        ['Timetables linked', timetables.length],
     ];
-    alert(lines.join('\n'));
+    const evRows = events.slice(0, 30).map(e => `<tr><td>${escapeHtml(e.start_date || '')}</td><td><strong>${escapeHtml(e.title || '')}</strong></td></tr>`).join('') || '<tr><td colspan="2" class="sub">No events in this term.</td></tr>';
+    const ttl = document.getElementById('doc-ttl');
+    const render = document.getElementById('doc-rendered');
+    const body = document.getElementById('doc-body');
+    if (ttl) ttl.textContent = `Term ${term.term_number} ${term.academic_year} Calendar`;
+    if (render) {
+        render.innerHTML = `
+          <h3 style="margin:0 0 10px 0">Term ${escapeHtml(String(term.term_number))} — ${escapeHtml(String(term.academic_year))}</h3>
+          <table style="width:100%;border-collapse:collapse;font-size:13px">${facts.map(([k, v]) => `<tr><td style="padding:6px 10px;font-weight:800;width:180px;border-bottom:1px solid #eee">${escapeHtml(k)}</td><td style="padding:6px 10px;border-bottom:1px solid #eee">${escapeHtml(String(v))}</td></tr>`).join('')}</table>
+          <div style="height:12px"></div>
+          <div style="font-weight:900;margin-bottom:6px">Events</div>
+          <table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:6px 10px;background:#f3f3f3">Date</th><th style="text-align:left;padding:6px 10px;background:#f3f3f3">Event</th></tr></thead><tbody>${evRows}</tbody></table>`;
+    }
+    if (body) body.value = facts.map(([k, v]) => `${k}: ${v}`).join('\n') + '\n\nEvents:\n' + events.map(e => `${e.start_date || ''}  ${e.title || ''}`).join('\n');
+    openModal('modal-doc');
 }
 
 async function createDepositBatchFromSelected() {
@@ -6737,7 +6907,7 @@ async function openDepositBatch(id) {
                 batch.bank_name ? `Bank: ${escapeHtml(batch.bank_name)}` : null,
                 batch.deposit_date ? `Deposit Date: ${escapeHtml(batch.deposit_date)}` : null,
                 batch.reference ? `Ref: ${escapeHtml(batch.reference)}` : null,
-                `Status: ${posted ? '<span class="badge red">Posted</span>' : '<span class="badge green">Open</span>'}`,
+                `Status: ${posted ? '<span class="badge green">Posted</span>' : '<span class="badge">Open</span>'}`,
                 `Payments: <strong>${depbState.payments.length}</strong>`,
                 `Total: <strong>UGX ${fmt(total.toFixed(0))}</strong>`,
             ].filter(Boolean);
@@ -7486,9 +7656,9 @@ function closeNotifications() {
 
 function iconForCategory(cat) {
     if (cat === 'finance') return '$';
-    if (cat === 'academic') return 'A';
-    if (cat === 'events') return 'E';
-    if (cat === 'security') return 'S';
+    if (cat === 'academic') return 'RC';
+    if (cat === 'events') return 'EV';
+    if (cat === 'security') return 'SEC';
     return '*';
 }
 
@@ -7887,14 +8057,14 @@ function showMobilePaymentModal(payment, studentLabel) {
 
     modal.innerHTML = `
       <div class="modal" style="max-width:480px;text-align:center;padding:24px">
-        <div style="color:var(--m,#7A0000);margin-bottom:8px">'+svgIcon('card',36)+'</div>
+        <div style="color:var(--m,#7A0000);margin-bottom:8px">${svgIcon('card', 36)}</div>
         <div style="font-size:18px;font-weight:800;color:var(--1a);margin-bottom:8px">USSD PIN Prompt Sent</div>
         <div style="font-size:13px;color:var(--66);margin-bottom:16px;line-height:1.5">
           A prompt has been sent to <strong>${escapeHtml(payment.phone_number || '')}</strong> via ${methodLabel}.<br>
           Please check your phone screen and <strong>enter your Mobile Money PIN</strong> to authorize payment of <strong>UGX ${Number(payment.amount || 0).toLocaleString()}</strong>.
         </div>
         <div id="mm-poll-status" style="padding:12px;border-radius:10px;background:var(--f0);font-size:13px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:8px">
-          <span style="color:var(--or,#E65100);vertical-align:-3px">'+svgIcon('clockWarn',15)+'</span>
+          <span style="color:var(--or,#E65100);vertical-align:-3px">${svgIcon('clockWarn', 15)}</span>
           <span>Waiting for PIN entry on phone...</span>
         </div>
         <button class="btn btn-ghost" onclick="closeMobilePaymentModal()">Cancel / Close</button>
@@ -8480,10 +8650,22 @@ async function printReportCardQuick(studentPk) {
 
 async function emailAllParents() { 
     const class_id = document.getElementById('rc-class').value; 
+    const classLabel = document.getElementById('rc-class')?.selectedOptions?.[0]?.textContent || 'selected class';
     const term_number = document.getElementById('rc-term2').value; 
     const academic_year = document.getElementById('rc-year2').value; 
-    await API.fetch('/report-cards/email-all-parents/', { method: 'POST', body: JSON.stringify({ class_id, term_number, academic_year }) }); 
-    flash('Emails sent (console backend in dev).'); 
+    confirmAction({
+        title: 'Email report cards to all parents?',
+        body: `Every parent in <strong>${escapeHtml(classLabel)}</strong> with an email address will receive the Term ${escapeHtml(term_number)}/${escapeHtml(academic_year)} report card PDF. This can be a large batch — use Delivery Logs to track progress.`,
+        okLabel: 'Send Emails',
+        onOk: async () => {
+            try {
+                await API.fetch('/report-cards/email-all-parents/', { method: 'POST', body: JSON.stringify({ class_id, term_number, academic_year }) }); 
+                flash('Report card emails queued. Track progress in Delivery Logs.'); 
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to queue emails.');
+            }
+        },
+    });
 } 
 
 async function previewReportSummary() {
@@ -8793,12 +8975,168 @@ async function setDefaultGradingScale(id) {
     } 
 } 
  
-function flash(msg) { 
+function flash(msg, type) {
     const el = document.createElement('div');
-    el.className = 'flash-success';
+    el.className = (type === 'error') ? 'flash-error' : 'flash-success';
     el.textContent = msg;
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), 3200);
+    setTimeout(() => el.remove(), (type === 'error') ? 5200 : 3200);
+}
+
+function flashError(msg) { flash(msg, 'error'); }
+
+let CONFIRM_CB = null;
+function confirmAction(opts) {
+    const o = opts || {};
+    CONFIRM_CB = o.onOk || null;
+    document.getElementById('cf-title').textContent = o.title || 'Are you sure?';
+    document.getElementById('cf-body').innerHTML = o.body || 'This action cannot be undone.';
+    const wrap = document.getElementById('cf-input-wrap');
+    const input = document.getElementById('cf-input');
+    if (o.requireText) {
+        wrap.style.display = 'block';
+        document.getElementById('cf-input-label').textContent = o.requireTextLabel || `Type "${o.requireText}" to confirm`;
+        input.value = '';
+    } else {
+        wrap.style.display = 'none';
+        input.value = '';
+    }
+    document.getElementById('cf-ok').textContent = o.okLabel || 'Confirm';
+    openModal('modal-confirm');
+    setTimeout(() => { try { input && !o.requireText && input.blur(); } catch {} }, 50);
+}
+
+function confirmActionOk() {
+    const requireText = document.getElementById('cf-input-wrap').style.display !== 'none';
+    const typed = (document.getElementById('cf-input').value || '').trim().toLowerCase();
+    const cb = CONFIRM_CB;
+    if (requireText) {
+        const expected = (document.getElementById('cf-input-label').textContent.match(/"([^"]+)"/) || [])[1] || '';
+        if (!expected || typed !== expected.toLowerCase()) {
+            flashError(`Type "${expected}" exactly to confirm.`);
+            return;
+        }
+    }
+    closeModal('modal-confirm');
+    CONFIRM_CB = null;
+    if (cb) cb();
+}
+
+async function myReportsView() {
+    const sid = document.getElementById('mr-stu')?.value;
+    const termPair = (document.getElementById('mr-term')?.value || '').split('|');
+    const term_number = termPair[0];
+    const academic_year = termPair[1];
+    const out = document.getElementById('mr-summary');
+    if (!sid || !term_number || !academic_year) { flashError('Choose a child and term first.'); return; }
+    if (out) out.innerHTML = 'Loading...';
+    try {
+        const s = await API.fetch(`/report-cards/summary/${sid}/${term_number}/${academic_year}/`);
+        if (!out) return;
+        if (s && s.results_blocked) {
+            out.innerHTML = `<div class="card" style="border-left:4px solid var(--or)"><div class="card-body"><strong>Results are held.</strong> ${escapeHtml(s.results_block_reason || 'The school is holding results until fees are cleared. Contact the bursar.')}</div></div>`;
+            return;
+        }
+        const strengths = (s.strengths || []).map(item => `${escapeHtml(item.subject || '')} (${fmt(Number(item.score || 0).toFixed(1))}%)`).join(', ') || 'None yet';
+        const weaknesses = (s.weaknesses || []).map(item => `${escapeHtml(item.subject || '')} (${fmt(Number(item.score || 0).toFixed(1))}%)`).join(', ') || 'None yet';
+        const trend = s.trend_from_previous_term && s.trend_from_previous_term.previous_term_average != null
+            ? `<div class="ri"><div class="ri-info"><div class="rn">Compared to last term</div><div class="rd">Previous average: ${fmt(Number(s.trend_from_previous_term.previous_term_average).toFixed(1))}%</div></div><div class="ri-end"><span class="badge ${Number(s.overall_average || 0) >= Number(s.trend_from_previous_term.previous_term_average) ? 'green' : 'red'}">${Number(s.overall_average || 0) >= Number(s.trend_from_previous_term.previous_term_average) ? 'improved' : 'dropped'}</span></div></div>`
+            : '';
+        out.innerHTML = `
+          <div class="grid-2">
+            <div class="card"><div class="card-head"><div class="card-title">Term Summary</div></div><div class="card-body">
+              <div class="stats stats-3" style="margin:0">
+                <div class="stat-card"><div class="stat-num">${fmt(Number(s.overall_average || 0).toFixed(1))}%</div><div class="stat-label">Overall Average</div><div class="stat-accent blue"></div></div>
+                <div class="stat-card"><div class="stat-num">${escapeHtml(String(s.class_position || '-'))}</div><div class="stat-label">Class Position</div><div class="stat-accent gold"></div></div>
+                <div class="stat-card"><div class="stat-num">${escapeHtml(String(s.total_marks || s.marks_count || '-'))}</div><div class="stat-label">Marks Counted</div><div class="stat-accent green"></div></div>
+              </div>
+              <div style="height:10px"></div>
+              ${trend}
+            </div></div>
+            <div class="card"><div class="card-head"><div class="card-title">Strengths &amp; Focus Areas</div></div><div class="card-body">
+              <div style="font-weight:800;margin-bottom:6px">Strongest subjects</div><div class="sub">${strengths}</div>
+              <div style="height:10px"></div>
+              <div style="font-weight:800;margin-bottom:6px">Needs attention</div><div class="sub">${weaknesses}</div>
+            </div></div>
+          </div>`;
+    } catch (e) {
+        if (out) out.innerHTML = `<div class="card" style="border-left:4px solid var(--rd)"><div class="card-body">Could not load the report: ${escapeHtml((e && e.detail) || 'no results for that term yet.')}</div></div>`;
+    }
+}
+
+function myReportsPdf() {
+    const sid = document.getElementById('mr-stu')?.value;
+    const termPair = (document.getElementById('mr-term')?.value || '').split('|');
+    if (!sid || !termPair[0]) { flashError('Choose a child and term first.'); return; }
+    // Parent/student branch inside downloadReportCard handles held-results UX.
+    const rcStu = document.getElementById('rc-stu');
+    const rcTerm = document.getElementById('rc-term');
+    const rcYear = document.getElementById('rc-year');
+    // Temporarily borrow the hidden report-card modal fields if present.
+    if (rcStu) { rcStu.value = sid; }
+    if (rcTerm) rcTerm.value = termPair[0];
+    if (rcYear) rcYear.value = termPair[1];
+    const url = `/api/report-cards/generate/${sid}/${termPair[0]}/${termPair[1]}/`;
+    window.open(url, '_blank');
+}
+
+function showMustChangePasswordScreen() {
+    if (document.getElementById('must-pw-overlay')) return;
+    const div = document.createElement('div');
+    div.id = 'must-pw-overlay';
+    div.style.cssText = 'position:fixed;inset:0;z-index:1200;background:#f6f4ef;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+    div.innerHTML = `
+      <div class="login-card" style="max-width:440px;width:100%">
+        <div class="login-title">Create Your New Password</div>
+        <div class="sub" style="margin-bottom:14px">For security, your account uses a temporary password. Choose a strong new password to continue — the rest of the system stays locked until you do.</div>
+        <div class="form-field"><label>Current (temporary) password</label><input class="form-input" id="mp-cur" type="password" autocomplete="current-password"></div>
+        <div class="form-field"><label>New password</label><input class="form-input" id="mp-new" type="password" autocomplete="new-password" placeholder="Min 10 chars, upper/lower/number/symbol"></div>
+        <div class="form-field"><label>Confirm new password</label><input class="form-input" id="mp-confirm" type="password" autocomplete="new-password"></div>
+        <div class="login-error" id="mp-error" style="display:none"></div>
+        <button class="login-btn" type="button" id="mp-save" onclick="submitMustChangePassword()">Save Password &amp; Continue</button>
+      </div>`;
+    document.body.appendChild(div);
+    setTimeout(() => { try { document.getElementById('mp-cur').focus(); } catch {} }, 80);
+}
+
+async function submitMustChangePassword() {
+    const cur = document.getElementById('mp-cur').value;
+    const nw = document.getElementById('mp-new').value;
+    const cf = document.getElementById('mp-confirm').value;
+    const err = document.getElementById('mp-error');
+    const show = (m) => { err.textContent = m; err.style.display = 'block'; };
+    if (!cur || !nw) { show('Fill in all fields.'); return; }
+    if (nw !== cf) { show('New passwords do not match.'); return; }
+    if (typeof validateStrongPasswordClient === 'function' && !validateStrongPasswordClient(nw, 'New password')) return;
+    const btn = document.getElementById('mp-save');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+    try {
+        await API.fetch('/auth/change-password/', { method: 'POST', body: JSON.stringify({ current_password: cur, new_password: nw }) });
+        try { if (currentUser && currentUser.profile) currentUser.profile.must_change_password = false; } catch {}
+        const ov = document.getElementById('must-pw-overlay');
+        if (ov) ov.remove();
+        flash('Password updated. Welcome aboard!');
+        loadPage('dashboard');
+    } catch (e) {
+        show((e && e.detail) ? e.detail : 'Failed to change password.');
+    } finally {
+        const b = document.getElementById('mp-save');
+        if (b) { b.disabled = false; b.textContent = 'Save Password & Continue'; }
+    }
+}
+
+let SEARCH_RELOAD_TIMER = null;
+function debouncedSearchReload(page, inputId, label) {
+    clearTimeout(SEARCH_RELOAD_TIMER);
+    SEARCH_RELOAD_TIMER = setTimeout(async () => {
+        try { await loadPage(page, null, label); } catch {}
+        const input = document.getElementById(inputId);
+        if (input) {
+            input.focus();
+            const n = input.value.length;
+            try { input.setSelectionRange(n, n); } catch {}
+        }
+    }, 350);
 }
 
 const CRED_SERVICE_INFO = {
@@ -9165,53 +9503,351 @@ async function sendTestCredentialFromForm() {
     }
 }
 
+/* ---------------- Payment desk: modal + student picker + receipt ---------------- */
+let PAY_PICKER = { studentId: null, label: '' };
+let PAY_PICKER_TIMER = null;
+
+function paymentModalEl() { return document.getElementById('modal-payment-quick'); }
+
+async function openPaymentModal(studentId) {
+    let modal = paymentModalEl();
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'modal-payment-quick';
+        modal.className = 'modal-overlay';
+        document.body.appendChild(modal);
+    }
+    const active = await API.fetch('/terms/').catch(() => null);
+    const defYear = (active && active.academic_year) ? active.academic_year : new Date().getFullYear();
+    const defTerm = (active && active.term_number) ? active.term_number : 1;
+    PAY_PICKER = { studentId: null, label: '' };
+    modal.innerHTML = `
+      <div class="modal" style="max-width:560px">
+        <div class="modal-head"><div class="modal-title">Record a Payment</div><button onclick="closeModal('modal-payment-quick')" aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="modal-body">
+          <div class="field">
+            <label>Student</label>
+            <div class="stu-search">
+              <input class="field-input" id="pm-stu-q" placeholder="Type a name, class, or student ID..." autocomplete="off">
+              <input type="hidden" id="pm-stu-id">
+              <div class="stu-search-results" id="pm-stu-results" style="display:none"></div>
+            </div>
+            <div class="sub" id="pm-stu-picked"></div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <div class="field" style="margin:0;flex:1;min-width:160px"><label>Amount (UGX)</label><input class="field-input" id="pm-amt" type="number" min="0" placeholder="e.g. 120000"></div>
+            <div class="field" style="margin:0;min-width:130px"><label>Term</label>
+              <select class="field-select" id="pm-term">
+                <option value="1" ${defTerm===1?'selected':''}>Term 1</option>
+                <option value="2" ${defTerm===2?'selected':''}>Term 2</option>
+                <option value="3" ${defTerm===3?'selected':''}>Term 3</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0;min-width:110px"><label>Year</label><input class="field-input" id="pm-year" type="number" value="${defYear}"></div>
+          </div>
+          <div class="field"><label>Method</label>
+            <select class="field-select" id="pm-method">
+              <option value="cash">Cash</option>
+              <option value="bank">Bank deposit</option>
+              <option value="mtn_momo">MTN MoMo</option>
+              <option value="airtel_money">Airtel Money</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <div class="field" style="margin:0;flex:1;min-width:200px"><label>Reference (optional)</label><input class="field-input" id="pm-ref" placeholder="Txn ID / slip number"></div>
+            <div class="field" style="margin:0;flex:1;min-width:200px"><label>Notes (optional)</label><input class="field-input" id="pm-notes" placeholder="Purpose, promise follow-up..."></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-ghost" onclick="closeModal('modal-payment-quick')">Cancel</button>
+          <button class="btn btn-primary" id="pm-save" onclick="savePayment()">Record Payment</button>
+        </div>
+      </div>`;
+    openModal('modal-payment-quick');
+    mountStudentPicker('pm-stu-q', 'pm-stu-results', 'pm-stu-id', 'pm-stu-picked', () => API.fetch(`/invoices/ledger/?year=${encodeURIComponent(defYear)}&term=${encodeURIComponent(defTerm)}`).catch(() => null));
+    if (studentId) {
+        try {
+            const s = await API.fetch(`/students/${studentId}/`);
+            if (s) {
+                PAY_PICKER = { studentId: s.id, label: `${s.first_name || ''} ${s.last_name || ''} (${s.student_id || ''})` };
+                const q = document.getElementById('pm-stu-q');
+                const picked = document.getElementById('pm-stu-picked');
+                if (q) q.value = PAY_PICKER.label;
+                if (picked) picked.textContent = 'Selected: ' + PAY_PICKER.label;
+            }
+        } catch {}
+    }
+    setTimeout(() => { try { document.getElementById('pm-stu-q').focus(); } catch {} }, 80);
+}
+
+/* Reusable search-as-you-type student picker (replaces 400-option dropdowns). */
+function mountStudentPicker(inputId, resultsId, hiddenId, pickedId, ledgerFetcher) {
+    const input = document.getElementById(inputId);
+    const results = document.getElementById(resultsId);
+    const hidden = document.getElementById(hiddenId);
+    const picked = document.getElementById(pickedId);
+    if (!input || !results) return;
+    let ledgerMap = null;
+    if (typeof ledgerFetcher === 'function') {
+        ledgerFetcher().then((led) => {
+            const arr = (led && led.students) ? led.students : [];
+            ledgerMap = new Map(arr.map(x => [x.student_id, x]));
+        });
+    }
+    const pick = (s) => {
+        PAY_PICKER = { studentId: s.id, label: `${s.first_name || ''} ${s.last_name || ''} (${s.student_id || ''})` };
+        if (hidden) hidden.value = String(s.id);
+        input.value = PAY_PICKER.label;
+        results.style.display = 'none';
+        if (picked) {
+            const x = ledgerMap ? ledgerMap.get(s.id) : null;
+            const bal = x ? Number(x.balance_due || 0) : null;
+            picked.innerHTML = `Selected: <strong>${escapeHtml(PAY_PICKER.label)}</strong>${bal != null ? ` · Balance: <strong style="color:${bal > 0 ? 'var(--rd,#C62828)' : 'var(--gr,#2e7d32)'}">UGX ${fmt(bal.toFixed(0))}</strong>` : ''}`;
+        }
+    };
+    const run = async () => {
+        const q = input.value.trim();
+        PAY_PICKER = { studentId: null, label: '' };
+        if (hidden) hidden.value = '';
+        if (picked) picked.textContent = '';
+        if (q.length < 2) { results.style.display = 'none'; return; }
+        try {
+            const students = await API.fetch(`/students/?q=${encodeURIComponent(q)}`);
+            const list = Array.isArray(students) ? students.slice(0, 8) : [];
+            if (!list.length) {
+                results.innerHTML = '<div class="stu-search-item">No students match.</div>';
+                results.style.display = 'block';
+                return;
+            }
+            results.innerHTML = list.map(s => {
+                const x = ledgerMap ? ledgerMap.get(s.id) : null;
+                const bal = x ? Number(x.balance_due || 0) : null;
+                const balHtml = (bal != null) ? `<span class="s-bal" style="color:${bal > 0 ? 'var(--rd,#C62828)' : 'var(--gr,#2e7d32)'}">UGX ${fmt(bal.toFixed(0))}</span>` : '';
+                return `<div class="stu-search-item" data-id="${s.id}"><div><strong>${escapeHtml(s.first_name || '')} ${escapeHtml(s.last_name || '')}</strong><div class="s-id">${escapeHtml(s.student_id || '')} · ${escapeHtml(s.current_class_level || '')}${escapeHtml(s.section || '')}</div></div>${balHtml}</div>`;
+            }).join('');
+            results.style.display = 'block';
+            Array.from(results.querySelectorAll('.stu-search-item[data-id]')).forEach(el => {
+                el.addEventListener('mousedown', (ev) => {
+                    ev.preventDefault();
+                    const s = list.find(x => String(x.id) === el.getAttribute('data-id'));
+                    if (s) pick(s);
+                });
+            });
+        } catch (e) {
+            results.innerHTML = '<div class="stu-search-item">Search failed — check connection.</div>';
+            results.style.display = 'block';
+        }
+    };
+    input.addEventListener('input', () => {
+        clearTimeout(PAY_PICKER_TIMER);
+        PAY_PICKER_TIMER = setTimeout(run, 260);
+    });
+    input.addEventListener('blur', () => setTimeout(() => { results.style.display = 'none'; }, 180));
+}
+
 async function savePayment() {
-    const student = document.getElementById('pay-stu').value;
-    const amount = document.getElementById('pay-amt').value;
-    const academic_year = parseInt(document.getElementById('pay-year')?.value || '', 10) || null;
-    const term_number = parseInt(document.getElementById('pay-term')?.value || '', 10) || null;
-    const method = document.getElementById('pay-method').value;
-    const reference = document.getElementById('pay-ref').value.trim();
-    const notes = document.getElementById('pay-notes').value.trim();
-    if (!student || !amount) { flash('Select student and amount.'); return; }
-    await API.fetch('/payments/', { method: 'POST', body: JSON.stringify({ student, amount, academic_year, term_number, method, reference, notes }) });
-    flash('Payment recorded.');
-    loadPage('finance');
+    const student = PAY_PICKER.studentId || document.getElementById('pm-stu-id')?.value;
+    const amount = (document.getElementById('pm-amt')?.value || '').trim();
+    const academic_year = parseInt(document.getElementById('pm-year')?.value || '', 10) || null;
+    const term_number = parseInt(document.getElementById('pm-term')?.value || '', 10) || null;
+    const method = document.getElementById('pm-method')?.value || 'cash';
+    const reference = (document.getElementById('pm-ref')?.value || '').trim();
+    const notes = (document.getElementById('pm-notes')?.value || '').trim();
+    if (!student) { flashError('Search and select a student first.'); return; }
+    if (!amount || Number(amount) <= 0) { flashError('Enter the amount paid.'); return; }
+    const btn = document.getElementById('pm-save');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+    try {
+        const res = await API.fetch('/payments/', { method: 'POST', body: JSON.stringify({ student, amount, academic_year, term_number, method, reference, notes }) });
+        closeModal('modal-payment-quick');
+        showPaymentSuccess(res || {});
+        refreshFinanceData();
+    } catch (e) {
+        flashError((e && e.detail) ? e.detail : 'Failed to record payment.');
+    } finally {
+        const b = document.getElementById('pm-save');
+        if (b) { b.disabled = false; b.textContent = 'Record Payment'; }
+    }
+}
+
+function showPaymentSuccess(p) {
+    let modal = document.getElementById('modal-payment-done');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'modal-payment-done';
+        modal.className = 'modal-overlay';
+        document.body.appendChild(modal);
+    }
+    const receipt = p.receipt_number || '';
+    const canPrint = !!receipt && ['received', 'approved'].includes(String(p.status || '').toLowerCase());
+    modal.innerHTML = `
+      <div class="modal" style="max-width:480px;text-align:center;padding:24px">
+        <div style="color:var(--gr,#2e7d32);margin-bottom:8px">${svgIcon('checkCircle', 40)}</div>
+        <div style="font-size:18px;font-weight:800;color:var(--1a);margin-bottom:6px">Payment Recorded</div>
+        <div style="font-size:13px;color:var(--66);margin-bottom:14px;line-height:1.6">
+          <strong>${escapeHtml(p.student_name || PAY_PICKER.label || '')}</strong><br>
+          UGX ${fmt(Number(p.amount || 0).toFixed(0))} · ${escapeHtml(paymentMethodLabel(p.method))}<br>
+          ${p.term_number && p.academic_year ? `Term ${escapeHtml(String(p.term_number))}, ${escapeHtml(String(p.academic_year))}<br>` : ''}
+          ${receipt ? `Receipt: <strong class="mono">${escapeHtml(receipt)}</strong>` : 'Receipt number will appear once the payment is approved.'}
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          ${canPrint ? `<button class="btn btn-primary" onclick="closeModal('modal-payment-done'); openReceiptPdf(${p.id})">Print Receipt</button>` : ''}
+          <button class="btn btn-ghost" onclick="closeModal('modal-payment-done')">Close</button>
+        </div>
+      </div>`;
+    openModal('modal-payment-done');
+}
+
+function renderTodayStrip(payments) {
+    const today = todayISO();
+    const todays = (payments || []).filter(p => String(p.received_at || '').slice(0, 10) === today && String(p.status || '').toLowerCase() !== 'reversed');
+    const sum = (m) => todays.filter(p => String(p.method || '').toLowerCase() === m).reduce((s, p) => s + Number(p.amount || 0), 0);
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('ts-cash', 'UGX ' + fmt(sum('cash').toFixed(0)));
+    set('ts-momo', 'UGX ' + fmt(sum('mtn_momo').toFixed(0)));
+    set('ts-airtel', 'UGX ' + fmt(sum('airtel_money').toFixed(0)));
+    set('ts-bank', 'UGX ' + fmt(sum('bank').toFixed(0)));
+    set('ts-count', String(todays.length));
+}
+
+function renderPaymentsRows(payments, canApprove) {
+    const rows = (payments || []).slice(0, 60).map(p => `
+      <tr>
+        <td>${formatDateTime(p.received_at)}</td>
+        <td><strong>${escapeHtml(p.student_name || '')}</strong><div class="sub">${escapeHtml(p.student_system_id || '')}${p.payment_purpose ? ' · ' + escapeHtml(p.payment_purpose) : ''}</div></td>
+        <td style="font-weight:800;color:var(--m)">UGX ${fmt(p.amount)}</td>
+        <td>${escapeHtml(paymentMethodLabel(p.method))}${p.payer_phone_number ? `<div class="sub">${escapeHtml(p.payer_phone_number)}</div>` : ''}${p.reference ? `<div class="sub mono">${escapeHtml(p.reference)}</div>` : ''}</td>
+        <td>
+          ${p.receipt_number ? `<div class="sub mono">${escapeHtml(p.receipt_number)}</div>` : '-'}
+          ${p.receipt_image_url ? `<button class="btn btn-xs btn-ghost" onclick="viewImage('${escapeHtml(p.receipt_image_url)}')">Slip</button>` : ''}
+          ${((p.status === 'approved' || p.status === 'received') ? `<button class="btn btn-xs btn-ghost" onclick="openReceiptPdf(${p.id})">PDF</button>` : '')}
+        </td>
+        <td><span class="badge ${p.status === 'received' || p.status === 'approved' ? 'green' : (p.status === 'rejected' || p.status === 'reversed') ? 'red' : ''}">${escapeHtml(p.status || '')}</span>${p.received_by_username ? `<div class="sub">by ${escapeHtml(p.received_by_username)}</div>` : ''}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-xs btn-ghost" onclick="openStudentHistory(${p.student})">Student</button>
+          <button class="btn btn-xs btn-ghost" onclick="openPaymentEdit(${p.id})">Edit</button>
+          ${(canApprove && p.status !== 'reversed') ? `<button class="btn btn-xs btn-ghost" onclick="reversePayment(${p.id})">Reverse</button>` : ''}
+        </td>
+      </tr>
+    `).join('');
+    const count = document.getElementById('pay-count');
+    if (count) count.textContent = `Showing ${Math.min((payments || []).length, 60)} of ${(payments || []).length} payments`;
+    return rows || '<tr><td colspan="7" class="sub" style="text-align:center;padding:18px">No payments match. Record one with “+ Record Payment”, or adjust the filters.</td></tr>';
+}
+
+async function refreshFinanceData() {
+    if (CURRENT_PAGE !== 'finance') return;
+    try {
+        const yearEl = document.getElementById('fin-year');
+        const termEl = document.getElementById('fin-term');
+        const y = yearEl ? parseInt(yearEl.value, 10) : null;
+        const t = termEl ? parseInt(termEl.value, 10) : null;
+        const qs = (y && t) ? `?year=${encodeURIComponent(y)}&term=${encodeURIComponent(t)}` : '';
+        const [payments, ledger] = await Promise.all([
+            API.fetch('/payments/'),
+            API.fetch(`/invoices/ledger/${qs}`).catch(() => null),
+        ]);
+        const canApprove = ['superadmin', 'bursar'].includes((currentUser.profile && currentUser.profile.role) || 'admin');
+        const body = document.getElementById('pay-body');
+        if (body) body.innerHTML = renderPaymentsRows(payments, canApprove);
+        renderTodayStrip(payments);
+        const ledArr = (ledger && ledger.students) ? ledger.students : [];
+        const sum = (k) => ledArr.reduce((s, x) => s + Number(x[k] || 0), 0);
+        const due = sum('term_due') + sum('arrears_brought_forward');
+        const paid = sum('paid_applied');
+        const bal = sum('balance_due');
+        const statMap = { 'fin-due': 'UGX ' + fmt(due.toFixed(0)), 'fin-paid': 'UGX ' + fmt(paid.toFixed(0)), 'fin-bal': 'UGX ' + fmt(bal.toFixed(0)), 'fin-def': String(ledArr.filter(i => i.status !== 'paid').length) };
+        Object.entries(statMap).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.textContent = v; });
+    } catch {}
+}
+
+function filterLedgerTable(qRaw) {
+    const q = String(qRaw || '').trim().toLowerCase();
+    const table = document.getElementById('ledger-q') ? document.getElementById('ledger-q').closest('.card').querySelector('table') : null;
+    if (!table) return;
+    let currentGroupVisible = false;
+    Array.from(table.querySelectorAll('tbody tr')).forEach(tr => {
+        const isGroup = tr.querySelector('td[colspan]');
+        if (isGroup) {
+            currentGroupVisible = false;
+            tr.style.display = 'none';
+            return;
+        }
+        const text = (tr.textContent || '').toLowerCase();
+        const show = !q || text.includes(q);
+        tr.style.display = show ? '' : 'none';
+        if (show) currentGroupVisible = true;
+    });
+    // Re-show group headers that have visible rows.
+    let pendingHeader = null;
+    Array.from(table.querySelectorAll('tbody tr')).forEach(tr => {
+        const isGroup = tr.querySelector('td[colspan]');
+        if (isGroup) {
+            if (pendingHeader) pendingHeader.style.display = '';
+            pendingHeader = tr;
+            tr.style.display = 'none';
+        } else if (tr.style.display !== 'none') {
+            if (pendingHeader) { pendingHeader.style.display = ''; pendingHeader = null; }
+        }
+    });
+    if (pendingHeader) pendingHeader.style.display = '';
 }
 
 async function terminateSession(session_key) {
-    try {
-        await API.fetch('/security/terminate-session/', { method: 'POST', body: JSON.stringify({ session_key }) });
-        flash('Session terminated.');
-        loadPage('security');
-    } catch (e) {
-        flash((e && e.detail) ? e.detail : 'Failed to terminate session.');
-    }
+    confirmAction({
+        title: 'Terminate this session?',
+        body: 'That device is signed out immediately. If it is your own current session, you will be returned to the login screen.',
+        okLabel: 'Terminate Session',
+        onOk: async () => {
+            try {
+                await API.fetch('/security/terminate-session/', { method: 'POST', body: JSON.stringify({ session_key }) });
+                flash('Session terminated.');
+                loadPage('security');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to terminate session.');
+            }
+        },
+    });
 }
 
 async function terminateUserSessions(user_id) {
-    try {
-        await API.fetch('/security/terminate-user-sessions/', { method: 'POST', body: JSON.stringify({ user_id }) });
-        flash('User sessions terminated.');
-        loadPage('security');
-    } catch (e) {
-        flash((e && e.detail) ? e.detail : 'Failed to terminate user sessions.');
-    }
+    confirmAction({
+        title: 'Sign this user out everywhere?',
+        body: 'All active sessions for this account are terminated. They will need to sign in again.',
+        okLabel: 'Terminate All',
+        onOk: async () => {
+            try {
+                await API.fetch('/security/terminate-user-sessions/', { method: 'POST', body: JSON.stringify({ user_id }) });
+                flash('User sessions terminated.');
+                loadPage('security');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to terminate user sessions.');
+            }
+        },
+    });
 }
 
 async function disableUser(user_id) {
-    try {
-        await API.fetch('/security/disable-user/', { method: 'POST', body: JSON.stringify({ user_id }) });
-        flash('User disabled.');
-        loadPage('security');
-    } catch (e) {
-        flash((e && e.detail) ? e.detail : 'Failed to disable user.');
-    }
+    confirmAction({
+        title: 'Disable this account?',
+        body: 'The user can no longer sign in until an administrator re-enables the account.',
+        okLabel: 'Disable User',
+        onOk: async () => {
+            try {
+                await API.fetch('/security/disable-user/', { method: 'POST', body: JSON.stringify({ user_id }) });
+                flash('User disabled.');
+                loadPage('security');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to disable user.');
+            }
+        },
+    });
 }
 
 async function searchPayments() {
     const role = (currentUser.profile && currentUser.profile.role) || 'admin';
-    const canReverse = ['superadmin', 'bursar'].includes(role);
+    const canApprove = ['superadmin', 'bursar'].includes(role);
     const q = document.getElementById('pay-q').value.trim();
     const method = (document.getElementById('pay-f-method')?.value || '').trim();
     const status = (document.getElementById('pay-f-status')?.value || '').trim();
@@ -9227,29 +9863,18 @@ async function searchPayments() {
     if (date_from) qs.set('date_from', date_from);
     if (date_to) qs.set('date_to', date_to);
 
-    const payments = await API.fetch(`/payments/?${qs.toString()}`);
-    const body = document.getElementById('pay-body');
-    if (!body) return;
-    body.innerHTML = (payments || []).slice(0, 60).map(p => `
-      <tr>
-        <td>${formatDateTime(p.received_at)}</td>
-        <td><strong>${p.student_name}</strong><div class="sub">${p.student_system_id}</div></td>
-        <td style="font-weight:800;color:var(--m)">UGX ${fmt(p.amount)}</td>
-        <td>${p.method}</td>
-        <td style="font-size:12px;color:var(--66)">${p.reference || '-'}</td>
-        <td>${p.received_by_username || '-'}</td>
-        <td>${p.status}</td>
-        <td>
-          <button class="btn btn-xs btn-ghost" onclick="openPaymentEdit(${p.id})">Edit</button>
-          ${(canReverse && p.status !== 'reversed') ? `<button class="btn btn-xs btn-ghost" onclick="reversePayment(${p.id})">Reverse</button>` : ''}
-          <button class="btn btn-xs btn-ghost" onclick="openStudentHistory(${p.student})">Student</button>
-        </td>
-      </tr>
-    `).join('');
+    try {
+        const payments = await API.fetch(`/payments/?${qs.toString()}`);
+        const body = document.getElementById('pay-body');
+        if (!body) return;
+        body.innerHTML = renderPaymentsRows(payments, canApprove);
+    } catch (e) {
+        flashError((e && e.detail) ? e.detail : 'Search failed.');
+    }
 }
 
 function openStudentHistoryFromPaymentSelect() {
-    const sid = document.getElementById('pay-stu')?.value;
+    const sid = PAY_PICKER.studentId;
     if (!sid) { flash('Select a student first.'); return; }
     openStudentHistory(parseInt(sid, 10));
 }
@@ -9290,9 +9915,19 @@ async function savePaymentEdit() {
 }
 
 async function reversePayment(id) {
-    await API.fetch(`/payments/${id}/reverse/`, { method: 'POST', body: JSON.stringify({}) });
-    flash('Payment reversed.');
-    loadPage('finance');
+    confirmAction({
+        title: 'Reverse this payment?',
+        body: 'The payment is reversed and the student invoice balance goes back up. The receipt becomes void. This is recorded in the audit log.',
+        okLabel: 'Reverse Payment',
+        requireText: 'REVERSE',
+        onOk: async () => {
+            try {
+                await API.fetch(`/payments/${id}/reverse/`, { method: 'POST', body: JSON.stringify({}) });
+                flash('Payment reversed.');
+                loadPage(CURRENT_PAGE === 'approvals' ? 'approvals' : 'finance');
+            } catch (e) { flashError((e && e.detail) ? e.detail : 'Failed to reverse payment.'); }
+        },
+    });
 }
 
 async function reversePaymentFromModal() {
@@ -9860,9 +10495,9 @@ async function openStudentHistory(studentId) {
         API.fetch(`/students/${studentId}/finance-timeline/`).catch(() => ({ plans: [], promises: [], reminders: [], invoices: [], timeline: [] })),
     ]);
     const s = data.student;
-    const payRows = (data.payments || []).slice(0, 30).map(p => `<tr><td>${formatDateTime(p.received_at)}</td><td style="font-weight:800;color:var(--m)">UGX ${fmt(p.amount)}</td><td>${p.method}</td><td>${p.reference || '-'}</td><td>${p.status}</td></tr>`).join('');
-    const markRows = (data.marks || []).slice(0, 30).map(m => `<tr><td>${m.year}</td><td>${m.term}</td><td>${m.subject}</td><td>${m.score}</td></tr>`).join('');
-    const attRows = (data.attendance || []).slice(0, 30).map(a => `<tr><td>${a.date}</td><td>${a.status}</td></tr>`).join('');
+    const payRows = (data.payments || []).slice(0, 30).map(p => `<tr><td>${formatDateTime(p.received_at)}</td><td style="font-weight:800;color:var(--m)">UGX ${fmt(p.amount)}</td><td>${escapeHtml(paymentMethodLabel(p.method))}</td><td>${escapeHtml(p.reference || '-')}</td><td>${escapeHtml(p.status || '')}</td></tr>`).join('') || '<tr><td colspan="5" class="sub" style="text-align:center;padding:14px">No payments recorded yet.</td></tr>';
+    const markRows = (data.marks || []).slice(0, 30).map(m => `<tr><td>${m.year}</td><td>${m.term}</td><td>${escapeHtml(m.subject)}</td><td>${fmt(Number(m.score || 0).toFixed(0))}%</td></tr>`).join('') || '<tr><td colspan="4" class="sub" style="text-align:center;padding:14px">No marks recorded yet.</td></tr>';
+    const attRows = (data.attendance || []).slice(0, 30).map(a => `<tr><td>${a.date}</td><td>${escapeHtml(a.status)}</td></tr>`).join('') || '<tr><td colspan="2" class="sub" style="text-align:center;padding:14px">No attendance records yet.</td></tr>';
     const invoiceCards = (finance.invoices || []).slice(0, 6).map(inv => `<div class="ri"><div class="ri-info"><div class="rn">Term ${inv.term_number} ${inv.academic_year}</div><div class="rd">Due UGX ${fmt(Number(inv.amount_due || 0).toFixed(0))} · Paid UGX ${fmt(Number(inv.amount_paid || 0).toFixed(0))}</div></div><div class="ri-end"><span class="badge ${statusBadgeClass(inv.status)}">${escapeHtml(inv.status || '')}</span></div></div>`).join('') || `<div class="sub">No invoices yet.</div>`;
     const promiseCards = (finance.promises || []).slice(0, 6).map(p => `<div class="ri"><div class="ri-info"><div class="rn">Promise: UGX ${fmt(Number(p.amount || 0).toFixed(0))}</div><div class="rd">Due ${escapeHtml(p.promised_for || '')}</div></div><div class="ri-end"><span class="badge ${statusBadgeClass(p.status)}">${escapeHtml(p.status || '')}</span></div></div>`).join('') || `<div class="sub">No fee promises recorded.</div>`;
     const planCards = (finance.plans || []).slice(0, 6).map(p => `<div class="ri"><div class="ri-info"><div class="rn">${escapeHtml(p.title || 'Installment plan')}</div><div class="rd">T${p.term_number}/${p.academic_year} · UGX ${fmt(Number(p.total_amount || 0).toFixed(0))}</div></div><div class="ri-end"><span class="badge ${statusBadgeClass(p.status)}">${escapeHtml(p.status || '')}</span></div></div>`).join('') || `<div class="sub">No installment plans recorded.</div>`;
@@ -9896,7 +10531,11 @@ async function openStudentHistory(studentId) {
           </div>
         </div>
         <div style="min-width:260px">
-          ${(['superadmin', 'admin', 'headteacher', 'deputy', 'dos'].includes((((currentUser || {}).profile || {}).role || '')) ? `<button class="btn btn-ghost" onclick="editStudentFromHistory(${s.id})">Edit Student</button>` : '')}
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${(['superadmin', 'admin', 'headteacher', 'deputy', 'dos'].includes((((currentUser || {}).profile || {}).role || '')) ? `<button class="btn btn-ghost" onclick="editStudentFromHistory(${s.id})">Edit Student</button>` : '')}
+            ${(['superadmin', 'admin', 'headteacher', 'deputy', 'dos', 'reception', 'bursar'].includes((((currentUser || {}).profile || {}).role || '')) ? `<button class="btn btn-ghost" onclick="openStatementPdf(${s.id}, ${currentYear()})">Statement PDF</button>` : '')}
+            ${(['superadmin', 'bursar'].includes((((currentUser || {}).profile || {}).role || '')) ? `<button class="btn btn-primary" onclick="closeModal('modal-stuhistory'); openPaymentModal(${s.id})">Record Payment</button>` : '')}
+          </div>
         </div>
       </div>
       <div style="height:12px"></div>
@@ -9953,52 +10592,95 @@ async function editStudentFromHistory(id) {
 }
 
 async function deleteClass(id) {
-    await API.fetch(`/classes/${id}/`, { method: 'DELETE' });
-    flash('Class deleted.');
-    loadPage('classes');
+    confirmAction({
+        title: 'Delete class?',
+        body: 'Students assigned to this class will become unassigned. Fee structures linked to it stop applying. This cannot be undone.',
+        okLabel: 'Delete Class',
+        requireText: 'DELETE',
+        onOk: async () => {
+            try {
+                await API.fetch(`/classes/${id}/`, { method: 'DELETE' });
+                flash('Class deleted.');
+                loadPage('classes');
+            } catch (e) { flashError((e && e.detail) ? e.detail : 'Failed to delete class.'); }
+        },
+    });
 }
 
 async function deleteTeacher(id) {
-    await API.fetch(`/teachers/${id}/`, { method: 'DELETE' });
-    flash('Teacher deleted.');
-    loadPage('teachers');
+    confirmAction({
+        title: 'Delete teacher?',
+        body: 'The teacher record and their login account are removed permanently. Attendance and marks already saved stay in the register.',
+        okLabel: 'Delete Teacher',
+        requireText: 'DELETE',
+        onOk: async () => {
+            try {
+                await API.fetch(`/teachers/${id}/`, { method: 'DELETE' });
+                flash('Teacher deleted.');
+                loadPage('teachers');
+            } catch (e) { flashError((e && e.detail) ? e.detail : 'Failed to delete teacher.'); }
+        },
+    });
 }
 
 async function deleteStudent(id) {
-    await API.fetch(`/students/${id}/`, { method: 'DELETE' });
-    flash('Student deleted.');
-    loadPage('students');
+    confirmAction({
+        title: 'Delete student?',
+        body: 'This permanently removes the student, their portal account, and unlinks their parent account. Payments and receipts already issued remain for audit. Prefer status "Inactive" or "Withdrawn" to keep records.',
+        okLabel: 'Delete Student',
+        requireText: 'DELETE',
+        onOk: async () => {
+            try {
+                await API.fetch(`/students/${id}/`, { method: 'DELETE' });
+                flash('Student deleted.');
+                loadPage('students');
+            } catch (e) { flashError((e && e.detail) ? e.detail : 'Failed to delete student.'); }
+        },
+    });
 }
 
 async function resetPortals(studentId) {
     if (!canManagePasswordResetsClient()) {
-        flash('Only the super admin, headteacher, or DOS can reset portal passwords.');
+        flashError('Only the super admin, headteacher, or DOS can reset portal passwords.');
         return;
     }
-    try {
-        const res = await API.fetch(`/students/${studentId}/reset-portals/`, { method: 'POST', body: JSON.stringify({ reset_parent: true, reset_student: true }) });
-        const parts = [];
-        if (res.parent_username && res.parent_temp_password) parts.push(`Parent: ${res.parent_username} / ${res.parent_temp_password}`);
-        if (res.parent_email) parts.push(`Parent email: ${res.parent_email}`);
-        if (res.student_username && res.student_temp_password) parts.push(`Student: ${res.student_username} / ${res.student_temp_password}`);
-        if (parts.length) {
-            flash('New credentials: ' + parts.join(' | '));
-            showHandover('Reset Portal Credentials', parts, null);
-        } else {
-            flash('Passwords reset.');
-        }
-    } catch (e) {
-        flash((e && e.detail) ? e.detail : 'Failed to reset passwords.');
-    }
+    confirmAction({
+        title: 'Reset portal passwords?',
+        body: 'New temporary passwords will be generated for the parent and student portals. Any old password stops working immediately.',
+        okLabel: 'Reset Passwords',
+        onOk: async () => {
+            try {
+                const res = await API.fetch(`/students/${studentId}/reset-portals/`, { method: 'POST', body: JSON.stringify({ reset_parent: true, reset_student: true }) });
+                const parts = [];
+                if (res.parent_username && res.parent_temp_password) parts.push(`Parent: ${res.parent_username} / ${res.parent_temp_password}`);
+                if (res.parent_email) parts.push(`Parent email: ${res.parent_email}`);
+                if (res.student_username && res.student_temp_password) parts.push(`Student: ${res.student_username} / ${res.student_temp_password}`);
+                if (parts.length) {
+                    showHandover('Reset Portal Credentials', parts, null);
+                } else {
+                    flash('Passwords reset.');
+                }
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to reset passwords.');
+            }
+        },
+    });
 }
 
-async function smsReminder(studentId, term_number, academic_year) {
-    try {
-        await API.fetch(`/students/${studentId}/send-fee-reminder/`, { method: 'POST', body: JSON.stringify({ term_number, academic_year }) });
-        flash('Reminder SMS sent.');
-    } catch (e) {
-        flash((e && e.detail) ? e.detail : 'Failed to send SMS.');
-    }
+async function smsReminder(studentId, term_number, academic_year, studentLabel, balanceLabel) {
+    confirmAction({
+        title: 'Send fee reminder SMS?',
+        body: `Recipient: <strong>${escapeHtml(studentLabel || ('student #' + studentId))}</strong>${balanceLabel ? '<br>Balance: <strong>' + escapeHtml(balanceLabel) + '</strong>' : ''}<br><br>An SMS will be sent to the parent's phone immediately (uses SMS credit).`,
+        okLabel: 'Send SMS',
+        onOk: async () => {
+            try {
+                await API.fetch(`/students/${studentId}/send-fee-reminder/`, { method: 'POST', body: JSON.stringify({ term_number, academic_year }) });
+                flash('Reminder SMS sent.');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to send SMS.');
+            }
+        },
+    });
 }
 
 async function saveMyProfile() {
@@ -10095,6 +10777,26 @@ async function openFeeEdit(id) {
     document.getElementById('f-term').value = String(f.term);
     document.getElementById('f-amt').value = f.amount;
     openModal('modal-fee');
+}
+
+async function copyFeesFromPreviousTerm(selYear, selTerm) {
+    // Compute the previous term (wrap to term 3 of the prior year).
+    const prevTerm = (Number(selTerm) > 1) ? Number(selTerm) - 1 : 3;
+    const prevYear = (Number(selTerm) > 1) ? Number(selYear) : Number(selYear) - 1;
+    confirmAction({
+        title: 'Copy fee structures?',
+        body: `Copies every class fee from Term ${prevTerm}/${prevYear} into Term ${selTerm}/${selYear}. Amounts that already exist for the target term are left untouched.`,
+        okLabel: 'Copy Fees',
+        onOk: async () => {
+            try {
+                const res = await API.fetch('/fee-structures/copy-previous/', { method: 'POST', body: JSON.stringify({ from_year: prevYear, from_term: prevTerm, to_year: Number(selYear), to_term: Number(selTerm) }) });
+                flash(`Copied ${res && res.copied != null ? res.copied : 0} fee structure(s) from Term ${prevTerm}/${prevYear}.`);
+                loadPage('fees', null, 'Fees');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Copy failed — set fees manually or contact the administrator.');
+            }
+        },
+    });
 }
 
 async function saveFee() {
@@ -10725,16 +11427,61 @@ function ttPrint() {
     setTimeout(() => { try { w.focus(); w.print(); } catch {} }, 250);
 }
 
-function ttSubstituteCell(k) {
+let SUB_STATE = { key: null };
+async function ttSubstituteCell(k) {
     const raw = (TT.cells && typeof TT.cells[k] === 'object' && TT.cells[k]) ? TT.cells[k] : {};
     const cur = (raw.substitution && typeof raw.substitution === 'object') ? raw.substitution : {};
-    const teacher = prompt(`Substitute teacher for ${k} (leave empty to cancel):`, cur.teacher_name || '');
-    if (teacher === null) return;
-    const note = prompt('Reason / note (optional):', cur.note || '') || '';
-    const date = prompt('Date this substitution applies (YYYY-MM-DD, optional):', cur.date || '') || '';
-    TT.cells[k] = { ...(typeof raw === 'object' ? raw : ttNormCell(raw)), substitution: { teacher_name: String(teacher).trim(), note: String(note).trim(), date: String(date).trim() } };
-    ttSetDirty(true);
-    ttRender();
+    let teacherNames = [];
+    try {
+        const teachers = await API.fetch('/teachers/');
+        teacherNames = (teachers || []).map(t => String(t.name || `${t.first_name || ''} ${t.last_name || ''}`).trim()).filter(Boolean).sort();
+    } catch {}
+    SUB_STATE = { key: k };
+    let modal = document.getElementById('modal-substitute');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'modal-substitute';
+        modal.className = 'modal-overlay';
+        document.body.appendChild(modal);
+    }
+    const label = String(k).replace('|', ' · ');
+    modal.innerHTML = `
+      <div class="modal" style="max-width:480px">
+        <div class="modal-head"><div class="modal-title">Substitute Teacher — ${escapeHtml(label)}</div><button onclick="closeModal('modal-substitute')" aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="modal-body">
+          <div class="field"><label>Substitute teacher</label>
+            <select class="field-select" id="sub-teacher">
+              <option value="">— none (cancel substitution) —</option>
+              ${teacherNames.map(n => `<option value="${escapeHtml(n)}" ${cur.teacher_name === n ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}
+              ${cur.teacher_name && !teacherNames.includes(cur.teacher_name) ? `<option value="${escapeHtml(cur.teacher_name)}" selected>${escapeHtml(cur.teacher_name)}</option>` : ''}
+            </select>
+          </div>
+          <div class="field"><label>Reason / note (optional)</label><input class="field-input" id="sub-note" value="${escapeHtml(cur.note || '')}" placeholder="e.g. Mrs. Nabwire on leave"></div>
+          <div class="field"><label>Applies to date (optional)</label><input class="field-input" id="sub-date" type="date" value="${escapeHtml(cur.date || '')}"><div class="sub">Leave empty to mark the whole week.</div></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-ghost" onclick="closeModal('modal-substitute')">Cancel</button>
+          <button class="btn btn-primary" onclick="applySubstitutionModal()">Save Substitution</button>
+        </div>
+      </div>`;
+    openModal('modal-substitute');
+}
+
+function applySubstitutionModal() {
+    const k = SUB_STATE.key;
+    if (!k) return;
+    const teacher = (document.getElementById('sub-teacher')?.value || '').trim();
+    const note = (document.getElementById('sub-note')?.value || '').trim();
+    const date = (document.getElementById('sub-date')?.value || '').trim();
+    const raw = (TT.cells && typeof TT.cells[k] === 'object' && TT.cells[k]) ? TT.cells[k] : {};
+    if (!teacher) {
+        ttClearSubstitution(k);
+    } else {
+        TT.cells[k] = { ...(typeof raw === 'object' ? raw : ttNormCell(raw)), substitution: { teacher_name: teacher, note, date } };
+        ttSetDirty(true);
+        ttRender();
+    }
+    closeModal('modal-substitute');
 }
 
 function ttClearSubstitution(k) {

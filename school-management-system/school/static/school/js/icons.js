@@ -75,7 +75,7 @@
   // categories, quick actions and dashboards in app.js.
   var LEGACY_MAP = {
     D: 'dashboard', U: 'users', C: 'classes', T: 'teacher', S: 'students',
-    SU: 'book', MC: 'students', P: 'trendingUp', TM: 'calendarRange',
+    SU: 'book', SB: 'book', MC: 'students', P: 'trendingUp', TM: 'calendarRange',
     AP: 'clipboard', RC: 'fileText', G: 'award', PQ: 'printer', PD: 'printer',
     EX: 'pencil', AI: 'cpu', CM: 'send', CE: 'pencil', DL: 'mail',
     TT: 'calendarRange', TA: 'calendarCheck', CH: 'message', AN: 'megaphone',
@@ -84,7 +84,8 @@
     IP: 'calendarPlus', FP: 'handshake', MF: 'card', DB: 'box',
     EX2: 'receipt', ADJ: 'swap', GL: 'users', ST: 'gear', LO: 'logout',
     A: 'megaphone', E: 'calendar', '*': 'bell', K: 'search', L: 'listCheck',
-    CL: 'classes', '$': 'dollar', W: 'wallet', N: 'bell'
+    CL: 'classes', '$': 'dollar', W: 'wallet', N: 'bell',
+    R: 'fileText', SEC: 'shield', PP: 'banknote', DP: 'box', GB: 'clipboard'
   };
 
   function escName(name) {

@@ -665,6 +665,17 @@ class AuthViewSet(viewsets.ViewSet):
         if not uid:
             return Response({'detail': 'No pending 2FA login. Please login again.'}, status=status.HTTP_400_BAD_REQUEST)
 
+        # Cap wrong attempts per pending login so codes cannot be brute-forced.
+        attempts = int(request.session.get('pending_2fa_attempts', 0) or 0)
+        if attempts >= 5:
+            try:
+                del request.session['pending_2fa_user_id']
+                del request.session['pending_2fa_attempts']
+            except Exception:
+                pass
+            SecurityAuditLog.objects.create(user=None, event_type='OTP_INVALID_OR_EXPIRED', ip_address=ip_address, details='2FA attempts exhausted; pending login cleared.')
+            return Response({'detail': 'Too many wrong codes. Please sign in again to receive a new one.'}, status=status.HTTP_429_TOO_MANY_REQUESTS)
+
         user = User.objects.filter(id=uid).first()
         if not user:
             return Response({'detail': 'User not found.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -677,18 +688,24 @@ class AuthViewSet(viewsets.ViewSet):
             expires_at__gt=timezone.now(),
         ).first()
         if not valid:
+            request.session['pending_2fa_attempts'] = attempts + 1
+            remaining = 5 - (attempts + 1)
             SecurityAuditLog.objects.create(
                 user=user,
                 event_type='OTP_INVALID_OR_EXPIRED',
                 ip_address=ip_address,
                 details=f'Invalid/expired login OTP for {user.username}.',
             )
-            return Response({'detail': 'Invalid or expired OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+            detail = 'Invalid or expired OTP.'
+            if remaining > 0:
+                detail += f' {remaining} attempt(s) left.'
+            return Response({'detail': detail}, status=status.HTTP_400_BAD_REQUEST)
 
         valid.is_used = True
         valid.save(update_fields=['is_used'])
         try:
             del request.session['pending_2fa_user_id']
+            del request.session['pending_2fa_attempts']
         except Exception:
             pass
 

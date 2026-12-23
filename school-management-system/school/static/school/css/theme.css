@@ -174,3 +174,83 @@ body[data-theme="dark"] .sidebar-overlay { background: rgba(0, 0, 0, 0.65); }
   .fsel, .fta { min-width: 100%; }
   .mov { padding: 10px; }
 }
+
+/* ============================================================
+   UI FIX WAVE (Dec 2026) — classes the SPA renders but that had
+   no live CSS: attendance mini-chart, timetable highlight,
+   quick-action hover, modal close buttons, error toasts, dark
+   mode gaps, and touch-target fixes.
+   ============================================================ */
+
+:root { --shadow-md: 0 8px 24px rgba(26, 26, 26, 0.12); }
+
+/* Attendance mini chart (teacher dashboard, miniBarsFromTrend) */
+.mini-bars { display: flex; gap: 6px; align-items: flex-end; height: 76px; padding: 4px 2px 0 2px; overflow-x: auto; }
+.mini-bar-item { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 34px; flex: 1; }
+.mini-bar-bar { width: 100%; max-width: 26px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--gr, #2e7d32), var(--grl, #a5d6a7)); min-height: 8px; }
+.mini-bar-lbl { font-size: 9px; font-weight: 700; color: var(--66, #757575); letter-spacing: .02em; white-space: nowrap; }
+
+/* Teacher's own lessons highlighted in the timetable */
+.tt-mine-cell { outline: 2px solid var(--m, #7a0000); outline-offset: -2px; background: var(--mll, #fbe9e7) !important; border-radius: 8px; }
+
+/* Quick action tiles: hover + pressed feedback */
+.qa-btn:hover { border-color: var(--m, #7a0000); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.qa-btn:active { transform: translateY(0); }
+.qa-btn .qi { color: var(--m, #7a0000); display: inline-flex; }
+.qa-btn .qi svg { width: 20px; height: 20px; }
+
+/* Generic in-page close buttons (".x") and the tutorial close (".modal-x") */
+.x, .modal-x { background: transparent; border: 0; cursor: pointer; color: var(--66, #757575); padding: 4px 8px; border-radius: 8px; font-weight: 800; line-height: 1; }
+.x:hover, .modal-x:hover { background: var(--f0, #eee); color: var(--1a, #1a1a1a); }
+
+/* Error toast — red variant so failures no longer look like successes */
+.flash-error {
+  position: fixed; top: 18px; right: 18px; z-index: 1000;
+  background: #fdecea; color: #b3261e; border: 1px solid #f5c6c2;
+  padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
+  box-shadow: 0 10px 30px rgba(179, 38, 30, 0.18); max-width: min(420px, 86vw);
+}
+.flash-success { position: fixed; top: 18px; right: 18px; z-index: 1000; padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; max-width: min(420px, 86vw); }
+
+/* Login button while submitting */
+.login-btn:disabled { opacity: .65; cursor: progress; }
+
+/* Tiny table buttons: keep reachable on touch screens */
+.btn-xs { min-height: 30px; }
+
+/* Receipt strip on the payments page */
+.today-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.today-cell { background: var(--white); border: 1px solid var(--e); border-radius: 12px; padding: 12px 14px; }
+.today-cell .t-num { font-weight: 900; font-size: 16px; color: var(--1a); }
+.today-cell .t-lbl { font-size: 11px; font-weight: 700; color: var(--66); text-transform: uppercase; letter-spacing: .06em; }
+
+/* Searchable student picker */
+.stu-search { position: relative; }
+.stu-search-results { position: absolute; z-index: 40; top: calc(100% + 4px); left: 0; right: 0; background: var(--white, #fff); border: 1px solid var(--e, #e0e0e0); border-radius: 12px; box-shadow: var(--shadow-md); max-height: 260px; overflow-y: auto; }
+.stu-search-item { padding: 9px 12px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; align-items: center; border-bottom: 1px solid var(--f0, #f4f4f4); font-size: 13px; }
+.stu-search-item:last-child { border-bottom: 0; }
+.stu-search-item:hover, .stu-search-item.active { background: var(--f8, #f8f8f8); }
+.stu-search-item .s-id { font-size: 11px; color: var(--66, #757575); }
+.stu-search-item .s-bal { font-size: 11px; font-weight: 800; white-space: nowrap; }
+
+/* Announcement feed cards (parent/student reading view) */
+.ann-feed { display: grid; gap: 12px; }
+.ann-card { background: var(--white); border: 1px solid var(--e); border-left: 4px solid var(--m, #7a0000); border-radius: 14px; padding: 14px 16px; }
+.ann-card.pinned { border-left-color: var(--g, #f5c400); }
+.ann-card h4 { margin: 0 0 6px 0; font-size: 15px; font-weight: 900; color: var(--1a); }
+.ann-card .ann-body { font-size: 13px; line-height: 1.6; color: var(--1a); white-space: pre-wrap; overflow-wrap: break-word; }
+.ann-card .ann-meta { margin-top: 8px; font-size: 11px; color: var(--66); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* Communications Studio follows dark mode */
+body[data-theme="dark"] .comms-studio, body[data-theme="dark"] .comms-paper, body[data-theme="dark"] .comms-editor-stage { background: #1d2027 !important; color: #f2f4f7; }
+body[data-theme="dark"] .comms-studio * { color: inherit; }
+body[data-theme="dark"] .today-cell, body[data-theme="dark"] .stu-search-results, body[data-theme="dark"] .ann-card { background: var(--w, #1d2027); border-color: #2a2e37; }
+body[data-theme="dark"] .ann-card h4, body[data-theme="dark"] .ann-card .ann-body { color: #f2f4f7; }
+body[data-theme="dark"] .stu-search-item:hover, body[data-theme="dark"] .stu-search-item.active { background: #252a33; }
+body[data-theme="dark"] .mini-bar-bar { background: linear-gradient(180deg, #66bb6a, #2e7d32); }
+
+/* iOS: inputs under 16px trigger focus zoom on iPhones */
+@media (max-width: 640px) {
+  .field-input, .form-input, .field-select { font-size: 16px !important; }
+  .flash-error, .flash-success { left: 12px; right: 12px; top: 12px; max-width: none; text-align: center; }
+}
