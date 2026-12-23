@@ -153,8 +153,8 @@ class AuthSecurityTests(BaseSchoolTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('If an account exists', response.data['detail'])
 
-    @patch('school.views.send_sms', return_value=False)
-    @patch('school.views.send_email', return_value=False)
+    @patch('school.views.auth_users.send_sms', return_value=False)
+    @patch('school.views.auth_users.send_email', return_value=False)
     def test_password_reset_records_delivery_failure(self, mock_send_email, mock_send_sms):
         response = self.client.post(
             '/api/auth/request-password-reset/',
@@ -270,7 +270,7 @@ class APICredentialVerificationTests(BaseSchoolTestCase):
             email_address='superverify@example.com',
         )
 
-    @patch('school.views.requests.post')
+    @patch('school.views.finance.requests.post')
     def test_mtn_momo_verify_uses_token_endpoint(self, mock_post):
         response_mock = Mock()
         response_mock.status_code = 200
@@ -308,7 +308,7 @@ class APICredentialVerificationTests(BaseSchoolTestCase):
         self.assertEqual(called_headers['X-Target-Environment'], 'sandbox')
         self.assertTrue(called_headers['Authorization'].startswith('Basic '))
 
-    @patch('school.views.requests.post')
+    @patch('school.views.finance.requests.post')
     def test_airtel_money_verify_uses_configured_token_url(self, mock_post):
         response_mock = Mock()
         response_mock.status_code = 200
@@ -761,8 +761,8 @@ class StaffCredentialDeliveryTests(BaseSchoolTestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn('Password does not meet security requirements.', response.data['detail'])
 
-    @patch('school.views.send_sms', return_value=True)
-    @patch('school.views.send_email', return_value=True)
+    @patch('school.views.common.send_sms', return_value=True)
+    @patch('school.views.common.send_email', return_value=True)
     def test_staff_user_create_returns_credentials_delivery_and_print(self, mock_send_email, mock_send_sms):
         response = self.client.post(
             '/api/users/',
@@ -796,8 +796,8 @@ class StaffCredentialDeliveryTests(BaseSchoolTestCase):
         self.assertEqual(pdf_response.status_code, 200)
         self.assertEqual(pdf_response['Content-Type'], 'application/pdf')
 
-    @patch('school.views.send_sms', return_value=False)
-    @patch('school.views.send_email', return_value=False)
+    @patch('school.views.common.send_sms', return_value=False)
+    @patch('school.views.common.send_email', return_value=False)
     def test_staff_user_create_auto_generates_readable_username_when_blank(self, mock_send_email, mock_send_sms):
         response = self.client.post(
             '/api/users/',
@@ -1570,7 +1570,7 @@ class AcademicTermFlowTests(BaseSchoolTestCase):
         self.assertEqual(response.data['term_number'], 2)
         self.assertEqual(response.data['cells']['monday_1'], 'Term Science')
 
-    @patch('school.views.requests.get')
+    @patch('school.views.academics.requests.get')
     def test_sync_public_holidays_creates_events(self, mock_get):
         mock_response = Mock()
         mock_response.raise_for_status.return_value = None
@@ -1805,8 +1805,8 @@ class RegistrationAndCommunicationTests(BaseSchoolTestCase):
         )
         self.client.force_authenticate(user=self.admin)
 
-    @patch('school.views.send_sms', return_value=True)
-    @patch('school.views.send_email', return_value=True)
+    @patch('school.views.common.send_sms', return_value=True)
+    @patch('school.views.common.send_email', return_value=True)
     def test_student_registration_returns_delivery_and_family_credentials_print(self, mock_send_email, mock_send_sms):
         response = self.client.post(
             '/api/students/',
@@ -1843,7 +1843,7 @@ class RegistrationAndCommunicationTests(BaseSchoolTestCase):
         self.assertTrue(Notification.objects.filter(user=self.admin, event_key=f'student_registered:{student_id}').exists())
         self.assertTrue(Notification.objects.filter(user=self.parent_user, event_key__startswith=f'parent_student_registered:{student_id}:').exists())
 
-    @patch('school.views.send_email', return_value=True)
+    @patch('school.views.academics.send_email', return_value=True)
     def test_mail_merge_preview_queue_and_send(self, mock_send_email):
         student = self.create_student(
             student_id='BJS-2026-0201',
