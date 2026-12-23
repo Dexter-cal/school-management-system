@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError as DRFValidationError
 from django.contrib.auth import authenticate, login, logout
-from django.db.models import F, Avg, Q, Count, Sum, Max # Added for aggregation
+from django.db.models import Avg, Q, Count, Sum, Max # Added for aggregation
 from django.db import transaction, IntegrityError, OperationalError # Added for atomic operations and DB error handling
 from datetime import date, timedelta, datetime # Added for date and time operations
 from django.utils import timezone # Added for timezone awareness
@@ -27,15 +27,15 @@ from .serializers import (
     SchoolClassSerializer, SubjectSerializer, ClassSubjectSerializer, DocumentDraftSerializer, TeacherSerializer, StudentSerializer, 
     FeeStructureSerializer, MarkSerializer, AttendanceSerializer, 
     TimetableSerializer, UserSerializer, AcademicTermSerializer, 
-    PromotionAuditSerializer, AlumniRegisterSerializer, OTPSerializer, # Added new serializers 
-    IDCounterSerializer, GradingScaleSerializer, UserSessionSerializer, SecurityAuditLogSerializer, 
+    PromotionAuditSerializer, # Added new serializers 
+    GradingScaleSerializer, UserSessionSerializer, SecurityAuditLogSerializer, 
     APICredentialSerializer, APICredentialHealthLogSerializer, PaymentSerializer, InvoiceSerializer, EventSerializer, SystemSettingSerializer, 
-    TeacherAttendanceSerializer, TeacherAttendanceQRTokenSerializer, 
+    TeacherAttendanceSerializer, 
     NotificationSerializer, AnnouncementSerializer, ExamPaperSerializer, ClassChargeSerializer, PrintQueueItemSerializer,
     InvoiceAdjustmentSerializer, StudentGuardianLinkSerializer, 
     DepositBatchSerializer, ExpenseCategorySerializer, ExpenseSerializer, CashbookCloseSerializer,
-    InstallmentPlanSerializer, InstallmentPlanItemSerializer, FeePromiseSerializer,
-    FeeReminderLogSerializer, ResultsHoldLogSerializer, CommunicationCampaignSerializer,
+    InstallmentPlanSerializer, FeePromiseSerializer,
+    FeeReminderLogSerializer, CommunicationCampaignSerializer,
     CommunicationDeliverySerializer,
     ExamTypeSerializer, AcademicCalendarEventSerializer, TermInstallmentPlanSerializer, StudentDebtRecordSerializer,
     TeacherSalarySerializer, TeacherAllowanceSerializer, OtherStaffSerializer, StaffPayrollSerializer
@@ -49,6 +49,7 @@ from .utils import (
     generate_mail_merge_letter_pdf,
     _safe_format_template,
     sanitize_rich_text_html, rich_text_to_plain_text, get_active_api_credential,
+    invoice_status_for,
     generate_deposit_batch_report_pdf, generate_cashbook_close_pdf, generate_cashier_handover_pdf,  # Added new utility functions
 )
 from django.shortcuts import render
@@ -56,7 +57,6 @@ from django.http import HttpResponse
 from django.conf import settings
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.csrf import csrf_protect
-from django.views.decorators.csrf import csrf_exempt
 from django.middleware.csrf import get_token
 from django.utils.dateparse import parse_datetime
 from django.contrib.auth.password_validation import validate_password
@@ -2453,7 +2453,7 @@ class TeacherViewSet(viewsets.ModelViewSet):
         school_class = t.class_teacher_class 
         section = (t.class_teacher_section or '').strip().upper() 
  
-        active_term = AcademicTerm.objects.filter(is_archived=False).order_by('-academic_year', '-term_number').first() 
+        active_term = _current_term() 
         if not active_term: 
             return Response({'detail': 'No active term.'}, status=status.HTTP_400_BAD_REQUEST) 
  
@@ -2751,7 +2751,7 @@ class StudentViewSet(viewsets.ModelViewSet):
         # Results hold: parents/students can be blocked from seeing marks/report data for a term due to fees.
         role = get_role(request.user)
         if role in ['parent', 'student']:
-            active_term = AcademicTerm.objects.filter(is_archived=False).order_by('-academic_year', '-term_number').first()
+            active_term = _current_term()
             if active_term:
                 inv = Invoice.objects.filter(student=student, academic_year=active_term.academic_year, term_number=active_term.term_number).first()
                 if inv and getattr(inv, 'results_blocked', False):
@@ -3568,7 +3568,7 @@ class ClassChargeViewSet(viewsets.ModelViewSet):
         if role not in ['parent', 'student']:
             return Response({'detail': 'Only parent/student users can access this.'}, status=status.HTTP_403_FORBIDDEN)
 
-        active_term = AcademicTerm.objects.filter(is_archived=False).order_by('-academic_year', '-term_number').first()
+        active_term = _current_term()
         year = active_term.academic_year if active_term else None
         term = active_term.term_number if active_term else None
 
@@ -5304,7 +5304,7 @@ class PromotionViewSet(viewsets.ViewSet):
         except SchoolClass.DoesNotExist:
             return Response({'detail': 'Class not found.'}, status=status.HTTP_404_NOT_FOUND)
 
-        current_academic_term = AcademicTerm.objects.filter(is_archived=False).order_by('-academic_year', '-term_number').first()
+        current_academic_term = _current_term()
         if not current_academic_term:
             return Response({'detail': 'No active academic term found.'}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -5358,7 +5358,7 @@ class PromotionViewSet(viewsets.ViewSet):
         except SchoolClass.DoesNotExist:
             return Response({'detail': 'Class not found.'}, status=status.HTTP_404_NOT_FOUND)
 
-        current_academic_term = AcademicTerm.objects.filter(is_archived=False).order_by('-academic_year', '-term_number').first()
+        current_academic_term = _current_term()
         if not current_academic_term:
             return Response({'detail': 'No active academic term found.'}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -5396,7 +5396,7 @@ class PromotionViewSet(viewsets.ViewSet):
         promotion_data = request.data.get('promotions', [])
         current_year = date.today().year # Assuming promotions are run at year end
 
-        current_academic_term = AcademicTerm.objects.filter(is_archived=False).order_by('-academic_year', '-term_number').first()
+        current_academic_term = _current_term()
         if not current_academic_term or current_academic_term.term_number != 3: # Promotions usually after Term 3
             return Response({'detail': 'Promotions can only be confirmed at the end of Term 3.'}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -5522,7 +5522,7 @@ class AcademicTermViewSet(viewsets.ViewSet):
     permission_classes = [permissions.IsAuthenticated, CanManageTerms]
 
     def list(self, request):
-        active_term = AcademicTerm.objects.filter(is_archived=False).order_by('-academic_year', '-term_number').first()
+        active_term = _current_term()
         if not active_term:
             return Response([])
         return Response(AcademicTermSerializer(active_term).data)
@@ -5578,7 +5578,7 @@ class AcademicTermViewSet(viewsets.ViewSet):
         # invoices. SMS stays outside the transaction on purpose (best-effort).
         with transaction.atomic():
             # Archive previous term
-            current_active_term = AcademicTerm.objects.filter(is_archived=False).first()
+            current_active_term = _current_term()
             if current_active_term:
                 # Optional policy: auto-hold results for defaulters at term end.
                 try:
@@ -7090,7 +7090,7 @@ def _compose_document_body(document, mapping, rendered_body_template):
 
 def _student_document_merge_context(student, request, audience='guardians'):
     guardian = _guardian_contacts_for_student(student)
-    active_term = AcademicTerm.objects.filter(is_archived=False).order_by('-academic_year', '-term_number').first()
+    active_term = _current_term()
     branding = get_system_setting('school_branding', {}) or {}
     class_level = getattr(getattr(student, 'current_class', None), 'level', '') or ''
     section = (getattr(student, 'section', None) or '').strip()
@@ -8326,75 +8326,20 @@ class PrintQueueViewSet(viewsets.ModelViewSet):
                 if not marks.exists():
                     return Response({'detail': 'No marks found for this student in the specified term.'}, status=status.HTTP_404_NOT_FOUND)
 
-                overall_average = marks.aggregate(Avg('score'))['score__avg'] or 0
-                all_class_marks = Mark.objects.filter(
-                    student__current_class=obj.student.current_class,
-                    student__section=obj.student.section,
-                    term=term_number,
-                    year=academic_year,
+                # Use the SAME computation as ReportCardViewSet.generate_single_report_card
+                # so a printed report card can never disagree with the on-screen one
+                # (the old inline copy ignored exam-type weighting and aggregated
+                # raw mark rows instead of weighted subject averages).
+                helper = ReportCardViewSet()
+                raw_marks, subject_rows, assessment_config = helper._group_student_term_marks(obj.student, term_number, academic_year)
+                grading_scale_data = helper._grading_scale_for_student(obj.student)
+                marks_rows, aggregate_points = helper._subject_analytics(
+                    subject_rows, grading_scale_data, remark_mode=assessment_config.get('remark_mode', 'grade_band')
                 )
-                students_with_averages = all_class_marks.values('student').annotate(avg_score=Avg('score'))
-                sorted_students = sorted(list(students_with_averages), key=lambda x: x['avg_score'], reverse=True)
-                class_position = 0
-                for i, s in enumerate(sorted_students):
-                    if s['student'] == obj.student.id:
-                        class_position = i + 1
-                        break
-
+                overall_average = round(sum(r['score'] for r in subject_rows) / len(subject_rows), 2) if subject_rows else 0.0
+                overall_grade, _ = helper._grade_for_score(float(overall_average or 0), grading_scale_data)
+                class_position = helper._class_position_for_student(obj.student, term_number, academic_year)
                 attendance_percentage = _term_attendance_percentage(obj.student, academic_term)
-
-                grading_scale = GradingScale.objects.filter(school_class=obj.student.current_class, is_default=False).first()
-                if not grading_scale:
-                    grading_scale = GradingScale.objects.filter(is_default=True).first()
-                grading_scale_data = grading_scale.scale_data if grading_scale else []
-
-                # Compute marks_rows for points/aggregates.
-                marks_rows = []
-                total_points = 0
-                points_known = False
-                for m in marks:
-                    score = float(getattr(m, 'score', 0) or 0)
-                    grade = "N/A"
-                    pts = None
-                    for gs in (grading_scale_data or []):
-                        try:
-                            mn = float(gs.get('min_score'))
-                            mx = float(gs.get('max_score'))
-                        except Exception:
-                            continue
-                        if mn <= score <= mx:
-                            grade = str(gs.get('grade') or 'N/A')
-                            v = gs.get('points', None)
-                            try:
-                                pts = int(v) if v is not None and str(v).strip() != '' else None
-                            except Exception:
-                                pts = None
-                            break
-                    if pts is not None:
-                        points_known = True
-                        total_points += int(pts)
-                    marks_rows.append({
-                        'subject': getattr(m, 'subject', '') or '',
-                        'score': score,
-                        'max_score': 100,
-                        'percentage': score,
-                        'grade': grade,
-                        'points': pts,
-                        'remarks': getattr(m, 'remarks', None) or '',
-                    })
-
-                overall_grade = "N/A"
-                for gs in (grading_scale_data or []):
-                    try:
-                        mn = float(gs.get('min_score'))
-                        mx = float(gs.get('max_score'))
-                    except Exception:
-                        continue
-                    if mn <= float(overall_average or 0) <= mx:
-                        overall_grade = str(gs.get('grade') or 'N/A')
-                        break
-
-                aggregate_points = int(total_points) if points_known else None
 
                 pdf_buffer = generate_report_card_pdf(
                     student=obj.student,
@@ -8871,7 +8816,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
                     if review_notes:
                         p.review_notes = review_notes
                     if not p.receipt_number:
-                        p.receipt_number = f"RCPT-{d.strftime('%Y%m%d')}-{p.id:06d}"
+                        p.receipt_number = _next_receipt_number(p)
                     p.save(update_fields=['status', 'approved_by', 'approved_at', 'review_notes', 'receipt_number', 'updated_at'])
                     self._recompute_invoice(p.student_id, p.academic_year, p.term_number)
                     _refresh_finance_commitments(p.student, p.academic_year, p.term_number)
@@ -8976,7 +8921,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
             payment.approved_at = timezone.now()
         if payment.status in ('received', 'approved') and not payment.receipt_number:
             d = timezone.localdate()
-            payment.receipt_number = f"RCPT-{d.strftime('%Y%m%d')}-{payment.id:06d}"
+            payment.receipt_number = _next_receipt_number(payment)
         payment.save(update_fields=['status', 'approved_by', 'approved_at', 'receipt_number', 'updated_at'])
         self._recompute_invoice(payment.student_id, payment.academic_year, payment.term_number)
         _refresh_finance_commitments(payment.student, payment.academic_year, payment.term_number)
@@ -9080,14 +9025,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
                 status__in=['received', 'approved'],
             ).aggregate(s=Sum('amount'))['s'] or 0
             inv.amount_paid = paid
-            if inv.amount_due <= 0:
-                inv.status = 'paid' if paid > 0 else 'unpaid'
-            elif paid <= 0:
-                inv.status = 'unpaid'
-            elif paid < inv.amount_due:
-                inv.status = 'partial'
-            else:
-                inv.status = 'paid'
+            inv.status = invoice_status_for(inv.amount_due, paid)
             inv.save()
 
     @action(detail=True, methods=['post'], url_path='reverse')
@@ -9144,7 +9082,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
             p.review_notes = review_notes
         if not p.receipt_number:
             d = timezone.localdate()
-            p.receipt_number = f"RCPT-{d.strftime('%Y%m%d')}-{p.id:06d}"
+            p.receipt_number = _next_receipt_number(p)
         p.save(update_fields=['status', 'approved_by', 'approved_at', 'receipt_number', 'review_notes', 'updated_at'])
         self._recompute_invoice(p.student_id, p.academic_year, p.term_number)
         _refresh_finance_commitments(p.student, p.academic_year, p.term_number)
@@ -9195,7 +9133,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
         # Ensure receipt number exists for printable receipts.
         if p.status in ('received', 'approved') and not p.receipt_number:
             d = timezone.localdate()
-            p.receipt_number = f"RCPT-{d.strftime('%Y%m%d')}-{p.id:06d}"
+            p.receipt_number = _next_receipt_number(p)
             p.save(update_fields=['receipt_number', 'updated_at'])
 
         pdf_buffer = generate_payment_receipt_pdf(p)
@@ -9896,7 +9834,7 @@ class InvoiceViewSet(viewsets.ModelViewSet):
         if role not in ['parent', 'student']:
             return Response({'detail': 'Only parent/student users can access this.'}, status=status.HTTP_403_FORBIDDEN)
 
-        active_term = AcademicTerm.objects.filter(is_archived=False).order_by('-academic_year', '-term_number').first()
+        active_term = _current_term()
         if not active_term:
             return Response({'term': None, 'students': []})
         year = int(active_term.academic_year)
@@ -11439,21 +11377,46 @@ class ExpenseViewSet(viewsets.ModelViewSet):
 
 # ==================== NEW VIEWSETS ====================
 
-class ExamTypeViewSet(viewsets.ModelViewSet):
+class SimpleFilterMixin:
+    """Minimal in-ORM filtering for ?field=value params.
+    django-filter is not installed, so filterset_fields/search_fields were
+    silently ignored; this mixin makes those declared filters actually work
+    (exact matches, icontains search via ?q=).
+    """
+    simple_filters = []
+    search_fields = []
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        params = self.request.query_params
+        for f in self.simple_filters:
+            v = (params.get(f) or '').strip()
+            if v:
+                qs = qs.filter(**{f: v})
+        q = (params.get('q') or params.get('search') or '').strip()
+        if q and self.search_fields:
+            cond = Q()
+            for f in self.search_fields:
+                cond |= Q(**{f + '__icontains': q})
+            qs = qs.filter(cond)
+        return qs
+
+
+class ExamTypeViewSet(SimpleFilterMixin, viewsets.ModelViewSet):
     queryset = ExamType.objects.all()
     serializer_class = ExamTypeSerializer
     permission_classes = [permissions.IsAuthenticated, CanManageTerms]
-    filterset_fields = ['is_active', 'exam_type']
+    simple_filters = ['is_active', 'exam_type']
     search_fields = ['name', 'description']
     ordering_fields = ['name', 'created_at']
     ordering = ['name']
 
 
-class AcademicCalendarEventViewSet(viewsets.ModelViewSet):
+class AcademicCalendarEventViewSet(SimpleFilterMixin, viewsets.ModelViewSet):
     queryset = AcademicCalendarEvent.objects.all()
     serializer_class = AcademicCalendarEventSerializer
     permission_classes = [permissions.IsAuthenticated, CanManageTerms]
-    filterset_fields = ['academic_term', 'event_type', 'exam_type']
+    simple_filters = ['academic_term', 'event_type', 'exam_type']
     search_fields = ['title', 'description']
     ordering_fields = ['event_date', 'created_at']
     ordering = ['event_date']
@@ -11462,11 +11425,11 @@ class AcademicCalendarEventViewSet(viewsets.ModelViewSet):
         serializer.save(created_by=self.request.user)
 
 
-class TermInstallmentPlanViewSet(viewsets.ModelViewSet):
+class TermInstallmentPlanViewSet(SimpleFilterMixin, viewsets.ModelViewSet):
     queryset = TermInstallmentPlan.objects.all()
     serializer_class = TermInstallmentPlanSerializer
     permission_classes = [permissions.IsAuthenticated, IsFinanceUser]
-    filterset_fields = ['academic_term', 'number_of_installments']
+    simple_filters = ['academic_term', 'number_of_installments']
     ordering_fields = ['created_at']
     ordering = ['-created_at']
 
@@ -11474,11 +11437,11 @@ class TermInstallmentPlanViewSet(viewsets.ModelViewSet):
         serializer.save(created_by=self.request.user)
 
 
-class StudentDebtRecordViewSet(viewsets.ModelViewSet):
+class StudentDebtRecordViewSet(SimpleFilterMixin, viewsets.ModelViewSet):
     queryset = StudentDebtRecord.objects.all()
     serializer_class = StudentDebtRecordSerializer
     permission_classes = [permissions.IsAuthenticated, IsFinanceUser]
-    filterset_fields = ['student', 'academic_term', 'is_settled']
+    simple_filters = ['student', 'academic_term', 'is_settled']
     search_fields = ['student__first_name', 'student__last_name']
     ordering_fields = ['created_at', 'outstanding_amount']
     ordering = ['-created_at']
@@ -11504,11 +11467,11 @@ class StudentDebtRecordViewSet(viewsets.ModelViewSet):
         return Response(StudentDebtRecordSerializer(debt).data)
 
 
-class TeacherSalaryViewSet(viewsets.ModelViewSet):
+class TeacherSalaryViewSet(SimpleFilterMixin, viewsets.ModelViewSet):
     queryset = TeacherSalary.objects.all()
     serializer_class = TeacherSalarySerializer
     permission_classes = [permissions.IsAuthenticated, IsPayrollUser]
-    filterset_fields = ['teacher', 'academic_term', 'payment_status']
+    simple_filters = ['teacher', 'academic_term', 'payment_status']
     search_fields = ['teacher__user__first_name', 'teacher__user__last_name']
     ordering_fields = ['created_at', 'base_salary', 'payment_status']
     ordering = ['-created_at']
@@ -11552,11 +11515,11 @@ class TeacherSalaryViewSet(viewsets.ModelViewSet):
         return Response(TeacherSalarySerializer(salary).data)
 
 
-class TeacherAllowanceViewSet(viewsets.ModelViewSet):
+class TeacherAllowanceViewSet(SimpleFilterMixin, viewsets.ModelViewSet):
     queryset = TeacherAllowance.objects.all()
     serializer_class = TeacherAllowanceSerializer
     permission_classes = [permissions.IsAuthenticated, IsPayrollUser]
-    filterset_fields = ['teacher', 'academic_term', 'allowance_type', 'is_paid']
+    simple_filters = ['teacher', 'academic_term', 'allowance_type', 'is_paid']
     search_fields = ['teacher__user__first_name', 'teacher__user__last_name']
     ordering_fields = ['created_at', 'amount', 'allowance_type']
     ordering = ['-created_at']
@@ -11574,21 +11537,21 @@ class TeacherAllowanceViewSet(viewsets.ModelViewSet):
         return Response(TeacherAllowanceSerializer(allowance).data)
 
 
-class OtherStaffViewSet(viewsets.ModelViewSet):
+class OtherStaffViewSet(SimpleFilterMixin, viewsets.ModelViewSet):
     queryset = OtherStaff.objects.filter(is_active=True)
     serializer_class = OtherStaffSerializer
     permission_classes = [permissions.IsAuthenticated, IsPayrollUser]
-    filterset_fields = ['role', 'is_active']
+    simple_filters = ['role', 'is_active']
     search_fields = ['first_name', 'last_name', 'role']
     ordering_fields = ['first_name', 'last_name', 'base_salary', 'start_date']
     ordering = ['first_name', 'last_name']
 
 
-class StaffPayrollViewSet(viewsets.ModelViewSet):
+class StaffPayrollViewSet(SimpleFilterMixin, viewsets.ModelViewSet):
     queryset = StaffPayroll.objects.all()
     serializer_class = StaffPayrollSerializer
     permission_classes = [permissions.IsAuthenticated, IsPayrollUser]
-    filterset_fields = ['academic_term', 'payment_status', 'payment_method']
+    simple_filters = ['academic_term', 'payment_status', 'payment_method']
     search_fields = ['teacher__user__first_name', 'teacher__user__last_name', 'other_staff__first_name', 'other_staff__last_name']
     ordering_fields = ['created_at', 'net_amount', 'payment_status']
     ordering = ['-created_at']

@@ -97,12 +97,8 @@ class Command(BaseCommand):
         ).values_list("amount", flat=True)
         paid_total = sum((Decimal(str(v)) for v in paid_total), Decimal("0.00"))
         invoice.amount_paid = paid_total
-        if paid_total <= Decimal("0.00"):
-            invoice.status = "unpaid"
-        elif paid_total < Decimal(str(invoice.amount_due or 0)):
-            invoice.status = "partial"
-        else:
-            invoice.status = "paid"
+        from school.utils import invoice_status_for
+        invoice.status = invoice_status_for(invoice.amount_due, paid_total)
         invoice.save(update_fields=["amount_paid", "status", "updated_at"])
 
     def handle(self, *args, **options):

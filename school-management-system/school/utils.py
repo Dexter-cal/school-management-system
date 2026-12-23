@@ -5,6 +5,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
+from decimal import Decimal
 from io import BytesIO
 from django.conf import settings
 from twilio.rest import Client
@@ -586,6 +587,25 @@ def generate_deposit_batch_report_pdf(batch, payments, school_name="Bitende Juni
     doc.build(story)
     buffer.seek(0)
     return buffer
+
+
+def invoice_status_for(amount_due, amount_paid):
+    """Single source of truth for invoice status derivation (views + seed)."""
+    try:
+        due = Decimal(str(amount_due))
+    except Exception:
+        due = Decimal('0')
+    try:
+        paid = Decimal(str(amount_paid))
+    except Exception:
+        paid = Decimal('0')
+    if due <= 0:
+        return 'paid' if paid > 0 else 'unpaid'
+    if paid <= 0:
+        return 'unpaid'
+    if paid < due:
+        return 'partial'
+    return 'paid'
 
 
 def generate_cashbook_close_pdf(cashbook, school_name="Bitende Junior School"):
