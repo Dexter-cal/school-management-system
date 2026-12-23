@@ -1,0 +1,176 @@
+/* Bitende Junior School - supplemental theme layer.
+ * Loaded AFTER the inline styles in index.html. Fixes:
+ *  - 24 legacy classes app.js renders but that were never defined anywhere
+ *  - missing components (.modal-title, .badge.blue, .stats-3, .sidebar-overlay base)
+ *  - focus-visible rings + completed dark theme
+ *  - mobile: dimmed drawer backdrops, dvh heights
+ */
+
+/* ---------- Legacy component classes expected by app.js ---------- */
+
+:root { --w: #ffffff; --mll2: #FDF0F0; --e: #E0E0E0; }
+
+.ph { margin: 2px 0 14px; }
+.ph-title { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: var(--1a, #1a1a1a); margin: 0 0 4px; }
+.ph-sub { font-size: 13px; color: var(--66, #616161); margin: 0; }
+
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--f0, #e0e0e0); }
+.card-t { font-size: 15px; font-weight: 700; color: var(--1a, #1a1a1a); margin: 0; }
+.card-b { padding: 16px 18px; }
+.card-a { padding: 12px 18px; border-top: 1px solid var(--f0, #e0e0e0); display: flex; gap: 10px; justify-content: flex-end; }
+
+/* Buttons: legacy names map onto the current design system */
+.btn-p { background: var(--m, #7a0000); color: #fff; }
+.btn-p:hover { background: var(--ml, #a00000); }
+.btn-g { background: var(--g, #f5c400); color: var(--1a, #1a1a1a); }
+.btn-g:hover { background: var(--gl, #ffe066); }
+.btn-gh { background: transparent; color: var(--m, #7a0000); border: 1px solid var(--m, #7a0000); }
+.btn-gh:hover { background: var(--mll, #f5ecec); }
+.btn-d { background: var(--rd, #b3261e); color: #fff; }
+.btn-d:hover { background: #d3372e; }
+.btn-s { background: var(--gr, #2e7d32); color: #fff; }
+.btn-s:hover { background: #388e3c; }
+.btn-b { background: var(--bl, #1565c0); color: #fff; }
+.btn-b:hover { background: #1e78d2; }
+.btn-o { background: var(--or, #ef6c00); color: #fff; }
+.btn-o:hover { background: #fb8c00; }
+.btn-pu { background: #6a1b9a; color: #fff; }
+.btn-pu:hover { background: #7b1fa2; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+/* Badges: 9 variants used across finance/payroll/grades tables */
+.bdg { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.6; white-space: nowrap; }
+.bdg.g { background: var(--grl, #e8f5e9); color: var(--gr, #2e7d32); }
+.bdg.o { background: var(--orl, #fff3e0); color: var(--or, #ef6c00); }
+.bdg.r { background: var(--rdl, #fce8e6); color: var(--rd, #b3261e); }
+.bdg.b { background: var(--bll, #e3f0fc); color: var(--bl, #1565c0); }
+.bdg.y { background: var(--gll, #fff8dc); color: #8a6d00; }
+.bdg.m { background: var(--mll, #f5ecec); color: var(--m, #7a0000); }
+.bdg.p { background: #f3e5f5; color: #6a1b9a; }
+.bdg.gr { background: var(--f0, #e0e0e0); color: var(--66, #616161); }
+
+/* Avatars */
+.av { width: 36px; height: 36px; border-radius: 50%; background: var(--m, #7a0000); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none; }
+.av-sm { width: 26px; height: 26px; font-size: 10px; }
+
+/* Forms (payroll/grades/finance pages) */
+.fin2 { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
+.fld { display: flex; flex-direction: column; gap: 4px; }
+.fld label { font-size: 11px; font-weight: 600; color: var(--66, #616161); }
+.fsel, .fta {
+  font: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid var(--f0, #e0e0e0);
+  border-radius: 10px; background: #fff; color: var(--1a, #1a1a1a); min-width: 150px;
+}
+.fta { min-height: 90px; resize: vertical; }
+.fsel:focus, .fta:focus { outline: 2px solid var(--g, #f5c400); outline-offset: 1px; border-color: var(--m, #7a0000); }
+.fr { display: flex; gap: 10px; align-items: center; }
+
+/* Layout helpers */
+.g21 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.np { padding: 26px; text-align: center; color: var(--99, #9e9e9e); font-size: 13px; }
+
+/* Mini bar chart (dashboards) */
+.mini-bar { height: 8px; border-radius: 999px; background: var(--f0, #e0e0e0); overflow: hidden; min-width: 60px; }
+.mini-bar > i { display: block; height: 100%; background: var(--m, #7a0000); border-radius: 999px; }
+.mini-bar.g > i { background: var(--gr, #2e7d32); }
+.mini-bar.o > i { background: var(--or, #ef6c00); }
+.mini-bar.r > i { background: var(--rd, #b3261e); }
+.mini-bar.b > i { background: var(--bl, #1565c0); }
+
+/* Attendance / performance row tints */
+tr.row-absent td { background: var(--rdl, #fce8e6); }
+tr.row-late td { background: var(--orl, #fff3e0); }
+tr.row-low td { background: var(--rdl, #fce8e6); }
+tr.row-high td { background: var(--grl, #e8f5e9); }
+
+/* Mobile-money modal (was built with .mov - never defined) */
+.mov { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; z-index: 600; padding: 16px; }
+.mov > * { background: #fff; border-radius: var(--rad, 14px); max-width: 420px; width: 100%; max-height: 88vh; overflow: auto; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25); }
+
+/* Student modal: photo preview row + parent-account match cards */
+.photo-preview-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.parent-match-card {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left;
+  background: var(--mll2, #FDF0F0); border: 1px solid var(--e, #E0E0E0); border-radius: 12px;
+  padding: 10px 12px; margin-bottom: 8px; cursor: pointer; font: inherit; font-size: 12px; color: var(--1a, #1a1a1a);
+}
+.parent-match-card:hover { border-color: var(--m, #7A0000); background: var(--mll, #F5ECEC); }
+.parent-match-card strong { font-size: 13px; }
+
+/* ---------- Missing components ---------- */
+
+.card-b { overflow-x: auto; } /* wide tables scroll instead of being clipped */
+
+.modal-title { font-size: 16px; font-weight: 700; color: var(--1a, #1a1a1a); margin: 0; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.6; white-space: nowrap; }
+.badge.green { background: var(--grl, #e8f5e9); color: var(--gr, #2e7d32); }
+.badge.red { background: var(--rdl, #fce8e6); color: var(--rd, #b3261e); }
+.badge.blue { background: var(--bll, #e3f0fc); color: var(--bl, #1565c0); }
+.badge.orange { background: var(--orl, #fff3e0); color: var(--or, #ef6c00); }
+.badge.gray { background: var(--f0, #e0e0e0); color: var(--66, #616161); }
+.badge.gold { background: var(--gll, #fff8dc); color: #8a6d00; }
+
+/* Mobile sidebar / notification backdrops: real fixed overlays */
+.sidebar-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: none; z-index: 290; }
+.sidebar-overlay.show { display: block; }
+
+/* ---------- Accessibility: focus rings ---------- */
+
+.btn:focus-visible, .field-input:focus-visible, .form-input:focus-visible,
+.fsel:focus-visible, .fta:focus-visible, .sb-link:focus-visible,
+.tab-b:focus-visible, .qa-btn:focus-visible, a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--g, #f5c400);
+  outline-offset: 2px;
+}
+.field-input:focus, .form-input:focus { outline: 2px solid var(--g, #f5c400); outline-offset: 1px; border-color: var(--m, #7a0000); }
+
+/* ---------- iOS-safe heights ---------- */
+
+@supports (height: 100dvh) {
+  .page-wrap, .app-main { height: calc(100dvh - var(--tb, 58px)); }
+}
+
+/* ---------- Completed dark theme (toggle sets data-theme on <body>) ---------- */
+
+body[data-theme="dark"] {
+  --f8: #16181d;
+  --f0: #2a2e37;
+  --1a: #ececec;
+  --66: #a3a9b5;
+  --99: #7c828e;
+  --mll: #2e1a1a;
+  --gll: #33290c;
+  --grl: #16281a;
+  --orl: #33230e;
+  --rdl: #331a18;
+  --bll: #12233a;
+  --w: #1d2027;
+  --mll2: #2e1a1a;
+  background: #16181d;
+  color: var(--1a, #ececec);
+}
+body[data-theme="dark"] .card, body[data-theme="dark"] .stat-card, body[data-theme="dark"] .modal > *,
+body[data-theme="dark"] .mov > * { background: var(--w, #1d2027); border-color: var(--f0, #2a2e37); }
+body[data-theme="dark"] .tbl th { background: var(--f0, #2a2e37); color: var(--1a, #ececec); }
+body[data-theme="dark"] .tbl td { border-color: var(--f0, #2a2e37); }
+body[data-theme="dark"] .field-input, body[data-theme="dark"] .form-input, body[data-theme="dark"] .field-select, body[data-theme="dark"] .fsel, body[data-theme="dark"] .fta {
+  background: #16181d; border-color: var(--f0, #2a2e37); color: var(--1a, #ececec);
+}
+body[data-theme="dark"] .btn-gh { color: var(--mll, #f5ecec); border-color: var(--66, #a3a9b5); }
+body[data-theme="dark"] .btn-gh:hover { background: rgba(255, 255, 255, 0.06); }
+body[data-theme="dark"] .stat-num, body[data-theme="dark"] .ph-title, body[data-theme="dark"] .card-t,
+body[data-theme="dark"] .card-title, body[data-theme="dark"] .modal-title { color: var(--1a, #ececec); }
+body[data-theme="dark"] .sub, body[data-theme="dark"] .muted { color: var(--66, #a3a9b5); }
+body[data-theme="dark"] .flash-success { background: var(--grl, #16281a); color: #81c784; }
+body[data-theme="dark"] .sidebar-overlay { background: rgba(0, 0, 0, 0.65); }
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 640px) {
+  .stats-3 { grid-template-columns: 1fr; }
+  .g21 { grid-template-columns: 1fr; }
+  .fin2 .fld { flex: 1 1 100%; }
+  .fsel, .fta { min-width: 100%; }
+  .mov { padding: 10px; }
+}

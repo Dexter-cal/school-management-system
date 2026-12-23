@@ -1309,6 +1309,15 @@ function enterApp() {
 }
 
 function safeIcon(icon, label) {
+    // SVG icon system (icons.js): legacy short codes / initials map to real
+    // inline SVGs; anything unknown falls back to the label-initials glyph.
+    try {
+        if (typeof window.svgIcon === 'function') {
+            const s0 = (icon == null) ? '' : String(icon).trim();
+            if (s0 && /^[A-Za-z0-9$*]{1,4}$/.test(s0) && typeof window.svgSafeIcon === 'function') return window.svgSafeIcon(s0, 16);
+            if (s0 && window.ICONS && window.ICONS[s0]) return window.svgIcon(s0, 16);
+        }
+    } catch (e) { /* fall through to text initials */ }
     const s = (icon == null) ? '' : String(icon);
     // If icon looks like plain ASCII (1-4 chars), keep it; otherwise fall back to label initials.
     if (s && /^[\x20-\x7E]{1,4}$/.test(s)) return s;
@@ -3636,13 +3645,13 @@ async function loadPage(page, el, label) {
                     <div style="max-width:75%;padding:11px 16px;border-radius:${isMe ? '16px 16px 2px 16px' : '16px 16px 16px 2px'};background:${isMe ? 'linear-gradient(135deg,var(--m),var(--ml))' : 'var(--w)'};color:${isMe ? '#fff' : 'var(--1a)'};box-shadow:${isMe ? '0 3px 12px rgba(122,0,0,.2)' : '0 2px 8px rgba(0,0,0,.06)'};border:${isMe ? 'none' : '1px solid var(--e)'}">
                       <div style="font-size:11px;font-weight:700;margin-bottom:3px;opacity:0.85;display:flex;justify-content:space-between;gap:12px">
                         <span>${escapeHtml(isMe ? 'You' : (m.sender_full_name || m.sender_username))}</span>
-                        <span style="font-size:9px;font-weight:400;opacity:0.7">${new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}${isMe ? (m.is_read ? ' ✓✓' : ' ✓') : ''}</span>
+                        <span style="font-size:9px;font-weight:400;opacity:0.7">${new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}${isMe ? ' <span style="display:inline-block;vertical-align:-2px">' + svgIcon(m.is_read ? 'doubleCheck' : 'check', 11) + '</span>' : ''}</span>
                       </div>
                       <div style="font-size:13px;line-height:1.45;white-space:pre-wrap">${escapeHtml(m.message || '')}</div>
                     </div>
                   </div>
                 `;
-            }).join('') || '<div class="sub" style="text-align:center;padding:40px 16px"><div style="font-size:32px;margin-bottom:8px">💬</div><div style="font-weight:700">No messages yet</div><div>Send a quick response or question to start the conversation!</div></div>';
+            }).join('') || '<div class="sub" style="text-align:center;padding:40px 16px"><div style="color:#9e9e9e;margin-bottom:8px">'+svgIcon('message',36)+'</div><div style="font-weight:700">No messages yet</div><div>Send a quick response or question to start the conversation!</div></div>';
 
             main.innerHTML = `
               <div class="page">
@@ -3651,22 +3660,22 @@ async function loadPage(page, el, label) {
                   <div class="card" style="display:flex;flex-direction:column">
                     <div class="card-h" style="padding:12px 16px"><div class="card-t">Contacts</div></div>
                     <div style="padding:8px 12px;border-bottom:1px solid var(--f0)">
-                      <input class="fin2" id="chat-search-input" value="${escapeHtml(searchQuery)}" placeholder="🔍 Search contacts..." oninput="window.filterChatContacts(this.value)" style="font-size:12px;padding:7px 10px">
+                      <input class="fin2" id="chat-search-input" value="${escapeHtml(searchQuery)}" placeholder="Search contacts..." oninput="window.filterChatContacts(this.value)" style="font-size:12px;padding:7px 10px">
                     </div>
                     <div class="card-b np" style="flex:1;overflow-y:auto;max-height:480px"><div style="padding:6px 8px">${contactRows}</div></div>
                   </div>
                   <div class="card" style="display:flex;flex-direction:column;background:var(--f8)">
-                    <div class="card-h" style="background:#fff"><div class="card-t" style="display:flex;align-items:center;gap:8px"><button type="button" class="chat-back-btn" onclick="window.backToChatContacts()" aria-label="Back to chats">‹</button><div class="av av-sm r" style="font-weight:800">${escapeHtml((selectedUser.name || 'C').substring(0, 2).toUpperCase())}</div><span>${escapeHtml(selectedUser.name || 'Chat')}</span> <span class="bdg g" style="font-size:10px">${escapeHtml(selectedUser.role || 'User')}</span></div></div>
+                    <div class="card-h" style="background:#fff"><div class="card-t" style="display:flex;align-items:center;gap:8px"><button type="button" class="chat-back-btn" onclick="window.backToChatContacts()" aria-label="Back to chats"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><div class="av av-sm r" style="font-weight:800">${escapeHtml((selectedUser.name || 'C').substring(0, 2).toUpperCase())}</div><span>${escapeHtml(selectedUser.name || 'Chat')}</span> <span class="bdg g" style="font-size:10px">${escapeHtml(selectedUser.role || 'User')}</span></div></div>
                     <div class="card-b" id="chat-box-body" style="flex:1;overflow-y:auto;max-height:420px;padding:20px 16px">${msgRows}</div>
                     <div style="padding:10px 16px;background:#fff;border-top:1px solid var(--f0);display:flex;gap:6px;flex-wrap:wrap">
-                      <button class="btn btn-xs btn-gh" onclick="window.insertQuickReply('👍 Thank you!')">👍 Thank you</button>
-                      <button class="btn btn-xs btn-gh" onclick="window.insertQuickReply('✅ Confirmed')">✅ Confirmed</button>
-                      <button class="btn btn-xs btn-gh" onclick="window.insertQuickReply('🙏 Received')">🙏 Received</button>
-                      <button class="btn btn-xs btn-gh" onclick="window.insertQuickReply('📞 Please call me when available')">📞 Call me</button>
+                      <button class="btn btn-xs btn-gh" onclick="window.insertQuickReply('Thank you!')">Thank you</button>
+                      <button class="btn btn-xs btn-gh" onclick="window.insertQuickReply('Confirmed')">Confirmed</button>
+                      <button class="btn btn-xs btn-gh" onclick="window.insertQuickReply('Received, thank you')">Received</button>
+                      <button class="btn btn-xs btn-gh" onclick="window.insertQuickReply('Please call me when available')">Call me</button>
                     </div>
                     <div style="padding:12px 16px;background:#fff;border-top:1px solid var(--f0);display:flex;gap:10px;align-items:center">
                       <input class="fin2" id="chat-input-msg" placeholder="Type a message..." onkeypress="if(event.key==='Enter') sendChatMessage(${activeContactId})" style="flex:1">
-                      <button class="btn btn-p" onclick="sendChatMessage(${activeContactId})">Send ➢</button>
+                      <button class="btn btn-p" onclick="sendChatMessage(${activeContactId})">Send '+svgIcon('send',14)+'</button>
                     </div>
                   </div>
                 </div>
@@ -5424,7 +5433,7 @@ async function loadPage(page, el, label) {
         const now = new Date();
         const defY = now.getFullYear();
         const defM = now.getMonth() + 1;
-        const statusSel = (document.getElementById('ex-f-status')?.value || 'pending').trim();
+        const statusSel = (document.getElementById('ex-f-status')?.value || '').trim();
         const qs = new URLSearchParams({ year: String(defY), month: String(defM) });
         if (statusSel) qs.set('status', statusSel);
 
@@ -5478,7 +5487,15 @@ async function loadPage(page, el, label) {
             </div>
 
             <div style="height:12px"></div>
-            <div class="card"><div class="card-head"><div class="card-title">This Month</div><div class="sub">${defY}-${pad2(defM)}</div></div>
+            <div class="card"><div class="card-head"><div class="card-title">This Month</div><div class="fr">
+                <select class="fsel" id="ex-f-status" onchange="loadPage('expenses')" aria-label="Filter expenses by status">
+                  <option value="" ${statusSel === '' ? 'selected' : ''}>All statuses</option>
+                  <option value="pending" ${statusSel === 'pending' ? 'selected' : ''}>Pending</option>
+                  <option value="approved" ${statusSel === 'approved' ? 'selected' : ''}>Approved</option>
+                  <option value="rejected" ${statusSel === 'rejected' ? 'selected' : ''}>Rejected</option>
+                </select>
+                <div class="sub">${defY}-${pad2(defM)}</div>
+              </div></div>
               <div class="card-body no-pad"><div class="tw">
                 <table class="tbl"><thead><tr><th>Date</th><th>Category</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table>
               </div></div>
@@ -7870,14 +7887,14 @@ function showMobilePaymentModal(payment, studentLabel) {
 
     modal.innerHTML = `
       <div class="modal" style="max-width:480px;text-align:center;padding:24px">
-        <div style="font-size:36px;margin-bottom:8px">📲</div>
+        <div style="color:var(--m,#7A0000);margin-bottom:8px">'+svgIcon('card',36)+'</div>
         <div style="font-size:18px;font-weight:800;color:var(--1a);margin-bottom:8px">USSD PIN Prompt Sent</div>
         <div style="font-size:13px;color:var(--66);margin-bottom:16px;line-height:1.5">
           A prompt has been sent to <strong>${escapeHtml(payment.phone_number || '')}</strong> via ${methodLabel}.<br>
           Please check your phone screen and <strong>enter your Mobile Money PIN</strong> to authorize payment of <strong>UGX ${Number(payment.amount || 0).toLocaleString()}</strong>.
         </div>
         <div id="mm-poll-status" style="padding:12px;border-radius:10px;background:var(--f0);font-size:13px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:8px">
-          <span style="font-size:13px">⏳</span>
+          <span style="color:var(--or,#E65100);vertical-align:-3px">'+svgIcon('clockWarn',15)+'</span>
           <span>Waiting for PIN entry on phone...</span>
         </div>
         <button class="btn btn-ghost" onclick="closeMobilePaymentModal()">Cancel / Close</button>
@@ -7891,7 +7908,7 @@ function showMobilePaymentModal(payment, studentLabel) {
         if (attempts > 20) {
             clearInterval(mobilePollInterval);
             const statusEl = document.getElementById('mm-poll-status');
-            if (statusEl) statusEl.innerHTML = '<span style="color:var(--or)">⚠️ Request timed out. If you entered your PIN, refresh page to see updated balance.</span>';
+            if (statusEl) statusEl.innerHTML = '<span style="color:var(--or)">' + svgIcon('alert', 14) + ' Request timed out. If you entered your PIN, refresh page to see updated balance.</span>';
             return;
         }
         try {
@@ -7906,7 +7923,7 @@ function showMobilePaymentModal(payment, studentLabel) {
                 if (statusEl) {
                     statusEl.style.background = 'var(--grl)';
                     statusEl.style.color = 'var(--gr)';
-                    statusEl.innerHTML = '✅ Payment Received! Refreshing account balance...';
+                    statusEl.innerHTML = '<span style="color:var(--gr)">' + svgIcon('checkCircle', 14) + '</span> Payment Received! Refreshing account balance...';
                 }
                 setTimeout(() => {
                     closeMobilePaymentModal();
@@ -7918,7 +7935,7 @@ function showMobilePaymentModal(payment, studentLabel) {
                 if (statusEl) {
                     statusEl.style.background = 'var(--rdl)';
                     statusEl.style.color = 'var(--rd)';
-                    statusEl.innerHTML = '❌ Payment Failed or Cancelled (check balance or PIN).';
+                    statusEl.innerHTML = '<span style="color:var(--rd)">' + svgIcon('x', 14) + '</span> Payment Failed or Cancelled (check balance or PIN).';
                 }
             }
         } catch (err) {
@@ -10154,7 +10171,7 @@ function openModal(id) {
         if (en && !(en.value || '').trim()) en.value = plusMonths(3);
     }
 }
-function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('show'); }
 // toggleSidebar is defined earlier with responsive behavior.
 function fmt(n) { return Number(n).toLocaleString(); }
 
