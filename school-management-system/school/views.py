@@ -2802,10 +2802,10 @@ class StudentViewSet(viewsets.ModelViewSet):
     def create(self, request, *args, **kwargs):
         if not self._can_edit_student_profiles(request.user):
             return Response({'detail': 'Only administrators can create or edit student profiles.'}, status=status.HTTP_403_FORBIDDEN)
-        parent_name = request.data.get('parent_name')
-        parent_relationship = request.data.get('parent_relationship')
-        parent_phone = (request.data.get('parent_phone') or '').strip() or None
-        existing_parent_user_id = (request.data.get('existing_parent_user') or '').strip()
+        parent_name = str(request.data.get('parent_name') or '').strip()
+        parent_relationship = str(request.data.get('parent_relationship') or '').strip()
+        parent_phone = str(request.data.get('parent_phone') or '').strip() or None
+        existing_parent_user_id = str(request.data.get('existing_parent_user') or '').strip()
         # Fail fast with a 400 instead of a raw 500 from User.objects.create_user
         # when required pieces are missing.
         first_name_v = str((request.data.get('first_name') or '')).strip()
@@ -2814,6 +2814,12 @@ class StudentViewSet(viewsets.ModelViewSet):
             return Response({'detail': 'first_name and last_name are required.'}, status=status.HTTP_400_BAD_REQUEST)
         if not existing_parent_user_id and not parent_phone:
             return Response({'detail': 'parent_phone is required for a new parent account (or pass existing_parent_user to reuse one).'}, status=status.HTTP_400_BAD_REQUEST)
+        # auth_user.first_name / Student.parent_name / parent_relationship are NOT NULL;
+        # default them instead of crashing mid-transaction.
+        if not parent_name:
+            parent_name = f"{first_name_v} {last_name_v} Guardian".strip()
+        if not parent_relationship:
+            parent_relationship = 'Guardian'
         try:
             parent_email = _clean_optional_email(request.data.get('parent_email'))
         except ValidationError:
@@ -4889,6 +4895,9 @@ class AuthViewSet(viewsets.ViewSet):
     def login(self, request):
         identifier = request.data.get('identifier')
         password = request.data.get('password')
+        # Type-check: arrays/objects used to crash downstream string handling (500).
+        if not isinstance(identifier, str) or not isinstance(password, str):
+            return Response({'detail': 'identifier and password must be strings.'}, status=status.HTTP_400_BAD_REQUEST)
         if not identifier or not password:
             return Response({'detail': 'identifier and password are required.'}, status=status.HTTP_400_BAD_REQUEST)
         ip_address = get_client_ip(request)
@@ -9234,6 +9243,9 @@ class PaymentSubmissionViewSet(viewsets.ViewSet):
 
         if not student_id or not amount or not receipt_image_url:
             return Response({'detail': 'student, amount, and receipt_image_url are required.'}, status=status.HTTP_400_BAD_REQUEST)
+        if isinstance(student_id, bool) or not str(student_id).strip().isdigit():
+            return Response({'detail': 'student must be a valid student id.'}, status=status.HTTP_400_BAD_REQUEST)
+        student_id = int(str(student_id).strip())
         amount = _parse_positive_amount(amount)
         if amount is None:
             return Response({'detail': 'amount must be a positive number.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -9650,6 +9662,9 @@ class PaymentSubmissionViewSet(viewsets.ViewSet):
         phone = _normalize_msisdn(data.get('phone_number'))
         if not student_id or not amount or not phone:
             return Response({'detail': 'student, amount, and phone_number are required.'}, status=status.HTTP_400_BAD_REQUEST)
+        if isinstance(student_id, bool) or not str(student_id).strip().isdigit():
+            return Response({'detail': 'student must be a valid student id.'}, status=status.HTTP_400_BAD_REQUEST)
+        student_id = int(str(student_id).strip())
         amount = _parse_positive_amount(amount)
         if amount is None:
             return Response({'detail': 'amount must be a positive number.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -11392,7 +11407,15 @@ class SimpleFilterMixin:
         for f in self.simple_filters:
             v = (params.get(f) or '').strip()
             if v:
-                qs = qs.filter(**{f: v})
+                try:
+                    qs = qs.filter(**{f: v})
+                except (ValueError, TypeError) as e:
+                    raise DRFValidationError({f: f'Invalid value for filter {f}: {e}'})
+                except Exception as e:
+                    # django.core.exceptions.ValidationError / FieldError land here too
+                    if 'ValidationError' in type(e).__name__ or 'FieldError' in type(e).__name__:
+                        raise DRFValidationError({f: f'Invalid value for filter {f}.'})
+                    raise
         q = (params.get('q') or params.get('search') or '').strip()
         if q and self.search_fields:
             cond = Q()
