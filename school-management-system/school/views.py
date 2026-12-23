@@ -2157,6 +2157,16 @@ class TeacherViewSet(viewsets.ModelViewSet):
             return [permissions.IsAuthenticated()]
         return [permissions.IsAdminUser()]
 
+    def get_queryset(self):
+        qs = super().get_queryset()
+        role = get_role(self.request.user)
+        if role in ('parent', 'student'):
+            # SECURITY: the full staff directory (personal phones/emails/usernames)
+            # must not be enumerable by portal users. The class-teacher contact a
+            # parent needs is already exposed via StudentSerializer.class_teacher.
+            return qs.none()
+        return qs
+
     def destroy(self, request, *args, **kwargs):
         if not IsSuperUser().has_permission(request, self):
             return Response({'detail': 'Only super admin can delete teachers.'}, status=status.HTTP_403_FORBIDDEN)
@@ -5396,98 +5406,103 @@ class PromotionViewSet(viewsets.ViewSet):
             notes = item.get('notes', '')
 
             try:
-                student = Student.objects.get(id=student_id)
-                old_class = student.current_class
-                old_section = student.section
-                new_class = None
-                new_section = old_section
+                # Per-student transaction: a failure (PDF, SMS, DB) mid-way must
+                # not leave a half-promoted student (previous_class set, class
+                # not changed, no audit row).
+                with transaction.atomic():
+                    student = Student.objects.get(id=student_id)
+                    old_class = student.current_class
+                    old_section = student.section
+                    new_class = None
+                    new_section = old_section
 
-                student.previous_class = old_class
-                student.previous_section = old_section
-                student.promotion_year = current_year
-                student.promotion_term = current_academic_term.term_number
-                student.promotion_notes = notes
+                    student.previous_class = old_class
+                    student.previous_section = old_section
+                    student.promotion_year = current_year
+                    student.promotion_term = current_academic_term.term_number
+                    student.promotion_notes = notes
 
-                if decision == 'promote':
-                    next_level_map = {'P.1': 'P.2', 'P.2': 'P.3', 'P.3': 'P.4', 'P.4': 'P.5', 'P.5': 'P.6', 'P.6': 'P.7'}
-                    next_level = next_level_map.get(old_class.level)
-                    if next_level:
-                        new_class = SchoolClass.objects.filter(level=next_level).first()
-                        if new_class:
-                            student.current_class = new_class
-                            student.section = new_section
-                            student.status = 'active' # Promote to active in new class
+                    if decision == 'promote':
+                        next_level_map = {'P.1': 'P.2', 'P.2': 'P.3', 'P.3': 'P.4', 'P.4': 'P.5', 'P.5': 'P.6', 'P.6': 'P.7'}
+                        next_level = next_level_map.get(old_class.level)
+                        if next_level:
+                            new_class = SchoolClass.objects.filter(level=next_level).first()
+                            if new_class:
+                                student.current_class = new_class
+                                student.section = new_section
+                                student.status = 'active' # Promote to active in new class
+                            else:
+                                logger.warning(f"Next class level {next_level} not found for student {student.id}")
+                                student.status = 'promoted' # Still mark as promoted even if class not found
                         else:
-                            logger.warning(f"Next class level {next_level} not found for student {student.id}")
-                            student.status = 'promoted' # Still mark as promoted even if class not found
-                    else:
-                        student.status = 'promoted' # Can't promote further (e.g. P.7 should graduate)
-                
-                elif decision == 'repeat_year':
-                    new_class = old_class
-                    student.current_class = new_class
-                    student.section = new_section
-                    student.status = 'repeating'
+                            student.status = 'promoted' # Can't promote further (e.g. P.7 should graduate)
 
-                elif decision == 'graduate':
-                    student.status = 'alumnus' # Update status to alumnus
-                    student.current_class = None # P.7 graduates are no longer in an active class
-                    student.section = None
+                    elif decision == 'repeat_year':
+                        new_class = old_class
+                        student.current_class = new_class
+                        student.section = new_section
+                        student.status = 'repeating'
 
-                    # Create Alumni Register entry
-                    alumni_entry = AlumniRegister.objects.create(
+                    elif decision == 'graduate':
+                        student.status = 'alumnus' # Update status to alumnus
+                        student.current_class = None # P.7 graduates are no longer in an active class
+                        student.section = None
+
+                        # Create Alumni Register entry
+                        alumni_entry = AlumniRegister.objects.create(
+                            student=student,
+                            graduation_year=current_year
+                        )
+
+                        # Generate certificate PDF
+                        # Recalculate average and position for P.7 student for certificate
+                        marks = Mark.objects.filter(student=student, year=current_academic_term.academic_year, term=current_academic_term.term_number)
+                        average_score = marks.aggregate(Avg('score'))['score__avg'] if marks.exists() else 0
+
+                        # This is a simplified class position. In a real scenario, you'd calculate this based on all P.7 students.
+                        all_p7_students_marks = Mark.objects.filter(
+                            student__current_class__level='P.7',
+                            year=current_academic_term.academic_year,
+                            term=current_academic_term.term_number
+                        ).values('student').annotate(avg_score=Avg('score'))
+                        sorted_p7_students = sorted(all_p7_students_marks, key=lambda x: x['avg_score'], reverse=True)
+                        class_position = 0
+                        for i, s in enumerate(sorted_p7_students):
+                            if s['student'] == student.id:
+                                class_position = i + 1
+                                break
+
+                        pdf_buffer = generate_graduation_certificate_pdf(
+                            student=student,
+                            academic_year=current_year,
+                            average_score=average_score,
+                            class_position=class_position
+                        )
+                        alumni_entry.certificate_pdf.save(f'certificate_{student.student_id}_{current_year}.pdf', ContentFile(pdf_buffer.getvalue()))
+                        alumni_entry.save()
+
+                        # Send SMS to parent (best-effort inside the atomic block;
+                        # a failure rolls the whole student back for a clean retry)
+                        sms_message = f'Congratulations! {student.first_name} has completed P.7 at Bitende Junior School.'
+                        if student.parent_phone:
+                            send_sms(student.parent_phone, sms_message)
+
+                    elif decision in ['transfer_out', 'withdraw']:
+                        # 'withdraw' is not a valid ACADEMIC_STATUS_CHOICES value; map it.
+                        student.status = 'withdrawn' if decision == 'withdraw' else 'transfer_out'
+                        student.current_class = None
+                        student.section = None
+
+                    student.save()
+
+                    PromotionAudit.objects.create(
                         student=student,
-                        graduation_year=current_year
+                        admin_user=request.user,
+                        decision=decision,
+                        old_class=old_class,
+                        new_class=new_class,
+                        notes=notes
                     )
-
-                    # Generate certificate PDF
-                    # Recalculate average and position for P.7 student for certificate
-                    marks = Mark.objects.filter(student=student, year=current_academic_term.academic_year, term=current_academic_term.term_number)
-                    average_score = marks.aggregate(Avg('score'))['score__avg'] if marks.exists() else 0
-
-                    # This is a simplified class position. In a real scenario, you'd calculate this based on all P.7 students.
-                    all_p7_students_marks = Mark.objects.filter(
-                        student__current_class__level='P.7',
-                        year=current_academic_term.academic_year,
-                        term=current_academic_term.term_number
-                    ).values('student').annotate(avg_score=Avg('score'))
-                    sorted_p7_students = sorted(all_p7_students_marks, key=lambda x: x['avg_score'], reverse=True)
-                    class_position = 0
-                    for i, s in enumerate(sorted_p7_students):
-                        if s['student'] == student.id:
-                            class_position = i + 1
-                            break
-
-                    pdf_buffer = generate_graduation_certificate_pdf(
-                        student=student,
-                        academic_year=current_year,
-                        average_score=average_score,
-                        class_position=class_position
-                    )
-                    alumni_entry.certificate_pdf.save(f'certificate_{student.student_id}_{current_year}.pdf', ContentFile(pdf_buffer.getvalue()))
-                    alumni_entry.save()
-
-                    # Send SMS to parent
-                    sms_message = f'Congratulations! {student.first_name} has completed P.7 at Bitende Junior School.'
-                    if student.parent_phone:
-                        send_sms(student.parent_phone, sms_message)
-
-                elif decision in ['transfer_out', 'withdraw']:
-                    # 'withdraw' is not a valid ACADEMIC_STATUS_CHOICES value; map it.
-                    student.status = 'withdrawn' if decision == 'withdraw' else 'transfer_out'
-                    student.current_class = None
-                    student.section = None
-                
-                student.save()
-
-                PromotionAudit.objects.create(
-                    student=student,
-                    admin_user=request.user,
-                    decision=decision,
-                    old_class=old_class,
-                    new_class=new_class,
-                    notes=notes
-                )
             except Student.DoesNotExist:
                 logger.error(f"Student with ID {student_id} not found during promotion confirmation.")
                 continue
@@ -5557,113 +5572,112 @@ class AcademicTermViewSet(viewsets.ViewSet):
         if _term_overlaps_existing(start_date=start_date, end_date=end_date):
             return Response({'detail': 'The new term overlaps an existing term. Edit the existing term instead.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Archive previous term
-        current_active_term = AcademicTerm.objects.filter(is_archived=False).first()
-        if current_active_term:
-            # Optional policy: auto-hold results for defaulters at term end.
-            try:
-                pol = SystemSetting.objects.filter(key='results_policy').values_list('value', flat=True).first()
-                auto_hold = False
-                if isinstance(pol, dict):
-                    auto_hold = bool(pol.get('auto_hold_on_term_end', False))
-                if auto_hold:
-                    now_ts = timezone.now()
-                    reason = (pol.get('default_reason') if isinstance(pol, dict) else None) or 'Outstanding fees'
-                    qs = Invoice.objects.filter(
-                        academic_year=current_active_term.academic_year,
-                        term_number=current_active_term.term_number,
-                        status__in=['unpaid', 'partial'],
-                    )
-                    invoices = list(qs[:5000])
-                    n = qs.update(
-                        results_blocked=True,
-                        results_block_reason=reason,
-                        results_blocked_by=request.user,
-                        results_blocked_at=now_ts,
-                    )
-                    ResultsHoldLog.objects.bulk_create([
-                        ResultsHoldLog(
-                            invoice=inv,
-                            action='held',
-                            reason=reason,
-                            source='term_auto_hold',
-                            acted_by=request.user,
-                            acted_at=now_ts,
-                        )
-                        for inv in invoices
-                    ])
-                    SecurityAuditLog.objects.create(
-                        user=request.user,
-                        event_type='RESULTS_AUTO_HELD',
-                        ip_address=get_client_ip(request),
-                        details=f'Auto-held results for {n} defaulters T{current_active_term.term_number}/{current_active_term.academic_year}.',
-                    )
-            except Exception:
-                pass
-
-            current_active_term.is_archived = True
-            current_active_term.save()
-            logger.info(f"Archived previous term: {current_active_term}")
-
-        # Create new term
-        new_term = AcademicTerm.objects.create(
-            academic_year=academic_year,
-            term_number=term_number,
-            start_date=start_date,
-            end_date=end_date,
-            assessment_config=_normalize_assessment_config(None, assessment_config),
-            holiday_break_days=holiday_break_days,
-            auto_generate_invoices_on_start=auto_generate_invoices,
-            sms_parents_on_start=sms_parents,
-            open_mark_entry_on_start=open_mark_entry,
-            is_archived=False # New term is active
-        )
-        logger.info(f"Created new term: {new_term}")
-        _sync_term_calendar_events(new_term)
-
-        # Preserve prior attendance history by archiving it into the completed term.
-        if current_active_term:
-            Attendance.objects.filter(is_archived=False, academic_year__isnull=True, term_number__isnull=True).update(
-                academic_year=current_active_term.academic_year,
-                term_number=current_active_term.term_number,
-                is_archived=True,
-            )
-            Attendance.objects.filter(is_archived=False).update(is_archived=True)
-            logger.info("Archived active attendance records for the completed term.")
-
-        # Auto-generate invoices
-        if auto_generate_invoices:
-            active_students = Student.objects.filter(status__in=['active', 'repeating'])
-            for student in active_students:
+        # Everything below mutates multiple tables (term archive, new term,
+        # attendance archive, bulk invoice generation) and must be all-or-nothing;
+        # previously a failure halfway left an archived term with half-generated
+        # invoices. SMS stays outside the transaction on purpose (best-effort).
+        with transaction.atomic():
+            # Archive previous term
+            current_active_term = AcademicTerm.objects.filter(is_archived=False).first()
+            if current_active_term:
+                # Optional policy: auto-hold results for defaulters at term end.
                 try:
-                    fee_structure = FeeStructure.objects.get(
-                        school_class=student.current_class,
-                        term=new_term.term_number,
-                        year=new_term.academic_year
-                    )
-                    Invoice.objects.update_or_create(
-                        student=student,
-                        academic_year=new_term.academic_year,
-                        term_number=new_term.term_number,
-                        defaults={'amount_due': fee_structure.amount},
-                    )
-                except FeeStructure.DoesNotExist:
-                    # Fallback: annual fee / 3 if fee row missing.
-                    due = Decimal('0')
-                    try:
-                        if student.current_class and student.current_class.annual_fee is not None:
-                            due = (Decimal(str(student.current_class.annual_fee)) / Decimal('3')).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
-                    except Exception:
-                        due = Decimal('0')
+                    pol = SystemSetting.objects.filter(key='results_policy').values_list('value', flat=True).first()
+                    auto_hold = False
+                    if isinstance(pol, dict):
+                        auto_hold = bool(pol.get('auto_hold_on_term_end', False))
+                    if auto_hold:
+                        now_ts = timezone.now()
+                        reason = (pol.get('default_reason') if isinstance(pol, dict) else None) or 'Outstanding fees'
+                        qs = Invoice.objects.filter(
+                            academic_year=current_active_term.academic_year,
+                            term_number=current_active_term.term_number,
+                            status__in=['unpaid', 'partial'],
+                        )
+                        invoices = list(qs[:5000])
+                        n = qs.update(
+                            results_blocked=True,
+                            results_block_reason=reason,
+                            results_blocked_by=request.user,
+                            results_blocked_at=now_ts,
+                        )
+                        ResultsHoldLog.objects.bulk_create([
+                            ResultsHoldLog(
+                                invoice=inv,
+                                action='held',
+                                reason=reason,
+                                source='term_auto_hold',
+                                acted_by=request.user,
+                                acted_at=now_ts,
+                            )
+                            for inv in invoices
+                        ])
+                        SecurityAuditLog.objects.create(
+                            user=request.user,
+                            event_type='RESULTS_AUTO_HELD',
+                            ip_address=get_client_ip(request),
+                            details=f'Auto-held results for {n} defaulters T{current_active_term.term_number}/{current_active_term.academic_year}.',
+                        )
+                except Exception:
+                    pass
 
+                current_active_term.is_archived = True
+                current_active_term.save()
+                logger.info(f"Archived previous term: {current_active_term}")
+
+            # Create new term
+            new_term = AcademicTerm.objects.create(
+                academic_year=academic_year,
+                term_number=term_number,
+                start_date=start_date,
+                end_date=end_date,
+                assessment_config=_normalize_assessment_config(None, assessment_config),
+                holiday_break_days=holiday_break_days,
+                auto_generate_invoices_on_start=auto_generate_invoices,
+                sms_parents_on_start=sms_parents,
+                open_mark_entry_on_start=open_mark_entry,
+                is_archived=False # New term is active
+            )
+            logger.info(f"Created new term: {new_term}")
+            _sync_term_calendar_events(new_term)
+
+            # Preserve prior attendance history by archiving it into the completed term.
+            if current_active_term:
+                Attendance.objects.filter(is_archived=False, academic_year__isnull=True, term_number__isnull=True).update(
+                    academic_year=current_active_term.academic_year,
+                    term_number=current_active_term.term_number,
+                    is_archived=True,
+                )
+                Attendance.objects.filter(is_archived=False).update(is_archived=True)
+                logger.info("Archived active attendance records for the completed term.")
+
+            # Auto-generate invoices
+            if auto_generate_invoices:
+                active_students = Student.objects.filter(status__in=['active', 'repeating']).select_related('current_class')
+                fee_structures = {
+                    (fs.school_class_id, fs.term, fs.year): fs
+                    for fs in FeeStructure.objects.filter(year=academic_year, term=term_number)
+                }
+                for student in active_students:
+                    fee_structure = fee_structures.get((student.current_class_id, term_number, academic_year))
+                    if fee_structure is not None:
+                        due = fee_structure.amount
+                    else:
+                        # Fallback: annual fee / 3 if fee row missing.
+                        due = Decimal('0')
+                        try:
+                            if student.current_class and student.current_class.annual_fee is not None:
+                                due = (Decimal(str(student.current_class.annual_fee)) / Decimal('3')).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+                        except Exception:
+                            due = Decimal('0')
+                        logger.warning(f"No fee structure found; invoice fallback used for student {student.id} in class {student.current_class.level} for term {term_number}")
                     Invoice.objects.update_or_create(
                         student=student,
                         academic_year=new_term.academic_year,
                         term_number=new_term.term_number,
                         defaults={'amount_due': due},
                     )
-                    logger.warning(f"No fee structure found; invoice fallback used for student {student.id} in class {student.current_class.level} for term {new_term.term_number}")
-            logger.info("Completed auto-generation of invoices.")
+                logger.info("Completed auto-generation of invoices.")
 
         # SMS parents
         if sms_parents:
