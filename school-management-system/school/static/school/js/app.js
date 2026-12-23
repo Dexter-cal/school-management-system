@@ -8831,8 +8831,9 @@ const CRED_SERVICE_INFO = {
             { key: 'base_url', label: 'Base URL', placeholder: 'https://sandbox.momodeveloper.mtn.com', type: 'text' },
             { key: 'token_path', label: 'Token Path', placeholder: '/collection/token/', type: 'text' },
             { key: 'callback_url', label: 'Callback URL', placeholder: 'https://yourdomain/...', type: 'text' },
+            { key: 'callback_secret', label: 'Callback Secret', placeholder: 'shared secret sent as X-Callback-Secret', type: 'password' },
         ],
-        help: 'Used for receiving payments via MTN MoMo. Verify now performs a real access-token request when the server has outbound internet.'
+        help: 'Used for receiving payments via MTN MoMo. Callbacks are only accepted with this Callback Secret (or the server MOBILE_CALLBACK_SECRET) AND are verified against the MoMo status API before any payment is credited.'
     },
     airtel_money: {
         label: 'Airtel Mobile Money',
@@ -8853,8 +8854,9 @@ const CRED_SERVICE_INFO = {
             { key: 'country', label: 'Country Code', placeholder: 'UG', type: 'text' },
             { key: 'currency', label: 'Currency Code', placeholder: 'UGX', type: 'text' },
             { key: 'callback_url', label: 'Callback URL', placeholder: 'https://yourdomain/...', type: 'text' },
+            { key: 'callback_secret', label: 'Callback Secret', placeholder: 'shared secret sent as X-Callback-Secret', type: 'password' },
         ],
-        help: 'Used for receiving payments via Airtel Money. Verify now performs a real token request using the configured token URL or base URL.'
+        help: 'Used for receiving payments via Airtel Money. Callbacks are only accepted with this Callback Secret (or the server MOBILE_CALLBACK_SECRET) AND are verified against the Airtel status API before any payment is credited.'
     },
     twilio_sms: {
         label: 'Twilio SMS',
@@ -10366,6 +10368,10 @@ function ttNormCell(v) {
             subject: (v.subject || '').toString(),
             teacher_id: (v.teacher_id || '').toString(),
             teacher_name: (v.teacher_name || '').toString(),
+            // Period substitution (teacher away, stand-in teacher, note).
+            substitution: (v.substitution && typeof v.substitution === 'object')
+                ? { teacher_name: (v.substitution.teacher_name || '').toString(), note: (v.substitution.note || '').toString(), date: (v.substitution.date || '').toString() }
+                : null,
         };
     }
     return { subject: String(v), teacher_id: '', teacher_name: '' };
@@ -10517,10 +10523,13 @@ function ttRender() {
         ${periods.map(p => {
             const k = ttKey(d, p);
             const isNow = (d === today) && (nowP && String(p) === String(nowP));
+            const rawCell = (TT.cells && typeof TT.cells[k] === 'object' && TT.cells[k]) ? TT.cells[k] : {};
+            const sub = (rawCell.substitution && typeof rawCell.substitution === 'object') ? rawCell.substitution : null;
             const cell = ttNormCell(TT.cells[k]);
             const subj = (cell.subject || '').toString().replace(/"/g, '&quot;');
             const tname = (cell.teacher_name || '').toString().replace(/"/g, '&quot;');
             const candidates = ttTeacherCandidates(subj);
+            const subChip = sub ? `<div style="background:var(--orl,#FFF3E0);color:var(--or,#E65100);border-radius:8px;padding:4px 6px;font-size:11px;font-weight:700">SUB: ${escapeHtml(sub.teacher_name || '-')}${sub.note ? '<div style=\"font-weight:400;font-size:10px\">' + escapeHtml(sub.note) + '</div>' : ''}</div>` : '';
             return `<td class="${isNow ? 'tt-now-cell' : ''}">
               <div style="display:flex;flex-direction:column;gap:6px">
                 <input class="field-input" list="tt-subjects" style="padding:6px 8px;font-size:12px" value="${subj}" placeholder="Subject / Activity" oninput="ttSetCell('${k}', {subject: this.value})">
@@ -10528,6 +10537,11 @@ function ttRender() {
                   ${ttTeacherSelectHtml(cell, candidates)}
                 </select>
                 <input class="field-input" style="padding:6px 8px;font-size:12px;display:none" value="${tname}">
+                ${subChip}
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-xs btn-gh" type="button" onclick="ttSubstituteCell('${k}')">${sub ? 'Edit sub' : 'Substitute'}</button>
+                  ${sub ? `<button class="btn btn-xs btn-gh" type="button" onclick="ttClearSubstitution('${k}')">Clear sub</button>` : ''}
+                </div>
               </div>
             </td>`;
         }).join('')}
@@ -10688,10 +10702,13 @@ function ttPrint() {
         return `<th>${key}${range}</th>`;
     }).join('')}</tr>`;
     const rows = days.map(d => `<tr><td><strong>${d}</strong></td>${periods.map(p => {
+        const raw = (cells && typeof cells[ttKey(d, p)] === 'object' && cells[ttKey(d, p)]) ? cells[ttKey(d, p)] : {};
         const v = ttNormCell(cells[ttKey(d, p)]);
         const subj = (v.subject || '').toString();
         const tname = (v.teacher_name || '').toString();
-        const out = tname ? `${subj}${subj ? '<br>' : ''}<span style="color:#555">Teacher: ${tname}</span>` : subj;
+        const sub = (raw.substitution && typeof raw.substitution === 'object') ? raw.substitution : null;
+        const subHtml = sub ? `<br><span style="color:#B45309;font-weight:bold">SUB: ${sub.teacher_name || '-'}${sub.note ? ' (' + sub.note + ')' : ''}</span>` : '';
+        const out = tname ? `${subj}${subj ? '<br>' : ''}<span style="color:#555">Teacher: ${tname}</span>${subHtml}` : (subj + subHtml);
         return `<td>${out || ''}</td>`;
     }).join('')}</tr>`).join('');
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Timetable</title>
@@ -10706,6 +10723,27 @@ function ttPrint() {
     w.document.write(html);
     w.document.close();
     setTimeout(() => { try { w.focus(); w.print(); } catch {} }, 250);
+}
+
+function ttSubstituteCell(k) {
+    const raw = (TT.cells && typeof TT.cells[k] === 'object' && TT.cells[k]) ? TT.cells[k] : {};
+    const cur = (raw.substitution && typeof raw.substitution === 'object') ? raw.substitution : {};
+    const teacher = prompt(`Substitute teacher for ${k} (leave empty to cancel):`, cur.teacher_name || '');
+    if (teacher === null) return;
+    const note = prompt('Reason / note (optional):', cur.note || '') || '';
+    const date = prompt('Date this substitution applies (YYYY-MM-DD, optional):', cur.date || '') || '';
+    TT.cells[k] = { ...(typeof raw === 'object' ? raw : ttNormCell(raw)), substitution: { teacher_name: String(teacher).trim(), note: String(note).trim(), date: String(date).trim() } };
+    ttSetDirty(true);
+    ttRender();
+}
+
+function ttClearSubstitution(k) {
+    const raw = (TT.cells && typeof TT.cells[k] === 'object' && TT.cells[k]) ? TT.cells[k] : {};
+    const next = { ...(typeof raw === 'object' ? raw : ttNormCell(raw)) };
+    delete next.substitution;
+    TT.cells[k] = next;
+    ttSetDirty(true);
+    ttRender();
 }
 
 function ttAutoFillTimes() {
