@@ -316,6 +316,14 @@ TWILIO_ACCOUNT_SID = config('TWILIO_ACCOUNT_SID', default='ACxxxxxxxxxxxxxxxxxxx
 TWILIO_AUTH_TOKEN = config('TWILIO_AUTH_TOKEN', default='your_auth_token') # Replace with your Auth Token
 TWILIO_PHONE_NUMBER = config('TWILIO_PHONE_NUMBER', default='+15017122661') # Replace with your Twilio phone number
 
+# SECURITY: shared secret required on unauthenticated MTN/Airtel money callbacks.
+# Configure the same value in the provider's callback URL (?secret=...) or the
+# X-Callback-Secret header, or set callback_secret on the APICredential extra_data.
+MOBILE_CALLBACK_SECRET = config('MOBILE_CALLBACK_SECRET', default='')
+
+# Demo seeding must never run against a live school database unless explicitly forced.
+ALLOW_DEMO_SEED_IN_PRODUCTION = env_bool('ALLOW_DEMO_SEED_IN_PRODUCTION', default=False)
+
 # Default email for sending (e.g., graduation certificates)
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='webmaster@bitendejuniorschool.com')
 
@@ -386,6 +394,9 @@ ACCOUNT_LOGOUT_REDIRECT_URL = '/' # Redirect to home page after logout
 ACCOUNT_LOGIN_METHODS = {'email'}
 ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
 ACCOUNT_EMAIL_VERIFICATION = 'optional' # or 'mandatory' for strict verification
+# SECURITY: open signup would let anyone create an account; access is granted
+# exclusively through admin provisioning or invitations.
+ACCOUNT_ALLOW_SIGNUP = False
 
 # Social account providers default to environment; the active Google client_id/secret are provided
 # at runtime via `SOCIALACCOUNT_ADAPTER` (see `school/adapters.py`) to avoid DB access during settings import.

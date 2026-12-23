@@ -1,7 +1,9 @@
 from decimal import Decimal
 
 from django.db import models
+from django.db.models import Q
 from django.contrib.auth.models import User
+from django.core.validators import MinValueValidator
 from django.utils import timezone # Added for OTP expiry
 import secrets
 import uuid
@@ -15,7 +17,7 @@ CONDUCT_GRADE_CHOICES = [
 
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
-    role = models.CharField(max_length=20, choices=[
+    role = models.CharField(max_length=20, db_index=True, choices=[
         ('superadmin', 'Super Admin'),
         ('director', 'Director/Head Director'),
         # Administrators (non-superadmin)
@@ -46,6 +48,16 @@ class UserProfile(models.Model):
     notification_prefs = models.JSONField(default=dict, blank=True, null=True)
     # Flexible profile fields (address, bio, etc.) editable in Settings without schema churn.
     profile_data = models.JSONField(default=dict, blank=True, null=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['role']),
+            models.Index(fields=['phone_number']),
+        ]
+
+    def __str__(self):
+        username = getattr(self.user, 'username', None) or 'user?'
+        return f"{username} ({self.role})"
 
 ACADEMIC_STATUS_CHOICES = [
     ('active', 'Active'),
@@ -182,6 +194,15 @@ class FeeStructure(models.Model):
     year = models.IntegerField()
     amount = models.DecimalField(max_digits=12, decimal_places=2)
 
+    class Meta:
+        unique_together = (('school_class', 'term', 'year'),)
+        indexes = [
+            models.Index(fields=['year', 'term']),
+        ]
+
+    def __str__(self):
+        return f"{self.school_class} T{self.term}/{self.year}: {self.amount}"
+
 
 PAYMENT_METHOD_CHOICES = [
     ('cash', 'Cash (Manual)'),
@@ -202,7 +223,7 @@ PAYMENT_STATUS_CHOICES = [
 
 class Payment(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='payments')
-    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))])
     method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, default='cash')
     reference = models.CharField(max_length=80, blank=True, null=True)
     gateway_reference = models.CharField(max_length=120, blank=True, null=True, unique=True, db_index=True)
@@ -482,6 +503,30 @@ class Mark(models.Model):
     teacher = models.ForeignKey(Teacher, on_delete=models.SET_NULL, null=True)
     remarks = models.TextField(blank=True, null=True)
 
+    class Meta:
+        # One mark per student+subject+term+year+exam type. Partial constraints
+        # cover the nullable exam_type (a plain unique_together ignores NULLs).
+        constraints = [
+            models.UniqueConstraint(
+                fields=['student', 'subject', 'term', 'year'],
+                condition=Q(exam_type__isnull=True),
+                name='uniq_mark_without_exam_type',
+            ),
+            models.UniqueConstraint(
+                fields=['student', 'subject', 'term', 'year', 'exam_type'],
+                condition=Q(exam_type__isnull=False),
+                name='uniq_mark_with_exam_type',
+            ),
+            models.CheckConstraint(condition=Q(score__gte=0, score__lte=100), name='mark_score_0_to_100'),
+        ]
+        indexes = [
+            models.Index(fields=['student', 'year', 'term']),
+            models.Index(fields=['subject']),
+        ]
+
+    def __str__(self):
+        return f"{self.student_id} {self.subject} T{self.term}/{self.year}: {self.score}"
+
 class Attendance(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
     date = models.DateField()
@@ -490,6 +535,19 @@ class Attendance(models.Model):
     academic_year = models.IntegerField(blank=True, null=True)
     term_number = models.IntegerField(blank=True, null=True)
     is_archived = models.BooleanField(default=False)
+
+    class Meta:
+        # One attendance row per student per day (previously only enforced in
+        # application code - the 'delete dupes' repair logic proved insufficient).
+        unique_together = (('student', 'date'),)
+        indexes = [
+            models.Index(fields=['date']),
+            models.Index(fields=['student', 'is_archived']),
+        ]
+
+    def __str__(self):
+        return f"{self.student_id} {self.date} ({self.status})"
+
 
 
 TEACHER_ATTENDANCE_STATUS_CHOICES = [
@@ -616,6 +674,14 @@ class AcademicTerm(models.Model):
     marks_locked_at = models.DateTimeField(blank=True, null=True)
     marks_locked_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='marks_locked_terms')
     marks_lock_reason = models.CharField(max_length=200, blank=True, null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['academic_year', 'term_number'], name='uniq_term_year_number'),
+        ]
+        indexes = [
+            models.Index(fields=['is_archived']),
+        ]
 
     def __str__(self):
         return f"Year {self.academic_year} - Term {self.term_number}"

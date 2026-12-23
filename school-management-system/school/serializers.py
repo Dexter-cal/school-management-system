@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.utils.html import strip_tags
 from .models import (
     ChatMessage,
     SchoolClass, Subject, ClassSubject, Teacher, Student, FeeStructure, Mark, Attendance, Timetable, UserProfile,
@@ -430,6 +431,18 @@ class SecurityAuditLogSerializer(serializers.ModelSerializer):
 
 
 class APICredentialSerializer(serializers.ModelSerializer):
+    # SECURITY: secrets must never round-trip back to the browser in JSON.
+    client_secret = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    api_key = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    client_secret_set = serializers.SerializerMethodField(read_only=True)
+    api_key_set = serializers.SerializerMethodField(read_only=True)
+
+    def get_client_secret_set(self, obj):
+        return bool(getattr(obj, 'client_secret', '') or '')
+
+    def get_api_key_set(self, obj):
+        return bool(getattr(obj, 'api_key', '') or '')
+
     def validate(self, attrs):
         data = super().validate(attrs)
         instance = getattr(self, 'instance', None)
@@ -465,6 +478,7 @@ class APICredentialSerializer(serializers.ModelSerializer):
     class Meta:
         model = APICredential
         fields = '__all__'
+        read_only_fields = ('client_secret_set', 'api_key_set')
 
 
 class APICredentialHealthLogSerializer(serializers.ModelSerializer):
@@ -799,6 +813,14 @@ class ClassChargeSerializer(serializers.ModelSerializer):
 class EventSerializer(serializers.ModelSerializer):
     created_by_username = serializers.CharField(source='created_by.username', read_only=True)
 
+    def validate_title(self, value):
+        # SECURITY: strip HTML from plain-text fields (stored-XSS guard).
+        return strip_tags(str(value or '')).strip()
+
+    def validate_description(self, value):
+        # SECURITY: sanitize rich text; rendered with innerHTML in the SPA.
+        return sanitize_rich_text_html(value)
+
     class Meta:
         model = Event
         fields = '__all__'
@@ -828,6 +850,14 @@ class NotificationSerializer(serializers.ModelSerializer):
 
 class AnnouncementSerializer(serializers.ModelSerializer):
     created_by_username = serializers.CharField(source='created_by.username', read_only=True)
+
+    def validate_title(self, value):
+        # SECURITY: strip HTML from plain-text fields (stored-XSS guard).
+        return strip_tags(str(value or '')).strip()
+
+    def validate_body(self, value):
+        # SECURITY: sanitize rich text; the staff SPA renders bodies with innerHTML.
+        return sanitize_rich_text_html(value)
 
     class Meta:
         model = Announcement

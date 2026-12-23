@@ -2,7 +2,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
@@ -106,6 +106,16 @@ class Command(BaseCommand):
         invoice.save(update_fields=["amount_paid", "status", "updated_at"])
 
     def handle(self, *args, **options):
+        from django.conf import settings as dj_settings
+
+        # SECURITY: demo accounts ship with published passwords in the repo.
+        # Never let them land on a live school deployment by accident.
+        if not dj_settings.DEBUG and not getattr(dj_settings, "ALLOW_DEMO_SEED_IN_PRODUCTION", False):
+            raise CommandError(
+                "Refusing to seed demo data while DEBUG=False (production). "
+                "Set ALLOW_DEMO_SEED_IN_PRODUCTION=True only for a temporary test environment."
+            )
+
         today = timezone.localdate()
         now = timezone.now()
 

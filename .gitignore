@@ -1,50 +1,40 @@
-# Python
-*.pyc
-__pycache__/
-*.pyo
-*.pyd
-.Python
-env/
-venv/
-ENV/
-.venv/
-venv.bak/
-venv_old/
-
-# Django
-*.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
+# Environment / secrets
 .env
-LOCAL_*.md
-*_PRIVATE.md
-media/
+*.env
+!.env.example
+
+# Local databases (contain password hashes, OTPs, print payloads)
+db.sqlite3
+*.sqlite3
+*.sqlite3-journal
+
+# Logs (contain identifiers, IPs)
+debug.log
+*.log
+
+# Django runtime artifacts
 staticfiles/
-exports/
-school-management-system/school/settings.py
+media/
+celerybeat-schedule
 
-# Node
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-package-lock.json
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-# VS Code
+# Editors / OS
 .vscode/
-
-# macOS
-.DS_Store
-
-# Windows
-Thumbs.db
-ehthumbs.db
-
-# JetBrains
 .idea/
+.DS_Store
+Thumbs.db
 
-# Local diagnostics are not application source and may contain runtime details.
-school-management-system/logs/
-school-management-system/debug-test.html
-school-management-system/debug_index_script.js
+# Tooling
+node_modules/
+coverage/
+htmlcov/
+.coverage

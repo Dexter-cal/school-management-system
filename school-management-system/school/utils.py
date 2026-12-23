@@ -1,4 +1,5 @@
 from reportlab.lib.pagesizes import letter
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
@@ -299,7 +300,9 @@ def generate_parent_credential_pdf(parent_name, student_name, student_id, login_
     qr_buffer.seek(0)
 
     # Draw QR code on PDF (position adjusted)
-    p.drawImage(qr_buffer, 450, 550, width=100, height=100) # x, y, width, height
+    # ImageReader wrapper: reportlab's drawImage needs a filename or ImageReader,
+    # a raw BytesIO raises TypeError (splitext) on current reportlab versions.
+    p.drawImage(ImageReader(qr_buffer), 450, 550, width=100, height=100) # x, y, width, height
     p.drawString(450, 530, "Scan for Login")
 
     p.showPage()
@@ -1420,7 +1423,7 @@ def generate_teacher_appointment_letter_pdf(teacher, username, password, login_u
     p.drawCentredString(width / 2, height - 120, "OFFICIAL APPOINTMENT & INTAKE WELCOME LETTER")
 
     p.setFont('Helvetica', 11)
-    today_str = date.today().strftime('%d %B %Y')
+    today_str = _date.today().strftime('%d %B %Y')
     p.drawString(54, height - 145, f"Date: {today_str}")
     p.drawString(54, height - 165, f"Dear {teacher.first_name} {teacher.last_name},")
     p.drawString(54, height - 185, f"We are pleased to welcome you to the academic staff team at {school_name}. Below are your official")
@@ -1500,7 +1503,7 @@ def generate_student_registration_pdf(student, school_name="Bitende Junior Schoo
     p.setFillColorRGB(0.1, 0.1, 0.1)
     p.drawCentredString(width / 2, height - 120, "OFFICIAL STUDENT REGISTRATION FORM")
 
-    today_str = date.today().strftime('%d %B %Y')
+    today_str = _date.today().strftime('%d %B %Y')
     p.setFont('Helvetica', 10)
     p.drawString(54, height - 145, f"Date of Issue: {today_str}")
 

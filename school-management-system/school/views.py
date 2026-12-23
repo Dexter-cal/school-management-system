@@ -557,6 +557,20 @@ def can_manage_passwords(user) -> bool:
     role = get_role(user)
     return bool(user and user.is_authenticated and (user.is_superuser or role in PASSWORD_ADMIN_ROLES))
 
+PRIVILEGED_TARGET_ROLES = {'superadmin', 'director', 'headteacher', 'dos'}
+
+def can_reset_user_password(actor, target_user) -> bool:
+    """Password admins may reset regular staff; privileged tiers require a superuser actor."""
+    if not can_manage_passwords(actor):
+        return False
+    if actor.is_superuser:
+        return True
+    try:
+        target_role = target_user.profile.role
+    except Exception:
+        target_role = None
+    return target_role not in PRIVILEGED_TARGET_ROLES
+
 def get_system_setting(key, default=None):
     """
     Read a system setting with a small cache for performance.
@@ -895,6 +909,73 @@ def get_student_scope(user):
     return stu, stu.current_class.level, sec
 
 
+def _students_for_parent_user(user):
+    """
+    Students a parent user may see: explicit guardian links OR phone match.
+    Returns a Student queryset (empty when no access) or None when the user
+    is not a parent at all. Single source of truth for guardian scoping.
+    """
+    if not user or not getattr(user, 'is_authenticated', False):
+        return None
+    try:
+        role = user.profile.role
+    except Exception:
+        role = None
+    if role != 'parent':
+        return None
+    student_ids = set(
+        StudentGuardianLink.objects.filter(parent_user=user, is_active=True).values_list('student_id', flat=True)
+    )
+    try:
+        phone = user.profile.phone_number
+    except Exception:
+        phone = None
+    if phone:
+        student_ids.update(
+            Student.objects.filter(Q(parent_phone=phone) | Q(parent_phone2=phone)).values_list('id', flat=True)
+        )
+    if not student_ids:
+        return Student.objects.none()
+    return Student.objects.filter(id__in=student_ids)
+
+
+def _guardian_emails_for_student(student):
+    """Email addresses of a student's guardians: guardian links first, phone fallback."""
+    emails = []
+    try:
+        for link in StudentGuardianLink.objects.filter(
+            student=student, is_active=True, parent_user__isnull=False
+        ).select_related('parent_user__profile'):
+            u = link.parent_user
+            prof = getattr(u, 'profile', None)
+            email = (getattr(prof, 'email_address', None) or getattr(u, 'email', '') or '').strip()
+            if email and email not in emails:
+                emails.append(email)
+    except Exception:
+        pass
+    if not emails:
+        for phone_field in ('parent_phone', 'parent_phone2'):
+            phone = (getattr(student, phone_field, None) or '').strip()
+            if not phone:
+                continue
+            for prof in UserProfile.objects.filter(role='parent', phone_number=phone):
+                email = (prof.email_address or (prof.user.email if prof.user_id else '') or '').strip()
+                if email and email not in emails:
+                    emails.append(email)
+    return emails
+
+
+def _parse_positive_amount(value):
+    """Return a Decimal > 0 from client input, or None when invalid."""
+    try:
+        amt = Decimal(str(value))
+    except Exception:
+        return None
+    if not amt.is_finite() or amt <= 0:
+        return None
+    return amt.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+
+
 def _to_decimal(value, default='0.00'):
     try:
         return Decimal(str(value))
@@ -997,6 +1078,25 @@ def _record_fee_reminder_log(*, student, created_by=None, channel='sms', status_
     )
 
 
+def _term_attendance_percentage(student, academic_term):
+    """
+    Real attendance percentage for a term: present days / actually-marked days.
+    Returns 0.0 when nothing has been marked yet (the old version divided a
+    present-day count by a hardcoded 100, so 'attendance %' was fiction).
+    """
+    if not student or not academic_term:
+        return 0.0
+    start, end = getattr(academic_term, 'start_date', None), getattr(academic_term, 'end_date', None)
+    if not start or not end:
+        return 0.0
+    qs = Attendance.objects.filter(student=student, date__range=(start, end))
+    marked = qs.count()
+    if marked <= 0:
+        return 0.0
+    present = qs.filter(status__iexact='present').count()
+    return round((present / marked) * 100.0, 2)
+
+
 def _sync_installment_item_status(item, *, save=True):
     if not item:
         return item
@@ -1007,7 +1107,8 @@ def _sync_installment_item_status(item, *, save=True):
 
     if getattr(item, 'status', None) == 'cancelled':
         return item
-    if paid >= amount and amount > 0:
+    if amount <= 0 or paid >= amount:
+        # Zero-cost installments are complete by definition, not overdue.
         item.amount_paid = amount
         item.status = 'paid'
         if not item.paid_at:
@@ -2082,9 +2183,15 @@ class TeacherViewSet(viewsets.ModelViewSet):
         if password_mode not in ['auto', 'manual']:
             return Response({'detail': 'password_mode must be auto or manual.'}, status=status.HTTP_400_BAD_REQUEST)
 
+        # Duplicate phone/email used to surface as an IntegrityError 500; give a clear 400.
+        if UserProfile.objects.filter(phone_number=phone).exists() or Teacher.objects.filter(phone=phone).exists():
+            return Response({'detail': 'A staff member or user with this phone number already exists.'}, status=status.HTTP_400_BAD_REQUEST)
+        if email and (UserProfile.objects.filter(email_address=email).exists() or Teacher.objects.filter(email=email).exists()):
+            return Response({'detail': 'A staff member or user with this email already exists.'}, status=status.HTTP_400_BAD_REQUEST)
+
         with transaction.atomic():
-            # Generate Employee ID
-            id_counter, created = IDCounter.objects.get_or_create(entity_type='teacher', defaults={'current_count': 0})
+            # Generate Employee ID (row-locked to avoid duplicate IDs under concurrency)
+            id_counter, created = IDCounter.objects.select_for_update().get_or_create(entity_type='teacher', defaults={'current_count': 0})
             id_counter.current_count += 1
             id_counter.save()
             employee_id = f"T{id_counter.current_count:03d}" # T001, T002, etc.
@@ -2687,8 +2794,16 @@ class StudentViewSet(viewsets.ModelViewSet):
             return Response({'detail': 'Only administrators can create or edit student profiles.'}, status=status.HTTP_403_FORBIDDEN)
         parent_name = request.data.get('parent_name')
         parent_relationship = request.data.get('parent_relationship')
-        parent_phone = request.data.get('parent_phone')
+        parent_phone = (request.data.get('parent_phone') or '').strip() or None
         existing_parent_user_id = (request.data.get('existing_parent_user') or '').strip()
+        # Fail fast with a 400 instead of a raw 500 from User.objects.create_user
+        # when required pieces are missing.
+        first_name_v = str((request.data.get('first_name') or '')).strip()
+        last_name_v = str((request.data.get('last_name') or '')).strip()
+        if not first_name_v or not last_name_v:
+            return Response({'detail': 'first_name and last_name are required.'}, status=status.HTTP_400_BAD_REQUEST)
+        if not existing_parent_user_id and not parent_phone:
+            return Response({'detail': 'parent_phone is required for a new parent account (or pass existing_parent_user to reuse one).'}, status=status.HTTP_400_BAD_REQUEST)
         try:
             parent_email = _clean_optional_email(request.data.get('parent_email'))
         except ValidationError:
@@ -2717,10 +2832,21 @@ class StudentViewSet(viewsets.ModelViewSet):
             if email_owner:
                 return Response({'detail': 'That parent email is already linked to another portal account.'}, status=status.HTTP_400_BAD_REQUEST)
 
+        # Validate the uploaded photo path BEFORE opening the transaction: an
+        # early-return 400 inside `atomic()` would COMMIT the whole
+        # student/parent bundle while the client sees an error (and retries
+        # would then collide with the parent phone/username).
+        if photo_url is not None:
+            try:
+                if not default_storage.exists(str(photo_url)):
+                    return Response({'detail': 'Uploaded photo file could not be found. Re-upload the photo.'}, status=status.HTTP_400_BAD_REQUEST)
+            except Exception:
+                return Response({'detail': 'Uploaded photo could not be validated. Re-upload the photo.'}, status=status.HTTP_400_BAD_REQUEST)
+
         with transaction.atomic():
             # Generate Student ID (BJS-YYYY-XXXX)
             current_year = date.today().year
-            id_counter, created = IDCounter.objects.get_or_create(entity_type='student', defaults={'current_count': 0})
+            id_counter, created = IDCounter.objects.select_for_update().get_or_create(entity_type='student', defaults={'current_count': 0})
             id_counter.current_count += 1
             id_counter.save()
             student_id = f"BJS-{current_year}-{id_counter.current_count:04d}"
@@ -3216,12 +3342,12 @@ class StudentViewSet(viewsets.ModelViewSet):
         if not bool(get_system_setting('send_fee_reminder_sms', True)):
             return Response({'detail': 'Fee reminder SMS is disabled by system settings.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        send_sms(student.parent_phone, msg)
+        sms_ok = send_sms(student.parent_phone, msg)
         _record_fee_reminder_log(
             student=student,
             created_by=request.user,
             channel='sms',
-            status_v='sent',
+            status_v='sent' if sms_ok else 'failed',
             recipient=student.parent_phone,
             message=msg,
             invoice=inv,
@@ -3517,7 +3643,58 @@ class MarkViewSet(viewsets.ModelViewSet):
             except Exception:
                 return qs.none()
             return qs.filter(teacher=teacher)
+        if role == 'student':
+            # SECURITY: students may only see their own marks.
+            own_student, _, _ = get_student_scope(self.request.user)
+            if not own_student:
+                return qs.none()
+            return qs.filter(student=own_student)
+        if role == 'parent':
+            # SECURITY: parents may only see marks of their linked children.
+            linked = _students_for_parent_user(self.request.user)
+            if linked is None:
+                return qs.none()
+            return qs.filter(student__in=linked)
         return qs
+
+    def _mark_scoped_for_teacher(self, instance):
+        """Teachers may only manage marks they created."""
+        role = get_role(self.request.user)
+        if role == 'teacher':
+            try:
+                teacher = self.request.user.teacher_profile
+            except Exception:
+                raise PermissionDenied('Teacher profile not found.')
+            if instance.teacher_id != teacher.id:
+                raise PermissionDenied('You can only manage marks you created.')
+        return instance
+
+    def perform_update(self, serializer):
+        instance = self.get_object()
+        self._mark_scoped_for_teacher(instance)
+        role = get_role(self.request.user)
+        if role == 'teacher':
+            # SECURITY: grade-tampering guard - a mark cannot be re-pointed to
+            # another student/subject/term/year/exam type via update.
+            vd = serializer.validated_data
+            if 'student' in vd and vd['student'].id != instance.student_id:
+                raise PermissionDenied('Marks cannot be reassigned to another student.')
+            if 'subject' in vd and str(vd['subject'] or '').strip().lower() != str(instance.subject or '').strip().lower():
+                raise PermissionDenied('Marks cannot be moved to another subject.')
+            if 'term' in vd and int(vd['term']) != instance.term:
+                raise PermissionDenied('Marks cannot be moved to another term.')
+            if 'year' in vd and int(vd['year']) != instance.year:
+                raise PermissionDenied('Marks cannot be moved to another year.')
+            if 'exam_type' in vd and vd['exam_type'] and vd['exam_type'].id != instance.exam_type_id:
+                raise PermissionDenied('Marks cannot be moved to another exam type.')
+        exam_type = serializer.validated_data.get('exam_type')
+        if exam_type and not getattr(exam_type, 'is_active', False):
+            raise DRFValidationError({'exam_type': 'Selected exam type is inactive.'})
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        self._mark_scoped_for_teacher(instance)
+        instance.delete()
 
     def perform_create(self, serializer):
         role = get_role(self.request.user)
@@ -3710,11 +3887,18 @@ class AttendanceViewSet(viewsets.ModelViewSet):
             if not lvl or not sec:
                 return qs.none()
             return qs.filter(student__current_class__level=lvl, student__section=sec)
-        if role == 'parent':
-            phone = getattr(getattr(self.request.user, 'profile', None), 'phone_number', None)
-            if not phone:
+        if role == 'student':
+            # SECURITY: students may only see their own attendance rows.
+            own_student, _, _ = get_student_scope(self.request.user)
+            if not own_student:
                 return qs.none()
-            return qs.filter(Q(student__parent_phone=phone) | Q(student__parent_phone2=phone))
+            return qs.filter(student=own_student)
+        if role == 'parent':
+            # SECURITY: parents may only see attendance of their linked children.
+            linked = _students_for_parent_user(self.request.user)
+            if linked is None:
+                return qs.none()
+            return qs.filter(student__in=linked)
         return qs
 
     def perform_create(self, serializer):
@@ -3816,6 +4000,10 @@ class TeacherAttendanceViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         if self.request.method in permissions.SAFE_METHODS:
+            return [permissions.IsAuthenticated()]
+        if self.action == 'qr_scan':
+            # Teachers scan the QR to mark their own attendance; the action itself
+            # enforces that only a teacher profile can consume a token.
             return [permissions.IsAuthenticated()]
         role = get_role(self.request.user)
         if role == 'superadmin' or is_admin_role(role) or role == 'reception':
@@ -3939,7 +4127,10 @@ class TeacherAttendanceViewSet(viewsets.ModelViewSet):
             return Response({'detail': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
 
         d = (request.data or {}).get('date')
-        expires_minutes = int((request.data or {}).get('expires_minutes') or 180)
+        try:
+            expires_minutes = int(float((request.data or {}).get('expires_minutes') or 180))
+        except Exception:
+            expires_minutes = 180
         try:
             target_date = date.fromisoformat(str(d)) if d else timezone.localdate()
         except Exception:
@@ -4060,7 +4251,12 @@ class TimetableViewSet(viewsets.ModelViewSet):
         section_q = self.request.query_params.get('section', None)
         section = (section_q or '').strip().upper()
         is_active_q = self.request.query_params.get('is_active')
-        if is_active_q is not None:
+        detail_action = self.action in ('retrieve', 'update', 'partial_update', 'destroy')
+        if detail_action:
+            # Allow admins to fetch/deactivate/reactivate rows even when inactive;
+            # hard-filtering here orphaned deactivated timetables forever.
+            pass
+        elif is_active_q is not None:
             qs = qs.filter(is_active=_truthy(is_active_q))
         else:
             qs = qs.filter(is_active=True)
@@ -4428,6 +4624,8 @@ class UserViewSet(viewsets.ModelViewSet):
             return Response({'detail': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
 
         user = self.get_object()
+        if not can_reset_user_password(request.user, user):
+            return Response({'detail': 'Only a superuser can reset a privileged account.'}, status=status.HTTP_403_FORBIDDEN)
         data = request.data or {}
         password_mode = (data.get('password_mode') or '').strip().lower()
         auto_password = _truthy(data.get('auto_password')) or password_mode == 'auto'
@@ -4632,7 +4830,9 @@ class AuthViewSet(viewsets.ViewSet):
             existing_profile = authenticated_user.profile
             role = existing_profile.role
         except UserProfile.DoesNotExist:
-            role = 'superadmin' if authenticated_user.is_superuser else 'admin'
+            # SECURITY: least-privilege fallback. Users created outside the staff
+            # provisioning flows (e.g. social login) must never be auto-granted admin.
+            role = 'superadmin' if authenticated_user.is_superuser else 'parent'
 
         UserProfile.objects.update_or_create(
             user=authenticated_user,
@@ -4977,7 +5177,8 @@ class AuthViewSet(viewsets.ViewSet):
         try:
             p = u.profile
         except Exception:
-            p = UserProfile.objects.create(user=u, role='admin', avatar=(u.username[:2]).upper())
+            # SECURITY: least-privilege fallback; see _finalize_login.
+            p = UserProfile.objects.create(user=u, role='parent', avatar=(u.username[:2]).upper())
 
         if 'phone_number' in data:
             p.phone_number = (data.get('phone_number') or '').strip() or None
@@ -5272,7 +5473,8 @@ class PromotionViewSet(viewsets.ViewSet):
                         send_sms(student.parent_phone, sms_message)
 
                 elif decision in ['transfer_out', 'withdraw']:
-                    student.status = decision # Set status to transfer_out or withdrawn
+                    # 'withdraw' is not a valid ACADEMIC_STATUS_CHOICES value; map it.
+                    student.status = 'withdrawn' if decision == 'withdraw' else 'transfer_out'
                     student.current_class = None
                     student.section = None
                 
@@ -5506,8 +5708,17 @@ class AcademicTermViewSet(viewsets.ViewSet):
                 return Response({'detail': 'Invalid end_date.'}, status=status.HTTP_400_BAD_REQUEST)
 
         for f in ['holiday_break_days', 'auto_generate_invoices_on_start', 'sms_parents_on_start', 'open_mark_entry_on_start']:
-            if f in data:
-                setattr(term, f, data.get(f))
+            if f not in data:
+                continue
+            raw = data.get(f)
+            if f == 'holiday_break_days':
+                try:
+                    setattr(term, f, int(float(raw or 0)))
+                except (TypeError, ValueError):
+                    return Response({'detail': 'holiday_break_days must be a whole number.'}, status=status.HTTP_400_BAD_REQUEST)
+            else:
+                # Boolean fields: coerce properly instead of storing raw client strings.
+                setattr(term, f, _truthy(raw))
         if 'assessment_config' in data:
             term.assessment_config = _normalize_assessment_config(term, data.get('assessment_config'))
 
@@ -5851,13 +6062,7 @@ class ReportCardViewSet(viewsets.ViewSet):
         return 0
 
     def _attendance_percentage(self, student, academic_term):
-        total_school_days = 100
-        days_present = Attendance.objects.filter(
-            student=student,
-            date__range=(academic_term.start_date, academic_term.end_date),
-            status__iexact='present',
-        ).count()
-        return (days_present / total_school_days) * 100 if total_school_days > 0 else 0
+        return _term_attendance_percentage(student, academic_term)
 
     def _strengths_and_weaknesses(self, enriched_rows):
         ordered = sorted(enriched_rows, key=lambda row: row['score'], reverse=True)
@@ -6102,6 +6307,10 @@ class ReportCardViewSet(viewsets.ViewSet):
 
     @action(detail=False, methods=['get'], url_path=r'class-analytics/(?P<class_id>\d+)/(?P<term_number>\d+)/(?P<academic_year>\d+)')
     def class_analytics(self, request, class_id, term_number, academic_year):
+        role = get_role(request.user)
+        # SECURITY: whole-class performance data must not leak to parents/students.
+        if not (request.user.is_superuser or role == 'superadmin' or is_admin_role(role) or role in ['reception', 'teacher']):
+            return Response({'detail': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
         try:
             school_class = SchoolClass.objects.get(id=class_id)
             AcademicTerm.objects.get(term_number=term_number, academic_year=academic_year)
@@ -6116,6 +6325,10 @@ class ReportCardViewSet(viewsets.ViewSet):
 
     @action(detail=False, methods=['post'], url_path='email-all-parents')
     def email_all_parents(self, request):
+        role = get_role(request.user)
+        # SECURITY: mass-emailing class report cards is a staff operation.
+        if not (request.user.is_superuser or role == 'superadmin' or is_admin_role(role) or role == 'reception'):
+            return Response({'detail': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
         class_id = request.data.get('class_id')
         term_number = request.data.get('term_number')
         academic_year = request.data.get('academic_year')
@@ -6134,8 +6347,8 @@ class ReportCardViewSet(viewsets.ViewSet):
         not_emailed_students = []
 
         for student in students_in_class:
-            parent_profile = UserProfile.objects.filter(user__first_name=student.parent_name, role='parent').first() # Simplified lookup
-            if parent_profile and parent_profile.email_address:
+            parent_emails = _guardian_emails_for_student(student)
+            if parent_emails:
                 raw_marks, subject_rows, assessment_config = self._group_student_term_marks(student, term_number, academic_year)
                 if raw_marks:
                     overall_average = (sum(row['score'] for row in subject_rows) / len(subject_rows)) if subject_rows else 0
@@ -6166,14 +6379,13 @@ class ReportCardViewSet(viewsets.ViewSet):
                         'next_term_start_date': academic_term.end_date + timedelta(days=academic_term.holiday_break_days) # Simplified next term start date
                     })
 
-                    # Attach PDF to email
                     from django.core.mail import EmailMessage
-                    email_message = EmailMessage(email_subject, email_body, settings.DEFAULT_FROM_EMAIL, [parent_profile.email_address])
+                    email_message = EmailMessage(email_subject, email_body, settings.DEFAULT_FROM_EMAIL, parent_emails)
                     email_message.attach(f'report_card_{student.student_id}_Term{term_number}_{academic_year}.pdf', pdf_buffer.getvalue(), 'application/pdf')
                     email_message.send()
 
                     emails_sent_count += 1
-                    SecurityAuditLog.objects.create(user=request.user, event_type='REPORT_CARD_EMAILED', ip_address=get_client_ip(request), details=f'Report card emailed to {parent_profile.email_address} for student {student.first_name} {student.last_name}.')
+                    SecurityAuditLog.objects.create(user=request.user, event_type='REPORT_CARD_EMAILED', ip_address=get_client_ip(request), details=f'Report card emailed to {", ".join(parent_emails)} for student {student.first_name} {student.last_name}.')
                 else:
                     not_emailed_students.append(f'{student.first_name} {student.last_name} (No marks)')
             else:
@@ -8115,13 +8327,7 @@ class PrintQueueViewSet(viewsets.ModelViewSet):
                         class_position = i + 1
                         break
 
-                total_school_days = 100
-                days_present = Attendance.objects.filter(
-                    student=obj.student,
-                    date__range=(academic_term.start_date, academic_term.end_date),
-                    status='Present',
-                ).count()
-                attendance_percentage = (days_present / total_school_days) * 100 if total_school_days > 0 else 0
+                attendance_percentage = _term_attendance_percentage(obj.student, academic_term)
 
                 grading_scale = GradingScale.objects.filter(school_class=obj.student.current_class, is_default=False).first()
                 if not grading_scale:
@@ -8828,39 +9034,47 @@ class PaymentViewSet(viewsets.ModelViewSet):
     def _recompute_invoice(self, student_id, academic_year, term_number):
         if not student_id or not academic_year or not term_number:
             return
-        inv = Invoice.objects.filter(student_id=student_id, academic_year=academic_year, term_number=term_number).first()
-        if not inv:
-            # Try to infer due from fee structure.
-            stu = Student.objects.filter(id=student_id).select_related('current_class').first()
-            due = Decimal('0')
-            if stu and stu.current_class_id:
-                fs = FeeStructure.objects.filter(school_class_id=stu.current_class_id, year=academic_year, term=term_number).first()
-                if fs:
-                    due = Decimal(str(fs.amount))
-                else:
-                    # Fallback: use annual fee / 3 when fee structure row is missing.
-                    try:
-                        due = (Decimal(str(stu.current_class.annual_fee)) / Decimal('3')).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
-                    except Exception:
-                        due = Decimal('0')
-            inv = Invoice.objects.create(student_id=student_id, academic_year=academic_year, term_number=term_number, amount_due=due)
+        # Row-lock the invoice: two concurrent approvals/callbacks must not
+        # publish stale totals or double-create the invoice row.
+        with transaction.atomic():
+            inv = Invoice.objects.select_for_update().filter(
+                student_id=student_id, academic_year=academic_year, term_number=term_number
+            ).first()
+            if not inv:
+                # Try to infer due from fee structure.
+                stu = Student.objects.filter(id=student_id).select_related('current_class').first()
+                due = Decimal('0')
+                if stu and stu.current_class_id:
+                    fs = FeeStructure.objects.filter(school_class_id=stu.current_class_id, year=academic_year, term=term_number).first()
+                    if fs:
+                        due = Decimal(str(fs.amount))
+                    else:
+                        # Fallback: use annual fee / 3 when fee structure row is missing.
+                        try:
+                            due = (Decimal(str(stu.current_class.annual_fee)) / Decimal('3')).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+                        except Exception:
+                            due = Decimal('0')
+                inv, _created = Invoice.objects.get_or_create(
+                    student_id=student_id, academic_year=academic_year, term_number=term_number,
+                    defaults={'amount_due': due},
+                )
 
-        paid = Payment.objects.filter(
-            student_id=student_id,
-            academic_year=academic_year,
-            term_number=term_number,
-            status__in=['received', 'approved'],
-        ).aggregate(s=Sum('amount'))['s'] or 0
-        inv.amount_paid = paid
-        if inv.amount_due <= 0:
-            inv.status = 'paid' if paid > 0 else 'unpaid'
-        elif paid <= 0:
-            inv.status = 'unpaid'
-        elif paid < inv.amount_due:
-            inv.status = 'partial'
-        else:
-            inv.status = 'paid'
-        inv.save()
+            paid = Payment.objects.filter(
+                student_id=student_id,
+                academic_year=academic_year,
+                term_number=term_number,
+                status__in=['received', 'approved'],
+            ).aggregate(s=Sum('amount'))['s'] or 0
+            inv.amount_paid = paid
+            if inv.amount_due <= 0:
+                inv.status = 'paid' if paid > 0 else 'unpaid'
+            elif paid <= 0:
+                inv.status = 'unpaid'
+            elif paid < inv.amount_due:
+                inv.status = 'partial'
+            else:
+                inv.status = 'paid'
+            inv.save()
 
     @action(detail=True, methods=['post'], url_path='reverse')
     def reverse(self, request, pk=None):
@@ -9068,6 +9282,9 @@ class PaymentSubmissionViewSet(viewsets.ViewSet):
 
         if not student_id or not amount or not receipt_image_url:
             return Response({'detail': 'student, amount, and receipt_image_url are required.'}, status=status.HTTP_400_BAD_REQUEST)
+        amount = _parse_positive_amount(amount)
+        if amount is None:
+            return Response({'detail': 'amount must be a positive number.'}, status=status.HTTP_400_BAD_REQUEST)
 
         stu = Student.objects.filter(id=student_id).first()
         if not stu:
@@ -9199,6 +9416,9 @@ class PaymentSubmissionViewSet(viewsets.ViewSet):
         return token, {'base_url': base_url, 'country': country, 'currency': currency, 'api_key': api_key}
 
     def _mark_mobile_payment_received(self, payment, payload=None, provider_status='successful'):
+        if payment.status == 'received':
+            # Idempotent: replayed callbacks/syncs must not re-notify or re-credit.
+            return payment
         payment.status = 'received'
         payment.provider_status = provider_status
         payment.provider_payload = payload or {}
@@ -9232,15 +9452,30 @@ class PaymentSubmissionViewSet(viewsets.ViewSet):
         return payment
 
     def _resolve_mobile_payment(self, gateway_reference=None, provider_reference=None):
+        # SECURITY: resolve ONLY by the provider-generated gateway reference.
+        # Payment.reference is user-controlled (parent-supplied receipt note) and
+        # must never be trusted to route an unauthenticated provider callback.
         if gateway_reference:
-            payment = Payment.objects.filter(gateway_reference=gateway_reference).first()
-            if payment:
-                return payment
-        if provider_reference:
-            payment = Payment.objects.filter(reference=provider_reference).first()
-            if payment:
-                return payment
+            return Payment.objects.filter(gateway_reference=gateway_reference).first()
         return None
+
+    def _mobile_callback_secret_ok(self, request, method):
+        """Verify the provider callback shared secret (constant-time).
+        Configured per credential (extra_data.callback_secret) with a
+        settings-level MOBILE_CALLBACK_SECRET fallback."""
+        expected = ''
+        try:
+            cred = self._mobile_credential(method)
+            expected = str(((cred.extra_data or {}).get('callback_secret') if cred else '') or '').strip()
+        except Exception:
+            expected = ''
+        if not expected:
+            expected = str(getattr(settings, 'MOBILE_CALLBACK_SECRET', '') or '').strip()
+        if not expected:
+            return False, 'Mobile-money callbacks are not configured with a shared secret yet.'
+        provided = request.headers.get('X-Callback-Secret') or (request.query_params.get('secret') or '')
+        import hmac as _hmac
+        return _hmac.compare_digest(str(provided), expected), None
 
     def _mobile_payment_audit_meta(self, request, payment, phone):
         student = payment.student
@@ -9463,6 +9698,9 @@ class PaymentSubmissionViewSet(viewsets.ViewSet):
         phone = _normalize_msisdn(data.get('phone_number'))
         if not student_id or not amount or not phone:
             return Response({'detail': 'student, amount, and phone_number are required.'}, status=status.HTTP_400_BAD_REQUEST)
+        amount = _parse_positive_amount(amount)
+        if amount is None:
+            return Response({'detail': 'amount must be a positive number.'}, status=status.HTTP_400_BAD_REQUEST)
         stu = Student.objects.filter(id=student_id).first()
         if not stu:
             return Response({'detail': 'Student not found.'}, status=status.HTTP_404_NOT_FOUND)
@@ -9528,20 +9766,11 @@ class PaymentSubmissionViewSet(viewsets.ViewSet):
     @action(detail=False, methods=['post'], url_path='mobile-callback/mtn', permission_classes=[permissions.AllowAny])
     def mobile_callback_mtn(self, request):
         payload = request.data or {}
-        gateway_reference = request.headers.get('X-Reference-Id') or payload.get('referenceId') or payload.get('reference_id') or payload.get('externalId')
-        payment = self._resolve_mobile_payment(gateway_reference=gateway_reference, provider_reference=payload.get('externalId'))
-        if not payment:
-            return Response({'detail': 'Payment not found.'}, status=status.HTTP_404_NOT_FOUND)
-        status_value = payload.get('status') or payload.get('financialTransactionStatus') or payload.get('reason')
-        if _mobile_provider_success(status_value):
-            self._mark_mobile_payment_received(payment, payload, str(status_value or 'successful'))
-        elif _mobile_provider_failure(status_value):
-            self._mark_mobile_payment_failed(payment, payload, str(status_value or 'failed'))
-        else:
-            payment.provider_status = str(status_value or 'pending')
-            payment.provider_payload = payload
-            payment.save(update_fields=['provider_status', 'provider_payload', 'updated_at'])
-        return Response({'ok': True}, status=status.HTTP_200_OK)
+        gateway_reference = request.headers.get('X-Reference-Id') or payload.get('referenceId') or payload.get('reference_id')
+        return self._process_mobile_callback(
+            request, 'mtn_momo', gateway_reference, payload,
+            status_value=payload.get('status') or payload.get('financialTransactionStatus') or payload.get('reason'),
+        )
 
     @action(detail=False, methods=['post'], url_path='mobile-callback/airtel', permission_classes=[permissions.AllowAny])
     def mobile_callback_airtel(self, request):
@@ -9550,19 +9779,63 @@ class PaymentSubmissionViewSet(viewsets.ViewSet):
         data_node = payload.get('data') if isinstance(payload.get('data'), dict) else {}
         txn = txn or (data_node.get('transaction') if isinstance(data_node.get('transaction'), dict) else {})
         gateway_reference = payload.get('reference') or payload.get('txn_id') or txn.get('id') or payload.get('transaction_id')
-        payment = self._resolve_mobile_payment(gateway_reference=gateway_reference, provider_reference=payload.get('airtel_money_id'))
-        if not payment:
+        return self._process_mobile_callback(
+            request, 'airtel_money', gateway_reference, payload,
+            status_value=payload.get('status') or txn.get('status') or data_node.get('status'),
+        )
+
+    def _process_mobile_callback(self, request, expected_method, gateway_reference, payload, status_value):
+        """Unauthenticated provider callback handler.
+        Safety chain: shared-secret gate -> resolve by gateway reference only ->
+        method match -> idempotency -> VERIFY WITH PROVIDER before crediting.
+        The callback body is treated as a trigger, never as proof of payment."""
+        ip = get_client_ip(request)
+        payment = self._resolve_mobile_payment(gateway_reference=gateway_reference)
+        if not payment or (payment.method or '').strip().lower() != expected_method:
+            SecurityAuditLog.objects.create(
+                event_type='MOBILE_CALLBACK_UNMATCHED',
+                ip_address=ip,
+                details=f'Callback for {expected_method} did not match any payment (ref={gateway_reference}).',
+            )
             return Response({'detail': 'Payment not found.'}, status=status.HTTP_404_NOT_FOUND)
-        status_value = payload.get('status') or txn.get('status') or data_node.get('status')
-        if _mobile_provider_success(status_value):
-            self._mark_mobile_payment_received(payment, payload, str(status_value or 'successful'))
-        elif _mobile_provider_failure(status_value):
-            self._mark_mobile_payment_failed(payment, payload, str(status_value or 'failed'))
-        else:
-            payment.provider_status = str(status_value or 'pending')
-            payment.provider_payload = payload
+
+        secret_ok, secret_err = self._mobile_callback_secret_ok(request, expected_method)
+        if not secret_ok:
+            SecurityAuditLog.objects.create(
+                user=payment.submitted_by,
+                event_type='MOBILE_CALLBACK_REJECTED',
+                ip_address=ip,
+                details=f'Callback secret missing or invalid for payment {payment.id} ({expected_method}).',
+            )
+            return Response({'detail': secret_err or 'Invalid callback credentials.'}, status=status.HTTP_401_UNAUTHORIZED)
+
+        if payment.status in ('received', 'approved', 'rejected'):
+            # Already final; ack the provider without re-processing.
+            return Response({'ok': True, 'status': payment.status}, status=status.HTTP_200_OK)
+
+        # Verify with the provider API before touching money state.
+        try:
+            payment = self._sync_mobile_payment_status(payment)
+            return Response({'ok': True, 'status': payment.status}, status=status.HTTP_200_OK)
+        except Exception as e:
+            # Could not verify (network/provider down). Record the notification and
+            # alert finance; the payment stays pending until verified or manually approved.
+            payment.provider_status = 'callback_pending_verification'
+            payment.provider_payload = {'callback': payload, 'sync_error': str(e)}
             payment.save(update_fields=['provider_status', 'provider_payload', 'updated_at'])
-        return Response({'ok': True}, status=status.HTTP_200_OK)
+            try:
+                notify_roles(
+                    ['bursar', 'superadmin'] + ADMIN_ROLE_LIST,
+                    category='finance',
+                    title='Mobile callback needs verification',
+                    message=f"Payment {payment.id} ({payment.gateway_reference}) received a provider callback but verification failed. Verify manually before crediting.",
+                    link_page='finance',
+                    link_object_id=payment.id,
+                    student=payment.student,
+                )
+            except Exception:
+                pass
+            return Response({'ok': True, 'status': 'pending_verification'}, status=status.HTTP_200_OK)
 
 
 class InvoiceViewSet(viewsets.ModelViewSet):
@@ -10811,12 +11084,12 @@ class InstallmentPlanViewSet(viewsets.ModelViewSet):
         sms_count = 0
         if channel in ['sms', 'both']:
             for phone in contacts['phones']:
-                send_sms(phone, msg)
+                sms_ok = send_sms(phone, msg)
                 _record_fee_reminder_log(
                     student=plan.student,
                     created_by=request.user,
                     channel='sms',
-                    status_v='sent',
+                    status_v='sent' if sms_ok else 'failed',
                     recipient=phone,
                     message=msg,
                     invoice=plan.invoice,
@@ -10824,7 +11097,8 @@ class InstallmentPlanViewSet(viewsets.ModelViewSet):
                     installment=next_item,
                     provider='system_sms',
                 )
-                sms_count += 1
+                if sms_ok:
+                    sms_count += 1
         if channel in ['email', 'both'] and contacts['emails']:
             ok = send_email(
                 'Installment Reminder',
@@ -10950,18 +11224,19 @@ class FeePromiseViewSet(viewsets.ModelViewSet):
         sms_count = 0
         email_count = 0
         for phone in contacts['phones']:
-            send_sms(phone, msg)
+            sms_ok = send_sms(phone, msg)
             _record_fee_reminder_log(
                 student=promise.student,
                 created_by=request.user,
                 channel='sms',
-                status_v='sent',
+                status_v='sent' if sms_ok else 'failed',
                 recipient=phone,
                 message=msg,
                 promise=promise,
                 provider='system_sms',
             )
-            sms_count += 1
+            if sms_ok:
+                sms_count += 1
         if contacts['emails']:
             ok = send_email(
                 'Fee Promise Reminder',
