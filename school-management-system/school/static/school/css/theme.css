@@ -254,3 +254,55 @@ body[data-theme="dark"] .mini-bar-bar { background: linear-gradient(180deg, #66b
   .field-input, .form-input, .field-select { font-size: 16px !important; }
   .flash-error, .flash-success { left: 12px; right: 12px; top: 12px; max-width: none; text-align: center; }
 }
+
+/* ---------- Swarm-3 UX fixes (2026-12-24) ---------- */
+/* Row action buttons must never read as one glued word ("EditMove"). */
+td .btn + .btn, td .btn + a.btn, .ri-end .btn + .btn { margin-left: 4px; }
+
+/* Destructive row actions get a distinct danger treatment. */
+.btn.btn-danger { color: #c0392b !important; font-weight: 800; border-color: rgba(192, 57, 43, 0.35) !important; }
+.btn.btn-danger:hover { background: rgba(192, 57, 43, 0.08); }
+body[data-theme="dark"] .btn.btn-danger { color: #ff8a75 !important; }
+
+/* Skeleton loading placeholders shown while a page fetches its data. */
+.skeleton-bar {
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #eceff3 25%, #f7f9fb 45%, #eceff3 65%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.3s ease-in-out infinite;
+}
+body[data-theme="dark"] .skeleton-bar {
+  background: linear-gradient(90deg, #232833 25%, #2c323d 45%, #232833 65%);
+  background-size: 200% 100%;
+}
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Mobile drawer close button (visible only when the drawer is open on phones). */
+.sb-close-mobile {
+  display: none;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--e, #e5e7eb);
+  background: var(--white, #fff);
+  border-radius: 10px;
+  color: var(--m, #333);
+  cursor: pointer;
+  z-index: 5;
+}
+@media (max-width: 760px) {
+  .sidebar.mobile-open .sb-close-mobile { display: inline-flex; }
+}
+
+/* Dark-mode fixes for flashes and the yellow badge (they kept light backgrounds). */
+body[data-theme="dark"] .flash-error { background: #3a1d1d !important; color: #ffb4a8 !important; border: 1px solid #7a3a33; }
+body[data-theme="dark"] .flash-success { background: #16301f !important; color: #9fdfae !important; border: 1px solid #2e7d32; }
+body[data-theme="dark"] .bdg.y { background: #3a3010 !important; color: #ffe08a !important; }

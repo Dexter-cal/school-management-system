@@ -535,6 +535,7 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
     <div class="app-topbar-logo"><div class="crest"><img src="{% static 'school/assets/logo.jpg' %}" class="school-logo-img"></div><div class="school-name">BJS Management</div></div>
     <div class="topbar-center"><div class="breadcrumb-bar" id="topbar-breadcrumb">Dashboard</div></div>
     <div class="topbar-right">
+      <button class="tb-icon-btn" onclick="toggleTheme()" id="theme-toggle-btn" title="Switch light/dark mode" aria-label="Switch light or dark mode"><svg id="theme-toggle-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></button>
       <div class="tb-chip" id="tb-term">Loading term...</div>
       <button class="tb-icon-btn" onclick="openNotifications()" title="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 4 1.4 5.4 2 6H4c.6-.6 2-2 2-6z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg><span id="notif-dot" style="display:none;position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--g);border:1px solid var(--m)"></span></button>
       <div class="tb-user"><div class="tb-user-ava" id="topbar-ava">AD</div><div class="tb-user-name" id="topbar-name">Admin</div></div>
@@ -544,6 +545,7 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
   <div class="layout">
     <div class="sidebar-overlay" id="sb-overlay" onclick="toggleSidebar()"></div>
     <aside class="sidebar" id="sidebar">
+      <button class="sb-close-mobile" onclick="toggleSidebar()" aria-label="Close navigation menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <nav class="sb-nav" id="sb-nav-content"></nav>
       <div class="sb-foot">
         <button class="sb-collapse-btn" id="sb-collapse-btn" onclick="toggleSidebarCollapse()">Collapse</button>
@@ -878,7 +880,7 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
             <div style="height:10px"></div>
             <div class="field" style="margin:0 0 10px 0"><label>Reference (optional)</label><input class="field-input" id="appr-ref"></div>
             <div class="field" style="margin:0 0 10px 0"><label>Decision reason (for reject)</label><input class="field-input" id="appr-reason" placeholder="e.g. unclear slip, wrong amount"></div>
-            <div class="field" style="margin:0"><label>Internal review notes</label><textarea class="field-input" id="appr-notes" style="min-height:120px" placeholder="What you checked, what is missing, etc."></textarea></div>
+            <div class="field" style="margin:0"><label>Private note (bursar only)</label><textarea class="field-input" id="appr-notes" style="min-height:120px" placeholder="What you checked, what is missing, etc."></textarea></div>
             <div class="sub" style="margin-top:10px">Approve will generate a receipt number and update the student invoice for the selected term/year.</div>
           </div>
         </div>
@@ -904,8 +906,8 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
           <option value="reject">Reject selected</option>
         </select>
       </div>
-      <div class="field" style="margin:0 0 10px 0"><label>Reject reason (only used when rejecting)</label><input class="field-input" id="bulk-reason" placeholder="e.g. unclear slip, wrong amount"></div>
-      <div class="field" style="margin:0"><label>Internal review notes</label><textarea class="field-input" id="bulk-notes" style="min-height:120px" placeholder="Note applies to all selected items."></textarea></div>
+      <div class="field" style="margin:0 0 10px 0"><label>Reason (required when rejecting)</label><input class="field-input" id="bulk-reason" placeholder="e.g. unclear slip, wrong amount"></div>
+      <div class="field" style="margin:0"><label>Private note (bursar only)</label><textarea class="field-input" id="bulk-notes" style="min-height:120px" placeholder="Note applies to all selected items."></textarea></div>
       <div class="sub" style="margin-top:10px">Tip: Use Bulk Review for many slips that look correct and match bank statement.</div>
     </div>
     <div class="modal-foot" style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
@@ -1084,7 +1086,7 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
   </div>
 </div>
 
-<!-- Cache-bust to avoid stale SPA JS after deployments/edits. --><link rel="stylesheet" href="{% static 'school/css/theme.css' %}?v=20261224">
+<!-- Cache-bust to avoid stale SPA JS after deployments/edits. --><link rel="stylesheet" href="{% static 'school/css/theme.css' %}?v=20261224b">
 <div id="offline-badge" style="display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--or,#E65100);color:#fff;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:600;z-index:900;box-shadow:0 6px 18px rgba(0,0,0,.25);">You are offline - changes will be sent when you reconnect</div>
 
 <div class="modal-overlay" id="modal-otp">
@@ -1125,11 +1127,12 @@ body:not([data-boot]) #login-screen{animation:loginAutoShow 0.01s linear 4s forw
       <button class="btn btn-ghost" id="tt-prev" onclick="moveTutorialStep(-1)">Back</button>
       <button class="btn btn-primary" id="tt-action" onclick="tutorialOpenCurrentAction()">Next</button>
       <button class="btn btn-g" id="tt-next" onclick="moveTutorialStep(1)">Next</button>
+      <button class="btn btn-ghost" id="tt-skip" onclick="completeTutorial()" style="margin-left:auto">Skip — I'll explore myself</button>
     </div>
   </div>
 </div>
 <script src="{% static 'school/js/icons.js' %}?v=20261224"></script>
-<script src="{% static 'school/js/app.js' %}?v=20261224_ui2" defer></script>
+<script src="{% static 'school/js/app.js' %}?v=20261224_ui3" defer></script>
 <script>
   const svgEye = "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z'/><circle cx='12' cy='12' r='3'/></svg>";
   const svgEyeOff = "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 4l16 16'/><path d='M9.9 5.9A9.7 9.7 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17.5 17.5 0 0 1-2.8 3.6M6.6 6.6C4 8.4 2.5 12 2.5 12S6 18.5 12 18.5c1 0 2-.2 2.9-.5'/><path d='M9.9 9.9a3 3 0 0 0 4.2 4.2'/></svg>";

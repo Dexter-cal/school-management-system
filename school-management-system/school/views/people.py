@@ -473,6 +473,17 @@ class StudentViewSet(viewsets.ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         if not IsSuperUser().has_permission(request, self):
             return Response({'detail': 'Only super admin can delete students.'}, status=status.HTTP_403_FORBIDDEN)
+        student = self.get_object()
+        # The delete confirmation promises the student's portal login is removed.
+        # Deactivate (never delete) the auto-created account so a deleted student
+        # cannot leave an active orphaned login behind.
+        try:
+            portal_user = User.objects.filter(username=student.student_id).first()
+            if portal_user and portal_user.is_active:
+                portal_user.is_active = False
+                portal_user.save(update_fields=['is_active'])
+        except Exception:
+            pass
         return super().destroy(request, *args, **kwargs)
 
     @action(detail=True, methods=['get'], url_path='print-registration-form')

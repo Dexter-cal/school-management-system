@@ -885,9 +885,9 @@ const NAV = {
         { label: 'Communications', icon: 'CM', page: 'communications' },
         { label: 'Delivery Logs', icon: 'DL', page: 'delivery_logs' },
         { section: 'Finance' },
-        { label: 'Fees', icon: 'F', page: 'fees' },
+        { label: 'Fee Structure', icon: 'F', page: 'fees' },
         { label: 'Class Charges', icon: 'CH', page: 'charges' },
-        { label: 'Payments', icon: '$', page: 'finance' },
+        { label: 'Payments & Balances', icon: '$', page: 'finance' },
         { label: 'Cashbook', icon: 'CB', page: 'cashbook' },
         { label: 'Approvals', icon: 'AP', page: 'approvals' },
         { label: 'Installments', icon: 'IP', page: 'installment_plans' },
@@ -928,9 +928,9 @@ const NAV = {
         { label: 'Communications', icon: 'CM', page: 'communications' },
         { label: 'Delivery Logs', icon: 'DL', page: 'delivery_logs' },
         { section: 'Finance' },
-        { label: 'Fees', icon: 'F', page: 'fees' },
+        { label: 'Fee Structure', icon: 'F', page: 'fees' },
         { label: 'Class Charges', icon: 'CH', page: 'charges' },
-        { label: 'Payments', icon: '$', page: 'finance' },
+        { label: 'Payments & Balances', icon: '$', page: 'finance' },
         { label: 'Cashbook', icon: 'CB', page: 'cashbook' },
         { label: 'Approvals', icon: 'AP', page: 'approvals' },
         { label: 'Installments', icon: 'IP', page: 'installment_plans' },
@@ -966,9 +966,9 @@ const NAV = {
         { label: 'Communications', icon: 'CM', page: 'communications' },
         { label: 'Delivery Logs', icon: 'DL', page: 'delivery_logs' },
         { section: 'Finance' },
-        { label: 'Fees', icon: 'F', page: 'fees' },
+        { label: 'Fee Structure', icon: 'F', page: 'fees' },
         { label: 'Class Charges', icon: 'CH', page: 'charges' },
-        { label: 'Payments', icon: '$', page: 'finance' },
+        { label: 'Payments & Balances', icon: '$', page: 'finance' },
         { label: 'Cashbook', icon: 'CB', page: 'cashbook' },
         { label: 'Approvals', icon: 'AP', page: 'approvals' },
         { label: 'Installments', icon: 'IP', page: 'installment_plans' },
@@ -1003,9 +1003,9 @@ const NAV = {
         { label: 'Communications', icon: 'CM', page: 'communications' },
         { label: 'Delivery Logs', icon: 'DL', page: 'delivery_logs' },
         { section: 'Finance' },
-        { label: 'Fees', icon: 'F', page: 'fees' },
+        { label: 'Fee Structure', icon: 'F', page: 'fees' },
         { label: 'Class Charges', icon: 'CH', page: 'charges' },
-        { label: 'Payments', icon: '$', page: 'finance' },
+        { label: 'Payments & Balances', icon: '$', page: 'finance' },
         { label: 'Payroll & Profit', icon: 'PP', page: 'payroll' },
         { section: 'System' },
         { label: 'Settings', icon: 'S', page: 'settings' },
@@ -1049,7 +1049,7 @@ const NAV = {
         { section: 'System' },
         { label: 'Settings', icon: 'S', page: 'settings' },
     ],
-    bursar: [{ section: 'Overview' }, { label: 'Dashboard', icon: 'D', page: 'dashboard' }, { label: 'Chat & Messages', icon: 'CH', page: 'chat' }, { section: 'Students' }, { label: 'Student Search', icon: 'S', page: 'students' }, { section: 'Finance' }, { label: 'Fees', icon: 'F', page: 'fees' }, { label: 'Class Charges', icon: 'CH', page: 'charges' }, { label: 'Payments', icon: '$', page: 'finance' }, { label: 'Cashbook', icon: 'CB', page: 'cashbook' }, { label: 'Approvals', icon: 'AP', page: 'approvals' }, { label: 'Installments', icon: 'IP', page: 'installment_plans' }, { label: 'Fee Promises', icon: 'FP', page: 'fee_promises' }, { label: 'Deposits', icon: 'DP', page: 'deposits' }, { label: 'Expenses', icon: 'EX', page: 'expenses' }, { label: 'Adjustments', icon: 'ADJ', page: 'adjustments' }, { label: 'Payroll & Profit', icon: 'PP', page: 'payroll' }, { label: 'Delivery Logs', icon: 'DL', page: 'delivery_logs' }, { label: 'Settings', icon: 'ST', page: 'settings' }],
+    bursar: [{ section: 'Overview' }, { label: 'Dashboard', icon: 'D', page: 'dashboard' }, { label: 'Chat & Messages', icon: 'CH', page: 'chat' }, { section: 'Students' }, { label: 'Student Search', icon: 'S', page: 'students' }, { section: 'Finance' }, { label: 'Fee Structure', icon: 'F', page: 'fees' }, { label: 'Class Charges', icon: 'CH', page: 'charges' }, { label: 'Payments & Balances', icon: '$', page: 'finance' }, { label: 'Cashbook', icon: 'CB', page: 'cashbook' }, { label: 'Approvals', icon: 'AP', page: 'approvals' }, { label: 'Installments', icon: 'IP', page: 'installment_plans' }, { label: 'Fee Promises', icon: 'FP', page: 'fee_promises' }, { label: 'Deposits', icon: 'DP', page: 'deposits' }, { label: 'Expenses', icon: 'EX', page: 'expenses' }, { label: 'Adjustments', icon: 'ADJ', page: 'adjustments' }, { label: 'Payroll & Profit', icon: 'PP', page: 'payroll' }, { label: 'Delivery Logs', icon: 'DL', page: 'delivery_logs' }, { label: 'Settings', icon: 'ST', page: 'settings' }],
     teacher: [
         { section: 'Overview' },
         { label: 'Chat & Messages', icon: 'CH', page: 'chat' },
@@ -1057,7 +1057,7 @@ const NAV = {
         { label: 'My Timetable', icon: 'TT', page: 'timetable' },
         { section: 'Academic' },
         { label: 'My Class', icon: 'CL', page: 'my_class' },
-        { label: 'Exams Upload', icon: 'EX', page: 'exams' },
+        { label: 'Exam Papers', icon: 'EX', page: 'exams' },
         { label: 'My Attendance', icon: 'TA', page: 'teacher_attendance' },
         { label: 'My Pay', icon: 'PP', page: 'my_pay' },
         { cap: 'ai_tools', label: 'AI Tools', icon: 'AI', page: 'ai_tools' },
@@ -1069,7 +1069,7 @@ const NAV = {
         { section: 'System' },
         { label: 'Settings', icon: 'ST', page: 'settings' },
     ],
-    parent: [{ section: 'Home' }, { label: 'Chat & Messages', icon: 'CH', page: 'chat' }, { label: 'Child Dashboard', icon: 'D', page: 'dashboard' }, { label: 'Fees & Payments', icon: '$', page: 'my_fees' }, { label: 'Report Cards', icon: 'RC', page: 'my_reports' }, { label: 'Timetable', icon: 'TT', page: 'timetable' }, { label: 'Events', icon: 'EV', page: 'events' }, { label: 'Announcements', icon: 'AN', page: 'announcements' }, { label: 'Settings', icon: 'ST', page: 'settings' }],
+    parent: [{ section: 'Home' }, { label: 'Chat & Messages', icon: 'CH', page: 'chat' }, { label: 'Fees & Payments', icon: '$', page: 'my_fees' }, { label: 'Report Cards', icon: 'RC', page: 'my_reports' }, { label: 'Timetable', icon: 'TT', page: 'timetable' }, { label: 'Events', icon: 'EV', page: 'events' }, { label: 'Announcements', icon: 'AN', page: 'announcements' }, { label: 'Settings', icon: 'ST', page: 'settings' }],
     student: [{ section: 'School' }, { label: 'Chat & Messages', icon: 'CH', page: 'chat' }, { label: 'My Dashboard', icon: 'D', page: 'dashboard' }, { label: 'My Grades', icon: 'RC', page: 'my_grades' }, { label: 'My Fees', icon: '$', page: 'my_fees' }, { label: 'Timetable', icon: 'TT', page: 'timetable' }, { label: 'Report Cards', icon: 'GB', page: 'my_reports' }, { label: 'Events', icon: 'EV', page: 'events' }, { label: 'Announcements', icon: 'AN', page: 'announcements' }, { label: 'Settings', icon: 'ST', page: 'settings' }],
     reception: [
         { section: 'Overview' },
@@ -1211,6 +1211,9 @@ async function doLogin() {
         // Require server-confirmed session identity.
         // If cookies are blocked or you're switching between localhost and 127.0.0.1,
         // the session won't stick and you will appear "logged out" immediately.
+        // The session rotated the CSRF token at login; refresh the local copy so the
+        // first write after sign-in does not fail with a hidden 403 + retry.
+        await API.refreshCsrfToken().catch(() => {});
         currentUser = await API.fetch('/auth/me/');
         enterApp();
         flash('Logged in.');
@@ -1260,6 +1263,7 @@ async function verifyOtpLogin() {
         await API.fetch('/auth/confirm-2fa/', { method: 'POST', body: JSON.stringify({ otp_code: code }) });
         OTP_LOGIN_PENDING = false;
         closeModal('modal-otp');
+        await API.refreshCsrfToken().catch(() => {});
         currentUser = await API.fetch('/auth/me/');
         enterApp();
         flash('Logged in.');
@@ -1300,7 +1304,9 @@ async function requestPasswordReset() {
     try {
         await API.fetch('/auth/request-password-reset/', { method: 'POST', body: JSON.stringify({ identifier }) });
         document.getElementById('fp-step2').style.display = 'block';
-        flash('OTP sent. Check your phone/email.');
+        // Anti-enumeration: never promise that an account exists. Use the backend's
+        // generic wording so a typo does not leave parents waiting for an OTP forever.
+        flash('If an account exists for that identifier, a reset code has been sent. Check your phone/email.');
     } catch (e) {
         setLoginError(e && e.detail ? e.detail : 'Failed to send OTP.');
     }
@@ -1358,7 +1364,8 @@ function enterApp() {
     }
 
     try {
-        loadPage('dashboard');
+        const initialPage = String((location.hash || '').replace(/^#\/?/, '') || '');
+        loadPage(initialPage || 'dashboard');
     } catch (e) {
         console.error('Dashboard load failed:', e);
         const main = document.getElementById('main-content');
@@ -1371,12 +1378,45 @@ function enterApp() {
     refreshNotificationsBadge();
     setTimeout(() => { try { maybeOpenFirstLoginTutorial(); } catch {} }, 250);
 
+    // Phone BACK button: when the user presses back, the hash changes — load the
+    // previous page in-app rather than letting the browser leave the site.
+    window.addEventListener('hashchange', () => {
+        if (HASH_NAV_GUARD) return;
+        if (!(currentUser && currentUser.profile)) return;
+        const p = String((location.hash || '').replace(/^#\/?/, '') || '');
+        if (p && p !== CURRENT_PAGE) {
+            try { loadPage(p, null, labelForPage(p)); } catch {}
+        }
+    });
+    // Escape closes the mobile navigation drawer.
+    document.addEventListener('keydown', (e) => {
+        if (e && e.key === 'Escape') {
+            const sb = document.getElementById('sidebar');
+            if (sb && sb.classList.contains('mobile-open')) {
+                sb.classList.remove('mobile-open');
+                const ov = document.getElementById('sb-overlay');
+                if (ov) ov.classList.remove('show');
+            }
+        }
+    });
+
     try {
         if (currentUser && currentUser.profile && currentUser.profile.must_change_password) {
             showMustChangePasswordScreen();
             return;
         }
     } catch {}
+}
+
+// Sidebar label for a page (used so hash-navigation back/forward keeps the
+// topbar breadcrumb truthful).
+function labelForPage(p) {
+    try {
+        const role = String((currentUser && currentUser.profile && currentUser.profile.role) || 'superadmin').toLowerCase();
+        const items = (NAV && NAV[role]) ? NAV[role] : [];
+        const it = items.find(x => x && !x.section && x.page === p);
+        return it ? it.label : null;
+    } catch { return null; }
 }
 
 function safeIcon(icon, label) {
@@ -1402,6 +1442,14 @@ function safeIcon(icon, label) {
 function escapeHtml(s) {
     const v = (s == null) ? '' : String(s);
     return v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// Announcement/event bodies may contain pasted markup (e.g. "<b>bold</b>").
+// We never render raw HTML in feeds, so strip the tags for display instead of
+// showing literal angle brackets to parents and students.
+function stripTags(s) {
+    const v = (s == null) ? '' : String(s);
+    return v.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function sanitizeCommunicationHtmlClient(value) {
@@ -1599,7 +1647,10 @@ function handoverPrint(which) {
 }
 
 function tutorialKeyForRole(role) {
-    return `bjs_tutorial_seen_${String(role || 'user')}`;
+    // Remember dismissal per user account (shared office computers must not
+    // re-show the tutorial for a user who has already seen it).
+    const uname = String((currentUser && currentUser.username) || '').trim().toLowerCase();
+    return `bjs_tutorial_seen_${String(role || 'user')}_${uname || 'anon'}`;
 }
 
 function getTutorialStepsForCurrentRole() {
@@ -1809,8 +1860,32 @@ async function loadPage(page, el, label) {
 
     document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
     if (el) el.classList.add('active');
-    if (label) document.getElementById('topbar-breadcrumb').innerHTML = `<strong>${label}</strong>`;
+    const crumbLabel = label || labelForPage(page);
+    if (crumbLabel) document.getElementById('topbar-breadcrumb').innerHTML = `<strong>${crumbLabel}</strong>`;
+    // Tab title + browser history entries follow the page so BACK lists are useful.
+    try { document.title = crumbLabel ? `${crumbLabel} · Bitende Junior School` : 'Bitende Junior School - Management System'; } catch {}
+    // Loading skeleton: show it only when switching to a different page so
+    // search-reload calls keep their input values while data refreshes.
+    const mainSkeleton = document.getElementById('main-content');
+    if (mainSkeleton && page !== CURRENT_PAGE) {
+        mainSkeleton.innerHTML = `<div class="page"><div class="card" style="padding:26px">
+          <div class="skeleton-bar" style="width:32%"></div><div style="height:14px"></div>
+          <div class="skeleton-bar" style="width:58%"></div><div style="height:14px"></div>
+          <div class="skeleton-bar" style="width:44%"></div><div style="height:14px"></div>
+          <div class="skeleton-bar" style="width:52%"></div>
+        </div></div>`;
+    }
     CURRENT_PAGE = page;
+    // Keep the URL in sync so the phone/browser BACK button navigates inside
+    // the app instead of leaving it (SPA has a single URL otherwise).
+    try {
+        const wantHash = '#/' + String(page || '');
+        if ((location.hash || '') !== wantHash) {
+            HASH_NAV_GUARD = true;
+            location.hash = wantHash;
+            setTimeout(() => { HASH_NAV_GUARD = false; }, 0);
+        }
+    } catch {}
 
     const main = document.getElementById('main-content');
     try {
@@ -1839,7 +1914,7 @@ async function loadPage(page, el, label) {
                   <div class="stat-card"><div class="stat-num">${students.length}</div><div class="stat-label">Students</div><div class="stat-accent red"></div></div>
                   <div class="stat-card"><div class="stat-num">${teachers.length}</div><div class="stat-label">Teachers</div><div class="stat-accent gold"></div></div>
                   <div class="stat-card"><div class="stat-num">${classes.length}</div><div class="stat-label">Classes</div><div class="stat-accent blue"></div></div>
-                  <div class="stat-card"><div class="stat-num">${Number(healthSummary.healthy_count || 0)}/${Number(healthSummary.total_count || 0)}</div><div class="stat-label">Healthy Providers</div><div class="stat-accent green"></div></div>
+                  <div class="stat-card"><div class="stat-num">${Number(healthSummary.healthy_count || 0)}/${Number(healthSummary.total_count || 0)}</div><div class="stat-label">Provider Health</div><div class="stat-accent green"></div></div>
                 </div>
                 <div class="g21" style="grid-template-columns:1fr 420px">
                   <div class="card">
@@ -2076,7 +2151,7 @@ async function loadPage(page, el, label) {
                       </div>` : '';
                     return `<div class="ri"><div class="ri-info"><div class="rn">${escapeHtml((s.first_name || '') + ' ' + (s.last_name || ''))}</div><div class="rd">${escapeHtml(s.student_id || '')}</div>${attHtml}${ttHtml}${ctHtml}</div><div class="ri-end"><button class="btn btn-xs btn-ghost" onclick="openStudentHistory(${s.id})">History</button></div></div>`;
                 }).join('');
-                return `<div class="card" style="margin-bottom:12px"><div class="card-head"><div class="card-title">Class ${escapeHtml(k)}</div><div class="sub">${arr.length} child(ren)</div></div><div class="card-body">${list || ''}</div></div>`;
+                return `<div class="card" style="margin-bottom:12px"><div class="card-head"><div class="card-title">Class ${escapeHtml(k)}</div><div class="sub">${arr.length} ${arr.length === 1 ? 'child' : 'children'}</div></div><div class="card-body">${list || ''}</div></div>`;
             }).join('');
             main.innerHTML = `
               <div class="page">
@@ -2327,7 +2402,7 @@ async function loadPage(page, el, label) {
             return okQ && okC;
         });
         const grouped = (filtered || []).reduce((acc, s) => {
-            const cls = (s.current_class_level || 'Unassigned') + (s.section ? s.section : '');
+            const cls = s.current_class_level ? (s.current_class_level + (s.section || '')) : 'Unassigned';
             if (!acc[cls]) acc[cls] = [];
             acc[cls].push(s);
             return acc;
@@ -2340,14 +2415,14 @@ async function loadPage(page, el, label) {
               <td>
                 <button class="btn btn-xs btn-ghost" onclick="openStudentHistory(${s.id})">History</button>
                 <button class="btn btn-xs btn-ghost" onclick="printReportCardQuick(${s.id})">Report</button>
-                ${canResetPasswords ? `<button class="btn btn-xs btn-ghost" onclick="resetPortals(${s.id})">Reset PW</button>` : ''}
-                ${canEdit ? `<button class="btn btn-xs btn-ghost" onclick="openStudentEdit(${s.id})">Edit</button><button class="btn btn-xs btn-ghost" onclick="openStudentEdit(${s.id})">Move</button>` : ''}
-                ${canDelete ? `<button class="btn btn-xs btn-ghost" onclick="deleteStudent(${s.id})">Delete</button>` : ''}
+                ${canResetPasswords ? `<button class="btn btn-xs btn-ghost" onclick="resetPortals(${s.id})">Login Reset</button>` : ''}
+                ${canEdit ? `<button class="btn btn-xs btn-ghost" onclick="openStudentEdit(${s.id})">Edit</button>` : ''}
+                ${canDelete ? `<button class="btn btn-xs btn-danger" onclick="deleteStudent(${s.id})">Delete</button>` : ''}
               </td>
             </tr>`).join('');
             return `
               <div class="card" style="margin-bottom:12px">
-                <div class="card-head"><div class="card-title">Class ${cls}</div><div style="font-size:12px;color:var(--99)">${grouped[cls].length} students</div></div>
+                <div class="card-head"><div class="card-title">Class ${cls}</div><div style="font-size:12px;color:var(--99)">${grouped[cls].length} ${grouped[cls].length === 1 ? 'student' : 'students'}</div></div>
                 <div class="card-body no-pad"><table class="tbl"><thead><tr><th>Name</th><th>ID</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
               </div>
             `;
@@ -2569,7 +2644,7 @@ async function loadPage(page, el, label) {
                   <datalist id="mc-subj-list">${subjList}</datalist>
                 </div>
                 <div class="field" style="margin:0;min-width:220px"><label>Exam Stage</label>
-                  <select class="field-select" id="mc-exam-type"><option value="">Term weighted entry</option>${examTypeOptions}</select>
+                  <select class="field-select" id="mc-exam-type"><option value="">Auto (term average)</option>${examTypeOptions}</select>
                 </div>
                 <div style="flex:1"></div>
                 <button class="btn btn-ghost" onclick="mcLoadAttendance()">Load Attendance</button>
@@ -2668,8 +2743,8 @@ async function loadPage(page, el, label) {
             const act = (t.is_archived && role === 'superadmin') ? `<button class="btn btn-xs btn-ghost" onclick="deleteTerm(${t.id})">Delete</button>` : '';
             const mk = t.marks_locked ? `<span class="badge red">Locked</span>` : `<span class="badge green">Open</span>`;
             const mkBtn = canManage ? (t.marks_locked
-              ? `<button class="btn btn-xs btn-ghost" onclick="unlockMarks(${t.id})">Unlock Marks</button>`
-              : `<button class="btn btn-xs btn-ghost" onclick="lockMarks(${t.id})">Lock Marks</button>`) : '';
+              ? `<button class="btn btn-xs btn-ghost" onclick="unlockMarks(${t.id}, ${t.academic_year}, ${t.term_number})">Unlock Marks</button>`
+              : `<button class="btn btn-xs btn-ghost" onclick="lockMarks(${t.id}, ${t.academic_year}, ${t.term_number})">Lock Marks</button>`) : '';
             return `<tr>
               <td>${t.academic_year}</td>
               <td>${t.term_number}</td>
@@ -3159,7 +3234,7 @@ async function loadPage(page, el, label) {
 
         main.innerHTML = `
           <div class="page">
-            <div class="page-hero"><div class="page-title">Exams Upload</div></div>
+            <div class="page-hero"><div class="page-title">Exam Papers</div></div>
             <div class="card"><div class="card-body">
               <div style="font-weight:900;margin-bottom:8px">Upload Exam Paper</div>
               <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
@@ -3645,7 +3720,7 @@ async function loadPage(page, el, label) {
         const clsMap = new Map((classes || []).map(c => [c.id, c.level]));
         const role2 = (currentUser.profile && currentUser.profile.role) || 'parent';
         if (role2 === 'parent') {
-            main.innerHTML = `<div class="page"><div class="card"><div class="card-body">Parents do not need a class timetable here. Use <strong>Child Dashboard</strong> to check your child’s attendance and <strong>Fees & Payments</strong> to follow payments and balances.</div></div></div>`;
+            main.innerHTML = `<div class="page"><div class="card"><div class="card-body">Parents do not need a class timetable here. Check your child's attendance on the <strong>Home dashboard</strong> and follow payments under <strong>Fees &amp; Payments</strong>.</div></div></div>`;
             return;
         }
         const myName = `${(currentUser.first_name || '').toString()} ${(currentUser.last_name || '').toString()}`.trim().toLowerCase();
@@ -3758,7 +3833,7 @@ async function loadPage(page, el, label) {
                   <div class="card-body no-pad"><div class="tw">
                     <table class="tbl">
                       <thead><tr><th>Date</th><th>Status</th><th>Method</th><th>Notes</th></tr></thead>
-                      <tbody>${histRows || ''}</tbody>
+                      <tbody>${histRows || '<tr><td colspan="4" class="sub">You have not been marked yet. Scan the reception QR while logged in, or ask the secretary to record your attendance.</td></tr>'}</tbody>
                     </table>
                   </div></div>
                 </div>
@@ -3957,16 +4032,16 @@ async function loadPage(page, el, label) {
             const arch = a.is_archived ? '<span class="badge red">archived</span>' : '';
             const exp = a.expires_at ? `<span class="badge">expires</span> <span class="sub mono">${String(a.expires_at).slice(0, 16).replace('T',' ')}</span>` : '';
             const title = (a.title || '').trim() || '(untitled)';
-            const snippet = escapeHtml((a.body || '').replace(/\s+/g, ' ').slice(0, 90)) + (((a.body || '').length > 90) ? '…' : '');
+            const snippet = escapeHtml(stripTags((a.body || '').replace(/\s+/g, ' ')).slice(0, 90)) + (((stripTags(a.body || '')).length > 90) ? '…' : '');
             return `<tr>
               <td><div style="font-weight:800">${escapeHtml(title)}</div><div class="sub">${snippet}</div></td>
               <td>${escapeHtml(aud)}</td>
               <td style="white-space:nowrap">${pub} ${pin} ${arch} ${exp}</td>
               <td class="mono">${a.created_at ? escapeHtml(String(a.created_at).slice(0, 10)) : ''}</td>
               <td style="white-space:nowrap">
-                <button class="btn btn-ghost" onclick="openAnnouncementEdit(${a.id})">Edit</button>
+                ${canEdit ? `<button class="btn btn-ghost" onclick="openAnnouncementEdit(${a.id})">Edit</button>
                 <button class="btn btn-ghost" onclick="announcementQuickToggle(${a.id},'pin')">${a.is_pinned ? 'Unpin' : 'Pin'}</button>
-                <button class="btn btn-ghost" onclick="announcementQuickToggle(${a.id},'archive')">${a.is_archived ? 'Restore' : 'Archive'}</button>
+                <button class="btn btn-ghost" onclick="announcementQuickToggle(${a.id},'archive')">${a.is_archived ? 'Restore' : 'Archive'}</button>` : ''}
                 <button class="btn btn-ghost" onclick="announcementShare(${a.id})" title="Share via WhatsApp">Share</button>
               </td>
             </tr>`;
@@ -3980,7 +4055,7 @@ async function loadPage(page, el, label) {
               <div class="ann-card ${a.is_pinned ? 'pinned' : ''}">
                 ${a.image_url ? `<img alt="" src="${escapeHtml(a.image_url)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:10px">` : ''}
                 <h4>${escapeHtml((a.title || '').trim() || '(untitled announcement)')}</h4>
-                <div class="ann-body">${escapeHtml(a.body || '').replace(/\n/g, '<br>')}</div>
+                <div class="ann-body">${escapeHtml(stripTags(a.body || '')).replace(/\n/g, '<br>')}</div>
                 <div class="ann-meta">
                   ${a.created_at ? `<span>Posted ${escapeHtml(formatDateTime(a.created_at))}</span>` : ''}
                   ${a.is_pinned ? '<span class="badge green">pinned</span>' : ''}
@@ -4006,7 +4081,16 @@ async function loadPage(page, el, label) {
                 <input type="hidden" id="an-id" value="">
                 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
                   <div class="field" style="margin:0;min-width:260px"><label>Title</label><input class="field-input" id="an-title"></div>
-                  <div class="field" style="margin:0;min-width:260px"><label>Audience Roles (comma)</label><input class="field-input" id="an-aud" placeholder="parent,teacher"></div>
+                  <div class="field" style="margin:0;min-width:320px"><label>Send to</label>
+                    <div id="an-aud-box" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:8px 0">
+                      <label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" class="aud-cb" value="parent"> Parents</label>
+                      <label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" class="aud-cb" value="teacher"> Teachers</label>
+                      <label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" class="aud-cb" value="student"> Students</label>
+                      <label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" class="aud-cb" value="admin"> Office staff</label>
+                    </div>
+                    <input type="hidden" id="an-aud" value="">
+                    <div class="sub">Leave all unticked to send to everyone.</div>
+                  </div>
                   <div class="field" style="margin:0;min-width:220px"><label>Expires At (optional)</label><input class="field-input" id="an-exp" type="datetime-local"></div>
                   <div class="field" style="margin:0;min-width:320px"><label>Published communication template</label><select class="field-select" id="an-tpl"><option value="">Choose template from Communications</option>${announcementTemplateOpts}</select></div>
                   <div class="field" style="margin:0;min-width:320px"><label>Announcement Image (optional)</label>
@@ -4048,7 +4132,7 @@ async function loadPage(page, el, label) {
                   </table>
                 </div></div></div>`}
           </div>`;
-        if (canEdit) setTimeout(() => { try { wireAnnouncementImageControls(); } catch {} }, 0);
+        if (canEdit) setTimeout(() => { try { wireAnnouncementImageControls(); } catch {} try { wireAudienceBoxes('an-aud-box', 'an-aud'); } catch {} }, 0);
     } else if (page === 'events') {
         const role = (currentUser.profile && currentUser.profile.role) || 'admin';
         const canEdit = ['superadmin', 'admin', 'reception'].includes(role);
@@ -4101,7 +4185,16 @@ async function loadPage(page, el, label) {
                   <div class="field" style="margin:0;min-width:240px"><label>Title</label><input class="field-input" id="ev-title"></div>
                   <div class="field" style="margin:0;min-width:160px"><label>Start Date</label><input class="field-input" id="ev-start" type="date"></div>
                   <div class="field" style="margin:0;min-width:160px"><label>End Date (optional)</label><input class="field-input" id="ev-end" type="date"></div>
-                  <div class="field" style="margin:0;min-width:260px"><label>Audience Roles (comma)</label><input class="field-input" id="ev-aud" placeholder="parent,teacher"></div>
+                  <div class="field" style="margin:0;min-width:320px"><label>Send to</label>
+                    <div id="ev-aud-box" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:8px 0">
+                      <label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" class="aud-cb" value="parent"> Parents</label>
+                      <label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" class="aud-cb" value="teacher"> Teachers</label>
+                      <label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" class="aud-cb" value="student"> Students</label>
+                      <label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" class="aud-cb" value="admin"> Office staff</label>
+                    </div>
+                    <input type="hidden" id="ev-aud" value="">
+                    <div class="sub">Leave all unticked to invite everyone.</div>
+                  </div>
                   <div class="field" style="margin:0;min-width:320px"><label>Published communication template</label><select class="field-select" id="ev-tpl"><option value="">Choose template from Communications</option>${eventTemplateOpts}</select></div>
                   <div class="field" style="margin:0;min-width:320px"><label>Event Image (optional)</label>
                     <input class="field-input" id="ev-img" placeholder="https://...">
@@ -4138,7 +4231,7 @@ async function loadPage(page, el, label) {
               </table>
             </div></div></div>
           </div>`;
-        if (canEdit) setTimeout(() => { try { wireEventImageControls(); } catch {} }, 0);
+        if (canEdit) setTimeout(() => { try { wireEventImageControls(); } catch {} try { wireAudienceBoxes('ev-aud-box', 'ev-aud'); } catch {} }, 0);
     } else if (page === 'auditlogs') {
         const q = (document.getElementById('al-q')?.value || '').trim();
         const ev = (document.getElementById('al-ev')?.value || '').trim();
@@ -4177,7 +4270,7 @@ async function loadPage(page, el, label) {
                 </div></div>
                 <div style="height:12px"></div>
                 <div class="card"><div class="card-body no-pad">
-                  <table class="tbl"><thead><tr><th>Time</th><th>Event</th><th>User</th><th>IP</th><th>Details</th></tr></thead><tbody>${rows}</tbody></table>
+                  <table class="tbl"><thead><tr><th>Time</th><th>Event</th><th>User</th><th>IP</th><th>Details</th></tr></thead><tbody>${auditRows}</tbody></table>
                 </div></div>
             </div>`;
     } else if (page === 'credentials') {
@@ -4385,16 +4478,21 @@ async function loadPage(page, el, label) {
           </td>
         </tr>`).join('');
 
-        const userRows = (users || []).slice(0, 120).map(u => `<tr>
-          <td><strong>${u.username}</strong></td>
+        const userRows = (users || []).slice(0, 120).map(u => {
+          const disabled = (u.is_active === false);
+          return `<tr>
+          <td><strong>${u.username}</strong>${disabled ? ' <span class="badge red">disabled</span>' : ''}</td>
           <td>${(u.profile && u.profile.role) ? u.profile.role : '-'}</td>
           <td style="font-size:12px;color:var(--66)">${(u.profile && u.profile.last_login_ip) ? u.profile.last_login_ip : '-'}</td>
           <td style="font-size:12px;color:var(--66)">${(u.profile && u.profile.last_login_ua) ? (u.profile.last_login_ua.slice(0, 40) + (u.profile.last_login_ua.length > 40 ? '...' : '')) : '-'}</td>
           <td>
             <button class="btn btn-xs btn-ghost" onclick="openUserEdit(${u.id})">Edit</button>
-            <button class="btn btn-xs btn-ghost" onclick="disableUser(${u.id})">Disable</button>
+            ${disabled
+              ? `<button class="btn btn-xs btn-ghost" onclick="enableUser(${u.id})">Enable</button>`
+              : `<button class="btn btn-xs btn-ghost" onclick="disableUser(${u.id})">Disable</button>`}
           </td>
-        </tr>`).join('');
+        </tr>`;
+        }).join('');
 
         main.innerHTML = `
           <div class="page">
@@ -4737,9 +4835,9 @@ async function loadPage(page, el, label) {
             </div></div>
             <div class="stats stats-4" style="margin-bottom:12px">
               <div class="stat-card"><div class="stat-num" id="fin-due">UGX ${fmt(totalDue.toFixed(0))}</div><div class="stat-label">Due (T${selTerm}/${selYear})</div><div class="stat-accent gold"></div></div>
-              <div class="stat-card"><div class="stat-num" id="fin-paid">UGX ${fmt(totalPaid.toFixed(0))}</div><div class="stat-label">Paid Applied</div><div class="stat-accent green"></div></div>
+              <div class="stat-card"><div class="stat-num" id="fin-paid">UGX ${fmt(totalPaid.toFixed(0))}</div><div class="stat-label">Paid (allocated)</div><div class="stat-accent green"></div></div>
               <div class="stat-card"><div class="stat-num" id="fin-bal">UGX ${fmt(totalBal.toFixed(0))}</div><div class="stat-label">Outstanding</div><div class="stat-accent red"></div></div>
-              <div class="stat-card"><div class="stat-num" id="fin-def">${ledArr.filter(i => i.status !== 'paid').length}</div><div class="stat-label">Defaulters</div><div class="stat-accent blue"></div></div>
+              <div class="stat-card"><div class="stat-num" id="fin-def">${ledArr.filter(i => i.status !== 'paid').length}</div><div class="stat-label">Haven't paid yet</div><div class="stat-accent blue"></div></div>
             </div>
             ${(planRows.length || promiseRows.length) ? `<div class="stats stats-4" style="margin-bottom:12px">
               <div class="stat-card"><div class="stat-num">${overdueInstallments}</div><div class="stat-label">Overdue Installments</div><div class="stat-accent red"></div></div>
@@ -4804,7 +4902,7 @@ async function loadPage(page, el, label) {
             </div>
               <div class="card-body no-pad"><div class="tw">
                 <table class="tbl">
-                  <thead><tr><th>Student</th><th>Opening</th><th>Term Due</th><th>Paid Applied</th><th>Balance</th><th>Status</th></tr></thead>
+                  <thead><tr><th>Student</th><th>Opening</th><th>Term Due</th><th>Paid (allocated)</th><th>Balance</th><th>Status</th></tr></thead>
                   <tbody>
                     ${(() => {
                       const grouped = (students || []).reduce((acc, s) => {
@@ -4829,8 +4927,8 @@ async function loadPage(page, el, label) {
                           const rbBadge = rb ? `<span class="badge red" title="${escapeHtml(x.results_block_reason || '')}">results held</span>` : '';
                           const rbBtn = (canHoldResults && x && x.invoice_id)
                             ? (rb
-                              ? `<button class="btn btn-xs btn-ghost" onclick="unblockResults(${x.invoice_id})">Unblock Results</button>`
-                              : `<button class="btn btn-xs btn-ghost" onclick="blockResults(${x.invoice_id}, '${escapeHtml(s.first_name + ' ' + s.last_name)}')">Block Results</button>`)
+                              ? `<button class="btn btn-xs btn-ghost" onclick="unblockResults(${x.invoice_id})">Release Report</button>`
+                              : `<button class="btn btn-xs btn-ghost" onclick="blockResults(${x.invoice_id}, '${escapeHtml(s.first_name + ' ' + s.last_name)}')">Withhold Report</button>`)
                             : '';
                           const openLbl = (opening < 0) ? `Arrears UGX ${fmt(Math.abs(opening).toFixed(0))}` : (opening > 0 ? `Credit UGX ${fmt(opening.toFixed(0))}` : '0');
                           const adjLbl = adj ? `<div class="sub" style="margin-top:3px">Adj: <span class="mono">${adj > 0 ? '+' : ''}${fmt(adj.toFixed(0))}</span></div>` : '';
@@ -5319,11 +5417,20 @@ async function loadPage(page, el, label) {
             const s = x.student || {};
             return `<option value="${s.id}">${escapeHtml((s.first_name || '') + ' ' + (s.last_name || ''))}${s.student_id ? ` (${escapeHtml(s.student_id)})` : ''}</option>`;
         }).join('');
-        const selectedStudentFilter = role === 'parent' ? ((document.getElementById('fees-student-filter')?.value || '').trim()) : '';
+        let selRaw = role === 'parent' ? ((document.getElementById('fees-student-filter')?.value || '').trim()) : '';
+        if (!selRaw && MY_FEES_CHILD) selRaw = MY_FEES_CHILD; // keep the remembered choice across re-renders
+        const multiChild = role === 'parent' && studentRows.length > 1;
+        // Decide whose fees to show. An explicit "All linked children" pick shows
+        // overview-only cards (no payment forms) so money can never be sent for
+        // the wrong learner; before any choice, default to the first child.
+        let effectiveFilter = selRaw;
+        if (effectiveFilter === '__ALL__') effectiveFilter = '';
+        else if (!effectiveFilter && multiChild) effectiveFilter = String(((studentRows[0] || {}).student || {}).id || '');
 
         const cards = studentRows.map(x => {
             const s = x.student || {};
-            if (selectedStudentFilter && String(s.id) !== String(selectedStudentFilter)) return '';
+            if (effectiveFilter && String(s.id) !== String(effectiveFilter)) return '';
+            const payFormsVisible = !multiChild || (!!effectiveFilter && String(s.id) === String(effectiveFilter));
             const items = x.charge_items || [];
             const base = Number(x.base_due || 0);
             const extras = Number(x.extras_total || 0);
@@ -5332,12 +5439,12 @@ async function loadPage(page, el, label) {
             const paid = Number(x.paid || 0);
             const bal = Number(x.balance || 0);
             const pendingAmt = Math.max(total - paid - bal, 0);
-            const recent = (payByStu[s.id] || []).slice(0, 8).map(p => `<div class="ri"><div class="ri-info"><div class="rn">UGX ${fmt(p.amount || 0)} <span class="sub">${escapeHtml(paymentMethodLabel(p.method))}</span></div><div class="rd">${(p.received_at || '').toString().slice(0, 19).replace('T',' ')}${p.reference ? ' · Ref: ' + escapeHtml(p.reference) : ''}${p.receipt_number ? ' · Receipt: ' + escapeHtml(p.receipt_number) : ''}</div></div><div class="ri-end"><span class="badge ${p.status==='approved'||p.status==='received'?'green':''}">${escapeHtml(p.status || '')}</span></div></div>`).join('') || `<div class="sub">No payments recorded yet.</div>`;
+            const recent = (payByStu[s.id] || []).slice(0, 8).map(p => `<div class="ri"><div class="ri-info"><div class="rn">UGX ${fmt(p.amount || 0)} <span class="sub">${escapeHtml(paymentMethodLabel(p.method))}</span></div><div class="rd">${(p.received_at || '').toString().slice(0, 19).replace('T',' ')}${p.reference ? ' · Ref: ' + escapeHtml(p.reference) : ''}${p.receipt_number ? ' · Receipt: ' + escapeHtml(p.receipt_number) : ''}</div></div><div class="ri-end"><span class="badge ${p.status==='approved'||p.status==='received'?'green':''}">${escapeHtml(humanStatus(p.status))}</span></div></div>`).join('') || `<div class="sub">No payments recorded yet.</div>`;
             const itemRows = (items || []).map(c => `<tr><td><strong>${escapeHtml(c.title || '')}</strong><div class="sub">${escapeHtml(c.description || '')}</div></td><td style="font-weight:900;color:var(--m)">UGX ${fmt(c.amount || 0)}</td><td style="font-size:12px;color:var(--66)">${c.due_date || '-'}</td></tr>`).join('') || `<tr><td colspan="3" style="color:var(--99)">No additional class charges.</td></tr>`;
             const bankItems = (payByStu[s.id] || []).filter(p => (p.method || '').toLowerCase() === 'bank').slice(0, 6).map(p => `
               <div class="ri">
                 <div class="ri-info">
-                  <div class="rn">Bank payment: UGX ${fmt(p.amount || 0)} <span class="sub">${escapeHtml(p.status || '')}</span></div>
+                  <div class="rn">Bank payment: UGX ${fmt(p.amount || 0)} <span class="sub">${escapeHtml(humanStatus(p.status))}</span></div>
                   <div class="rd">${(p.received_at || '').toString().slice(0, 19).replace('T',' ')}${p.reference ? ' · Ref: ' + escapeHtml(p.reference) : ''}</div>
                 </div>
                 <div class="ri-end">
@@ -5348,7 +5455,7 @@ async function loadPage(page, el, label) {
             const mobileItems = (payByStu[s.id] || []).filter(p => ['mtn_momo', 'airtel_money'].includes((p.method || '').toLowerCase())).slice(0, 8).map(p => `
               <div class="ri">
                 <div class="ri-info">
-                  <div class="rn">${escapeHtml(paymentMethodLabel(p.method))}: UGX ${fmt(p.amount || 0)} <span class="sub">${escapeHtml(p.status || '')}</span></div>
+                  <div class="rn">${escapeHtml(paymentMethodLabel(p.method))}: UGX ${fmt(p.amount || 0)} <span class="sub">${escapeHtml(humanStatus(p.status))}</span></div>
                   <div class="rd">${(p.received_at || '').toString().slice(0, 19).replace('T',' ')}${p.reference ? ' · Txn: ' + escapeHtml(p.reference) : ''}${p.notes ? ' · ' + escapeHtml(p.notes) : ''}</div>
                 </div>
                 <div class="ri-end">
@@ -5362,7 +5469,7 @@ async function loadPage(page, el, label) {
               <div class="card" style="border-left:4px solid var(--m);margin-bottom:12px">
                 <div class="card-head"><div class="card-title">${escapeHtml((s.first_name||'') + ' ' + (s.last_name||''))}</div><div class="sub">${escapeHtml(s.student_id || '')} · ${escapeHtml((s.current_class_level||'-') + (s.section||''))}</div></div>
                 <div class="card-body">
-                  <div class="ri" style="margin-bottom:12px"><div class="ri-info"><div class="rn">Selected learner</div><div class="rd">${escapeHtml(paymentPurpose)}</div></div></div>
+                  <div class="ri" style="margin-bottom:12px"><div class="ri-info"><div class="rn">${payFormsVisible ? 'Selected learner' : 'Fee overview'}</div><div class="rd">${escapeHtml(paymentPurpose)}</div></div></div>
                   <div class="stats stats-3" style="margin:0 0 12px 0">
                     <div class="stat-card"><div class="stat-num">UGX ${fmt(paid)}</div><div class="stat-label">Paid</div><div class="stat-accent green"></div></div>
                     <div class="stat-card"><div class="stat-num">UGX ${fmt(pendingAmt)}</div><div class="stat-label">Pending</div><div class="stat-accent gold"></div></div>
@@ -5385,6 +5492,7 @@ async function loadPage(page, el, label) {
                   <div style="height:12px"></div>
                   <div class="card" style="margin:0"><div class="card-head"><div class="card-title">Recent Payments</div></div><div class="card-body">${recent}</div></div>
                   <div style="height:12px"></div>
+                  ${payFormsVisible ? `
                   <div class="grid-2">
                   <div class="card" style="margin:0;border-left:4px solid var(--m)"><div class="card-head"><div class="card-title">Mobile Money Payment</div><div class="sub">Fastest option</div></div>
                     <div class="card-body">
@@ -5393,7 +5501,7 @@ async function loadPage(page, el, label) {
                       <input type="hidden" id="mm-purpose-${s.id}" value="${escapeHtml(paymentPurpose)}">
                       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:10px">
                         <div class="field" style="margin:0;min-width:180px"><label>Amount (UGX)</label><input class="field-input" id="mm-amt-${s.id}" type="number" min="0" placeholder="e.g. 50000"></div>
-                        <div class="field" style="margin:0;min-width:220px"><label>Parent phone number</label><input class="field-input" id="mm-phone-${s.id}" value="${escapeHtml(currentUser.username || s.parent_phone || '')}" placeholder="Enter parent phone e.g. 0700000000 or 256700000000"></div>
+                        <div class="field" style="margin:0;min-width:220px"><label>${role === 'student' ? 'Phone number that will pay' : 'Parent phone number'}</label><input class="field-input" id="mm-phone-${s.id}" value="${escapeHtml(s.parent_phone || '')}" placeholder="e.g. 0700000000 or 256700000000"></div>
                         <div class="field" style="margin:0;min-width:220px"><label>Provider</label>
                           <select class="field-select" id="mm-method-${s.id}">
                             <option value="mtn_momo">MTN Mobile Money</option>
@@ -5442,6 +5550,7 @@ async function loadPage(page, el, label) {
                     </div>
                   </div>
                   </div>
+                  ` : '<div class="sub" style="margin-top:10px;border:1px dashed var(--e);padding:10px;border-radius:10px">Payment options are hidden while viewing all children. Pick one child in the “Select child to pay for” box above, then pay here — this prevents paying the wrong learner.</div>'}
                   <div class="sub" style="margin-top:10px">Total due = base fees + extras for this term. If you think something is wrong, contact the bursar.</div>
                 </div>
               </div>`;
@@ -5456,8 +5565,8 @@ async function loadPage(page, el, label) {
                   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
                     <div class="field" style="margin:0;min-width:320px">
                       <label>Select child to pay for</label>
-                      <select class="field-select" id="fees-student-filter" onchange="loadPage('my_fees', null, 'Fees & Payments')">
-                        <option value="">All linked children</option>
+                      <select class="field-select" id="fees-student-filter" onchange="MY_FEES_CHILD=this.value; loadPage('my_fees', null, 'Fees & Payments')">
+                        <option value="__ALL__">All linked children (overview)</option>
                         ${selectorChoices}
                       </select>
                     </div>
@@ -5468,7 +5577,7 @@ async function loadPage(page, el, label) {
             ${cards || noStudentRecordsMessage(role)}
           </div>`;
         const filterEl = document.getElementById('fees-student-filter');
-        if (filterEl && selectedStudentFilter) filterEl.value = selectedStudentFilter;
+        if (filterEl) filterEl.value = effectiveFilter || '__ALL__';
         setTimeout(() => { try { wireBankSlipZones(); } catch {} try { wireMobileMoneyPhoneInputs(); } catch {} }, 0);
     } else if (page === 'approvals') {
         const role = (currentUser.profile && currentUser.profile.role) || 'admin';
@@ -6307,14 +6416,42 @@ async function saveUser() {
         }
         if (pwMode === 'auto') {
             if (!canManagePasswordResetsClient()) { flash('Only the super admin, headteacher, or DOS can reset passwords.'); return; }
-            const ok = confirm('Auto-generate a NEW temporary password for this user?');
-            if (ok) {
-                const r = await API.fetch(`/users/${id}/reset-password/`, { method: 'POST', body: JSON.stringify({ password_mode: 'auto', auto_password: true }) });
-                credentialResult = r;
-                finalUsername = (r && r.credentials && r.credentials.username) || finalUsername;
-                initialPassword = r && r._initial_password ? r._initial_password : null;
-                handover = r && r.handover ? r.handover : null;
-            }
+            const finishAutoSave = () => {
+                closeModal('modal-user');
+                loadPage('users');
+                if (initialPassword) {
+                    const lines = [
+                        `Username: ${finalUsername}`,
+                        `Temporary Password: ${initialPassword}`,
+                        `Role: ${role}`,
+                    ];
+                    const creds = credentialResult && credentialResult.credentials ? credentialResult.credentials : null;
+                    if (creds && creds.email_address) lines.push(`Email: ${creds.email_address}`);
+                    if (creds && creds.phone_number) lines.push(`Phone: ${creds.phone_number}`);
+                    lines.push(...credentialDeliveryLines(credentialResult && credentialResult.delivery));
+                    showHandover('Account Credentials', lines, handover);
+                } else {
+                    flash('User saved.');
+                }
+            };
+            confirmAction({
+                title: 'Auto-generate a new temporary password?',
+                body: 'The current password stops working and a fresh temporary password is issued to the user.',
+                okLabel: 'Generate Password',
+                onOk: async () => {
+                    try {
+                        const r = await API.fetch(`/users/${id}/reset-password/`, { method: 'POST', body: JSON.stringify({ password_mode: 'auto', auto_password: true }) });
+                        credentialResult = r;
+                        finalUsername = (r && r.credentials && r.credentials.username) || finalUsername;
+                        initialPassword = r && r._initial_password ? r._initial_password : null;
+                        handover = r && r.handover ? r.handover : null;
+                    } catch (e) {
+                        flashError((e && e.detail) ? e.detail : 'Failed to reset password.');
+                    }
+                    finishAutoSave();
+                },
+            });
+            return;
         }
     }
 
@@ -6345,15 +6482,20 @@ async function deleteUser(id, username) {
     if (!id) return;
     const me = currentUser && currentUser.id ? currentUser.id : null;
     if (me && Number(me) === Number(id)) { flash('You cannot delete your own account.'); return; }
-    const ok = confirm(`Delete user '${username || id}'? This cannot be undone.`);
-    if (!ok) return;
-    try {
-        await API.fetch(`/users/${id}/`, { method: 'DELETE' });
-        flash('User deleted.');
-        loadPage('users');
-    } catch (e) {
-        flash((e && e.detail) ? e.detail : 'Failed to delete user.');
-    }
+    confirmAction({
+        title: `Delete user '${username || id}'?`,
+        body: 'This permanently removes the account. This cannot be undone.',
+        okLabel: 'Delete User',
+        onOk: async () => {
+            try {
+                await API.fetch(`/users/${id}/`, { method: 'DELETE' });
+                flash('User deleted.');
+                loadPage('users');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to delete user.');
+            }
+        },
+    });
 }
 
 function recommendedUsername(firstName, lastName, role = 'user') {
@@ -6653,15 +6795,21 @@ async function assignClassTeacherFromModal() {
 async function unassignClassTeacherFromModal() {
     const id = Number(document.getElementById('t-id')?.value || 0);
     if (!id) return;
-    if (!confirm('Remove class teacher assignment for this teacher?')) return;
-    try {
-        const t = await API.fetch(`/teachers/${id}/unassign-class-teacher/`, { method: 'POST', body: JSON.stringify({}) });
-        flash('Class teacher unassigned.');
-        await refreshClassTeacherBox(t);
-        if (CURRENT_PAGE === 'teachers') loadPage('teachers');
-    } catch (e) {
-        flash((e && e.detail) ? e.detail : 'Failed to unassign class teacher.');
-    }
+    confirmAction({
+        title: 'Remove class teacher assignment?',
+        body: 'This teacher will no longer be the class teacher for that class.',
+        okLabel: 'Remove Assignment',
+        onOk: async () => {
+            try {
+                const t = await API.fetch(`/teachers/${id}/unassign-class-teacher/`, { method: 'POST', body: JSON.stringify({}) });
+                flash('Class teacher unassigned.');
+                await refreshClassTeacherBox(t);
+                if (CURRENT_PAGE === 'teachers') loadPage('teachers');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to unassign class teacher.');
+            }
+        },
+    });
 }
 
 async function openTeacherEdit(id) {
@@ -6794,10 +6942,20 @@ async function toggleSubjectActive(id, is_active) {
 }
 
 async function deleteSubject(id) {
-    if (!confirm('Delete this subject? This may affect teachers/class setups.')) return;
-    await API.fetch(`/subjects/${id}/`, { method: 'DELETE' });
-    flash('Deleted.');
-    loadPage('subjects');
+    confirmAction({
+        title: 'Delete this subject?',
+        body: 'This may affect teachers and class setups that use the subject.',
+        okLabel: 'Delete Subject',
+        onOk: async () => {
+            try {
+                await API.fetch(`/subjects/${id}/`, { method: 'DELETE' });
+                flash('Deleted.');
+                loadPage('subjects');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to delete subject.');
+            }
+        },
+    });
 }
 
 async function attachSubject() {
@@ -6811,10 +6969,20 @@ async function attachSubject() {
 }
 
 async function deleteClassSubject(id) {
-    if (!confirm('Remove this subject from the class?')) return;
-    await API.fetch(`/class-subjects/${id}/`, { method: 'DELETE' });
-    flash('Removed.');
-    loadPage('subjects');
+    confirmAction({
+        title: 'Remove this subject from the class?',
+        body: 'The subject will no longer be taught under this class setup.',
+        okLabel: 'Remove Subject',
+        onOk: async () => {
+            try {
+                await API.fetch(`/class-subjects/${id}/`, { method: 'DELETE' });
+                flash('Removed.');
+                loadPage('subjects');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to remove subject.');
+            }
+        },
+    });
 }
 
 // ----- Terms -----
@@ -6850,17 +7018,38 @@ async function saveTermEdit() {
     loadPage('terms');
 }
 
-async function lockMarks(id) {
-    const reason = prompt('Reason (optional):') || '';
-    await API.fetch(`/terms/${id}/lock-marks/`, { method: 'POST', body: JSON.stringify({ reason }) });
-    flash('Marks locked.');
-    loadPage('terms', null, 'Terms');
+async function lockMarks(id, academic_year, term_number) {
+    confirmAction({
+        title: `Lock marks for Term ${term_number || ''} ${academic_year || ''}?`.trim(),
+        body: 'Teachers can no longer enter or edit marks for this term, and report cards stay held until marks are unlocked. You can unlock later from this page.',
+        okLabel: 'Lock Marks',
+        onOk: async () => {
+            try {
+                await API.fetch(`/terms/${id}/lock-marks/`, { method: 'POST', body: JSON.stringify({ reason: 'Locked from web UI' }) });
+                flash('Marks locked.');
+                loadPage('terms', null, 'Terms');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to lock marks.');
+            }
+        },
+    });
 }
 
-async function unlockMarks(id) {
-    await API.fetch(`/terms/${id}/unlock-marks/`, { method: 'POST', body: JSON.stringify({}) });
-    flash('Marks unlocked.');
-    loadPage('terms', null, 'Terms');
+async function unlockMarks(id, academic_year, term_number) {
+    confirmAction({
+        title: `Unlock marks for Term ${term_number || ''} ${academic_year || ''}?`.trim(),
+        body: 'Teachers can edit marks again, and held report cards become available for release.',
+        okLabel: 'Unlock Marks',
+        onOk: async () => {
+            try {
+                await API.fetch(`/terms/${id}/unlock-marks/`, { method: 'POST', body: JSON.stringify({}) });
+                flash('Marks unlocked.');
+                loadPage('terms', null, 'Terms');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to unlock marks.');
+            }
+        },
+    });
 }
 
 async function syncTermPublicHolidays(id) {
@@ -6935,9 +7124,20 @@ async function createDepositBatchFromSelected() {
 }
 
 async function markDepositPosted(id) {
-    await API.fetch(`/deposit-batches/${id}/mark-posted/`, { method: 'POST', body: JSON.stringify({}) });
-    flash('Batch marked posted.');
-    loadPage('deposits', null, 'Deposits');
+    confirmAction({
+        title: 'Mark this bank batch as posted?',
+        body: 'Posted batches are locked: payments inside can no longer be edited or removed. Make sure the bank statement matches first.',
+        okLabel: 'Mark Posted',
+        onOk: async () => {
+            try {
+                await API.fetch(`/deposit-batches/${id}/mark-posted/`, { method: 'POST', body: JSON.stringify({}) });
+                flash('Batch marked posted.');
+                loadPage('deposits', null, 'Deposits');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to mark batch posted.');
+            }
+        },
+    });
 }
 
 let depbState = { batch: null, payments: [] };
@@ -7027,15 +7227,20 @@ async function removeSelectedPaymentsFromBatch() {
 
     const ids = depbSelectedIds();
     if (!ids.length) { flash('Select payments to remove.'); return; }
-    if (!confirm(`Remove ${ids.length} payment(s) from this batch?`)) return;
-
-    try {
-        const res = await API.fetch(`/deposit-batches/${batch.id}/remove-payments/`, { method: 'POST', body: JSON.stringify({ ids }) });
-        flash(`Removed ${res.removed || 0} payment(s).`);
-        await openDepositBatch(batch.id);
-    } catch (e) {
-        flash((e && e.detail) ? e.detail : 'Failed to remove payments.');
-    }
+    confirmAction({
+        title: `Remove ${ids.length} payment(s) from this batch?`,
+        body: 'The payments stay recorded; they just leave this bank batch.',
+        okLabel: 'Remove Payments',
+        onOk: async () => {
+            try {
+                const res = await API.fetch(`/deposit-batches/${batch.id}/remove-payments/`, { method: 'POST', body: JSON.stringify({ ids }) });
+                flash(`Removed ${res.removed || 0} payment(s).`);
+                await openDepositBatch(batch.id);
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to remove payments.');
+            }
+        },
+    });
 }
 
 function printDepositBatchReportFromModal() {
@@ -7073,39 +7278,78 @@ async function createExpense() {
 }
 
 async function approveExpense(id) {
-    const review_notes = prompt('Internal review notes (optional):') || '';
-    await API.fetch(`/expenses/${id}/approve/`, { method: 'POST', body: JSON.stringify({ review_notes }) });
-    flash('Expense approved.');
-    loadPage('expenses', null, 'Expenses');
+    confirmAction({
+        title: 'Approve this expense?',
+        body: 'The expense is recorded as approved spending.',
+        okLabel: 'Approve Expense',
+        textField: true,
+        textFieldLabel: 'Private note (optional):',
+        onOk: async (review_notes) => {
+            try {
+                await API.fetch(`/expenses/${id}/approve/`, { method: 'POST', body: JSON.stringify({ review_notes: review_notes || '' }) });
+                flash('Expense approved.');
+                loadPage('expenses', null, 'Expenses');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to approve expense.');
+            }
+        },
+    });
 }
 
 async function rejectExpense(id) {
-    const review_notes = prompt('Reason / notes (optional):') || '';
-    await API.fetch(`/expenses/${id}/reject/`, { method: 'POST', body: JSON.stringify({ review_notes }) });
-    flash('Expense rejected.');
-    loadPage('expenses', null, 'Expenses');
+    confirmAction({
+        title: 'Reject this expense?',
+        body: 'The expense is recorded as rejected.',
+        okLabel: 'Reject Expense',
+        textField: true,
+        textFieldLabel: 'Reason / notes (optional):',
+        onOk: async (review_notes) => {
+            try {
+                await API.fetch(`/expenses/${id}/reject/`, { method: 'POST', body: JSON.stringify({ review_notes: review_notes || '' }) });
+                flash('Expense rejected.');
+                loadPage('expenses', null, 'Expenses');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to reject expense.');
+            }
+        },
+    });
 }
 
 async function blockResults(invoiceId, studentName) {
-    const reason = prompt(`Block results for ${studentName || 'this student'}?\nReason (optional):`, 'Fees not cleared') || '';
-    try {
-        await API.fetch(`/invoices/${invoiceId}/block-results/`, { method: 'POST', body: JSON.stringify({ reason }) });
-        flash('Results blocked.');
-        loadPage('finance', null, 'Payments');
-    } catch (e) {
-        flash((e && e.detail) ? e.detail : 'Failed to block results.');
-    }
+    confirmAction({
+        title: `Withhold the report card for ${studentName || 'this student'}?`,
+        body: 'The learner\'s report card stays blocked until the bursar releases it.',
+        okLabel: 'Withhold Report',
+        textField: true,
+        textFieldLabel: 'Reason (optional):',
+        textFieldDefault: 'Fees not cleared',
+        onOk: async (reason) => {
+            try {
+                await API.fetch(`/invoices/${invoiceId}/block-results/`, { method: 'POST', body: JSON.stringify({ reason: reason || '' }) });
+                flash('Results withheld.');
+                loadPage('finance', null, 'Payments');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to block results.');
+            }
+        },
+    });
 }
 
 async function unblockResults(invoiceId) {
-    if (!confirm('Unblock results for this term?')) return;
-    try {
-        await API.fetch(`/invoices/${invoiceId}/unblock-results/`, { method: 'POST', body: JSON.stringify({}) });
-        flash('Results unblocked.');
-        loadPage('finance', null, 'Payments');
-    } catch (e) {
-        flash((e && e.detail) ? e.detail : 'Failed to unblock results.');
-    }
+    confirmAction({
+        title: 'Release this learner\'s report card?',
+        body: 'The withheld results become available again for this term.',
+        okLabel: 'Release Report',
+        onOk: async () => {
+            try {
+                await API.fetch(`/invoices/${invoiceId}/unblock-results/`, { method: 'POST', body: JSON.stringify({}) });
+                flash('Results released.');
+                loadPage('finance', null, 'Payments');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to unblock results.');
+            }
+        },
+    });
 }
 
 async function holdResultsForClass() {
@@ -7130,31 +7374,49 @@ async function releaseResultsForClass() {
     const class_id_raw = (document.getElementById('rh-class')?.value || '').trim();
     const class_id = class_id_raw ? Number(class_id_raw) : null;
     if (!year || !term) { flash('Pick year and term.'); return; }
-    if (!confirm('Release results for this scope?')) return;
-    try {
-        const res = await API.fetch('/invoices/release-results/', { method: 'POST', body: JSON.stringify({ year, term, class_id }) });
-        flash(`Released results for ${res.released || 0} invoice(s).`);
-        loadPage('finance', null, 'Payments');
-    } catch (e) {
-        flash((e && e.detail) ? e.detail : 'Failed to release results.');
-    }
+    confirmAction({
+        title: 'Release held report cards for this scope?',
+        body: 'All withheld results in the selected year/term/class become available again.',
+        okLabel: 'Release Results',
+        onOk: async () => {
+            try {
+                const res = await API.fetch('/invoices/release-results/', { method: 'POST', body: JSON.stringify({ year, term, class_id }) });
+                flash(`Released results for ${res.released || 0} invoice(s).`);
+                loadPage('finance', null, 'Payments');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to release results.');
+            }
+        },
+    });
 }
 
 async function deleteTerm(id) {
-    if (!confirm('Delete this archived term? This cannot be undone.')) return;
-    try {
-        const role = (currentUser.profile && currentUser.profile.role) || 'superadmin';
-        let force = false;
-        if (role === 'superadmin') {
-            force = confirm('Force delete term data too?\nThis will delete marks/invoices for this term/year.');
-        }
-        const qs = force ? '?force=true' : '';
-        await API.fetch(`/terms/${id}/delete/${qs}`, { method: 'DELETE' });
-        flash('Term deleted.');
-        loadPage('terms');
-    } catch (e) {
-        flash((e && e.detail) ? e.detail : 'Failed to delete term.');
-    }
+    confirmAction({
+        title: 'Delete this archived term?',
+        body: 'This cannot be undone.',
+        okLabel: 'Delete Term',
+        onOk: () => {
+            const role = (currentUser.profile && currentUser.profile.role) || 'superadmin';
+            const force = role === 'superadmin';
+            confirmAction({
+                title: force ? 'Also delete the term\'s marks and invoices?' : 'Delete term without touching its data?',
+                body: force
+                    ? 'Marks and invoices for this term/year are deleted along with the term. This cannot be undone.'
+                    : 'Only the term record is removed; its marks and invoices stay in the database.',
+                okLabel: force ? 'Delete Everything' : 'Delete Term Only',
+                onOk: async () => {
+                    try {
+                        const qs = force ? '?force=true' : '';
+                        await API.fetch(`/terms/${id}/delete/${qs}`, { method: 'DELETE' });
+                        flash('Term deleted.');
+                        loadPage('terms');
+                    } catch (e) {
+                        flashError((e && e.detail) ? e.detail : 'Failed to delete term.');
+                    }
+                },
+            });
+        },
+    });
 }
 
 function resetStudentParentMatch() {
@@ -7927,6 +8189,13 @@ async function mcSaveMarks() {
     const examType = (document.getElementById('mc-exam-type')?.value || '').trim();
     if (!subject) { flash('Enter/select a subject.'); return; }
     if (!year || !term) { flash('Set year and term.'); return; }
+    // 'Term weighted entry' needs the school to have configured exam stages for
+    // the term. Without one, the save can never succeed — explain that instead
+    // of letting a raw 400 reach the teacher.
+    if (!examType) {
+        flashError('No exam stage selected. This term has no exam structure configured yet — ask the admin to add exam stages under Terms > Assessment, or pick a specific stage in the Exam Stage box.');
+        return;
+    }
 
     const items = [];
     mcEachRow(tr => {
@@ -8049,9 +8318,9 @@ async function submitPaymentProof(studentId, academicYear, termNumber, method, p
     const chosenMethod = method === 'mobile'
         ? ((document.getElementById(`${prefix}-method-${studentId}`)?.value || '').trim() || 'mtn_momo')
         : method;
-    if (!amt) { flash('Enter amount.'); return; }
-    if (!img) { flash('Upload the payment proof image.'); return; }
-    if (!purpose) { flash('Payment purpose is missing for this student. Reload the page and try again.'); return; }
+    if (!amt) { flashError('Enter amount.'); return; }
+    if (!img) { flashError('Upload the payment proof image.'); return; }
+    if (!purpose) { flashError('Payment purpose is missing for this student. Reload the page and try again.'); return; }
     if (!academicYear || !termNumber) {
         // Still allow submit without term scoping, but warn.
         academicYear = null;
@@ -8074,7 +8343,7 @@ async function submitPaymentProof(studentId, academicYear, termNumber, method, p
         flash(`Submitted for approval for ${studentLabel || 'the selected student'}.`);
         loadPage('my_fees', null, 'Fees & Payments');
     } catch (e) {
-        flash((e && e.detail) ? e.detail : 'Failed to submit payment proof.');
+        flashError((e && e.detail) ? e.detail : 'Failed to submit payment proof.');
     }
 }
 
@@ -8086,9 +8355,14 @@ async function startMobilePayment(studentId, academicYear, termNumber) {
     const phone_number = normalizeMsisdnClient((document.getElementById(`mm-phone-${studentId}`)?.value || '').trim());
     const studentLabel = (document.getElementById(`mm-student-label-${studentId}`)?.value || '').trim();
     const purpose = (document.getElementById(`mm-purpose-${studentId}`)?.value || '').trim();
-    if (!amount || amount <= 0) { flash('Enter a valid mobile payment amount.'); return; }
-    if (!phone_number) { flash('Enter the phone number that will pay.'); return; }
-    if (!purpose) { flash('Payment purpose is missing for this student. Reload the page and try again.'); return; }
+    if (!amount || amount <= 0) { flashError('Enter a valid mobile payment amount.'); return; }
+    if (!phone_number) { flashError('Enter the phone number that will pay.'); return; }
+    // Ugandan mobile-money numbers normalize to 256 followed by 7XXXXXXXX / 1XXXXXXXX.
+    if (!/^256[71]\d{8}$/.test(phone_number)) {
+        flashError('That phone number does not look right. Use the number that will pay, e.g. 0771234567.');
+        return;
+    }
+    if (!purpose) { flashError('Payment purpose is missing for this student. Reload the page and try again.'); return; }
     try {
         const res = await API.fetch('/payment-submissions/mobile-initiate/', {
             method: 'POST',
@@ -8106,7 +8380,10 @@ async function startMobilePayment(studentId, academicYear, termNumber) {
         const paymentObj = (res && res.payment) ? res.payment : { id: res.id, amount, phone_number, method };
         showMobilePaymentModal(paymentObj, studentLabel);
     } catch (e) {
-        flash((e && e.detail) ? e.detail : 'Failed to start mobile payment.');
+        let d = (e && e.detail) ? e.detail : 'Failed to start mobile payment.';
+        // Gateway not configured yet: show parents a plain-language fallback, not setup jargon.
+        if (/credential/i.test(String(d))) d = 'Mobile money payments are temporarily unavailable for the school. Please use the bank payment option below, or contact the bursar.';
+        flashError(d);
     }
 }
 
@@ -8224,14 +8501,20 @@ async function toggleGuardianLink(id, isActive) {
 }
 
 async function deleteGuardianLink(id) {
-    if (!confirm('Delete this link?')) return;
-    try {
-        await API.fetch(`/guardian-links/${id}/`, { method: 'DELETE' });
-        flash('Deleted.');
-        loadPage('guardian_links', null, 'Guardian Links');
-    } catch (e) {
-        flash((e && e.detail) ? e.detail : 'Failed to delete link.');
-    }
+    confirmAction({
+        title: 'Remove this parent-child link?',
+        body: 'The parent will no longer see this child\'s fees or report cards. The accounts themselves stay.',
+        okLabel: 'Remove Link',
+        onOk: async () => {
+            try {
+                await API.fetch(`/guardian-links/${id}/`, { method: 'DELETE' });
+                flash('Link removed.');
+                loadPage('guardian_links', null, 'Guardian Links');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to delete link.');
+            }
+        },
+    });
 }
 
 async function loadNotifications(cat) {
@@ -8307,6 +8590,7 @@ function clearAnnouncementForm() {
     document.getElementById('an-title').value = '';
     document.getElementById('an-body').value = '';
     document.getElementById('an-aud').value = '';
+    csvToAudienceBoxes('an-aud-box', '');
     const tpl = document.getElementById('an-tpl'); if (tpl) tpl.value = '';
     const exp = document.getElementById('an-exp'); if (exp) exp.value = '';
     document.getElementById('an-pub').checked = true;
@@ -8315,6 +8599,26 @@ function clearAnnouncementForm() {
     const del = document.getElementById('an-del');
     if (del) del.style.display = 'none';
     clearAnnouncementImage();
+}
+
+// Audience checkbox groups (Announcements + Events): ticked boxes build the
+// CSV that the hidden #an-aud / #ev-aud input carries to the API.
+function audienceBoxesToCsv(boxId) {
+    const box = document.getElementById(boxId);
+    if (!box) return '';
+    return Array.from(box.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value).join(',');
+}
+function csvToAudienceBoxes(boxId, csv) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    const set = new Set(String(csv || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
+    box.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = set.has(cb.value); });
+}
+function wireAudienceBoxes(boxId, hiddenId) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    const sync = () => { const hid = document.getElementById(hiddenId); if (hid) hid.value = audienceBoxesToCsv(boxId); };
+    box.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.addEventListener('change', sync));
 }
 
 async function openAnnouncementAdd() {
@@ -8358,6 +8662,7 @@ async function openAnnouncementEdit(id) {
     document.getElementById('an-title').value = a.title || '';
     document.getElementById('an-body').value = a.body || '';
     document.getElementById('an-aud').value = (a.audience_roles || []).join(', ');
+    csvToAudienceBoxes('an-aud-box', (a.audience_roles || []).join(','));
     const tpl = document.getElementById('an-tpl'); if (tpl) tpl.value = '';
     if (document.getElementById('an-img')) document.getElementById('an-img').value = a.image_url || '';
     const exp = document.getElementById('an-exp');
@@ -8458,9 +8763,21 @@ function wireAnnouncementImageControls() {
 async function deleteAnnouncement() {
     const id = document.getElementById('an-id').value;
     if (!id) return;
-    await API.fetch(`/announcements/${id}/`, { method: 'DELETE' });
-    flash('Announcement deleted.');
-    loadPage('announcements');
+    const title = (document.getElementById('an-title')?.value || '').trim();
+    confirmAction({
+        title: 'Delete this announcement?',
+        body: `"${title || 'This announcement'}" will be removed immediately for every audience. This cannot be undone.`,
+        okLabel: 'Delete Announcement',
+        onOk: async () => {
+            try {
+                await API.fetch(`/announcements/${id}/`, { method: 'DELETE' });
+                flash('Announcement deleted.');
+                loadPage('announcements');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to delete announcement.');
+            }
+        },
+    });
 }
 
 async function startNewTerm() {
@@ -9085,9 +9402,15 @@ function flash(msg, type) {
 function flashError(msg) { flash(msg, 'error'); }
 
 let CONFIRM_CB = null;
+let CONFIRM_MODE = null; // null = plain confirm, 'require' = typed confirmation, 'text' = free-text answer passed to onOk
+let HASH_NAV_GUARD = false;
+// Parent's explicit child choice on the Fees & Payments page ('' = nothing chosen
+// yet, '__ALL__' = the parent explicitly picked "All linked children" overview).
+let MY_FEES_CHILD = '';
 function confirmAction(opts) {
     const o = opts || {};
     CONFIRM_CB = o.onOk || null;
+    CONFIRM_MODE = o.textField ? 'text' : (o.requireText ? 'require' : null);
     document.getElementById('cf-title').textContent = o.title || 'Are you sure?';
     document.getElementById('cf-body').innerHTML = o.body || 'This action cannot be undone.';
     const wrap = document.getElementById('cf-input-wrap');
@@ -9096,29 +9419,48 @@ function confirmAction(opts) {
         wrap.style.display = 'block';
         document.getElementById('cf-input-label').textContent = o.requireTextLabel || `Type "${o.requireText}" to confirm`;
         input.value = '';
+    } else if (o.textField) {
+        wrap.style.display = 'block';
+        document.getElementById('cf-input-label').textContent = o.textFieldLabel || 'Reason (optional):';
+        input.value = o.textFieldDefault || '';
     } else {
         wrap.style.display = 'none';
         input.value = '';
     }
     document.getElementById('cf-ok').textContent = o.okLabel || 'Confirm';
     openModal('modal-confirm');
-    setTimeout(() => { try { input && !o.requireText && input.blur(); } catch {} }, 50);
+    setTimeout(() => { try { input && !o.requireText && input.focus(); } catch {} }, 50);
 }
 
 function confirmActionOk() {
-    const requireText = document.getElementById('cf-input-wrap').style.display !== 'none';
-    const typed = (document.getElementById('cf-input').value || '').trim().toLowerCase();
+    const mode = CONFIRM_MODE;
+    const rawVal = (document.getElementById('cf-input').value || '').trim();
     const cb = CONFIRM_CB;
-    if (requireText) {
+    if (mode === 'require') {
         const expected = (document.getElementById('cf-input-label').textContent.match(/"([^"]+)"/) || [])[1] || '';
-        if (!expected || typed !== expected.toLowerCase()) {
+        if (!expected || rawVal.toLowerCase() !== expected.toLowerCase()) {
             flashError(`Type "${expected}" exactly to confirm.`);
             return;
         }
     }
     closeModal('modal-confirm');
     CONFIRM_CB = null;
-    if (cb) cb();
+    CONFIRM_MODE = null;
+    if (cb) cb(mode === 'text' ? rawVal : undefined);
+}
+
+// Plain-language status words: internal values like 'pending' or 'received'
+// are meaningless to a first-time bursar or parent.
+function humanStatus(s) {
+    const map = {
+        pending: 'Waiting for approval', approved: 'Approved', received: 'Confirmed',
+        rejected: 'Rejected', reversed: 'Cancelled', partial: 'Part paid',
+        unpaid: 'Unpaid', paid: 'Paid', open: 'Open', cancelled: 'Cancelled',
+        review_pending: 'Waiting for approval',
+    };
+    const v = String(s || '').toLowerCase();
+    if (map[v]) return map[v];
+    return s ? String(s).replace(/\b\w/g, c => c.toUpperCase()) : '';
 }
 
 // Shared, role-aware explanation for "we found no student records" — used by
@@ -9602,21 +9944,38 @@ async function sendTestCredentialFromForm() {
     let payload = {};
 
     if (svc === 'gmail_smtp' || svc === 'email_smtp') {
-        const to_email = (prompt('Test email: send to which email address?') || '').trim();
-        if (!to_email) return;
-        payload = { to_email };
+        confirmAction({
+            title: 'Send a test email',
+            body: 'A short test message is sent through this provider.',
+            okLabel: 'Send Test Email',
+            textField: true,
+            textFieldLabel: 'Send to which email address?',
+            onOk: async (to_email) => {
+                if (!to_email) { flashError('Enter an email address.'); return; }
+                await runCredentialTest(id, { to_email });
+            },
+        });
     } else if (svc === 'megasms' || svc === 'twilio_sms') {
-        const to_number = (prompt('Test SMS: send to which phone number? (e.g. +2567...)') || '').trim();
-        if (!to_number) return;
-        const message = (prompt('Message (optional):', 'Test SMS from School Management System.') || '').trim();
-        payload = { to_number, message };
+        confirmAction({
+            title: 'Send a test SMS',
+            body: 'A short test message is sent through this provider.',
+            okLabel: 'Send Test SMS',
+            textField: true,
+            textFieldLabel: 'Send to which phone number? (e.g. +2567...)',
+            onOk: async (to_number) => {
+                if (!to_number) { flashError('Enter a phone number.'); return; }
+                await runCredentialTest(id, { to_number, message: 'Test SMS from School Management System.' });
+            },
+        });
     } else if (svc === 'zapier_webhook') {
-        payload = { payload: { event: 'test', source: 'bjs', at: new Date().toISOString() } };
+        await runCredentialTest(id, { payload: { event: 'test', source: 'bjs', at: new Date().toISOString() } });
     } else {
         flash('No test action for this service.');
         return;
     }
+}
 
+async function runCredentialTest(id, payload) {
     try {
         const res = await API.fetch(`/api-credentials/${id}/send-test/`, { method: 'POST', body: JSON.stringify(payload) });
         flash(res && res.detail ? res.detail : 'Test sent.');
@@ -9876,7 +10235,7 @@ function renderPaymentsRows(payments, canApprove) {
           ${p.receipt_image_url ? `<button class="btn btn-xs btn-ghost" onclick="viewImage('${escapeHtml(p.receipt_image_url)}')">Slip</button>` : ''}
           ${((p.status === 'approved' || p.status === 'received') ? `<button class="btn btn-xs btn-ghost" onclick="openReceiptPdf(${p.id})">PDF</button>` : '')}
         </td>
-        <td><span class="badge ${p.status === 'received' || p.status === 'approved' ? 'green' : (p.status === 'rejected' || p.status === 'reversed') ? 'red' : ''}">${escapeHtml(p.status || '')}</span>${p.received_by_username ? `<div class="sub">by ${escapeHtml(p.received_by_username)}</div>` : ''}</td>
+        <td><span class="badge ${p.status === 'received' || p.status === 'approved' ? 'green' : (p.status === 'rejected' || p.status === 'reversed') ? 'red' : ''}">${escapeHtml(humanStatus(p.status))}</span>${p.received_by_username ? `<div class="sub">by ${escapeHtml(p.received_by_username)}</div>` : ''}</td>
         <td style="white-space:nowrap">
           <button class="btn btn-xs btn-ghost" onclick="openStudentHistory(${p.student})">Student</button>
           <button class="btn btn-xs btn-ghost" onclick="openPaymentEdit(${p.id})">Edit</button>
@@ -9984,7 +10343,7 @@ async function terminateUserSessions(user_id) {
 async function disableUser(user_id) {
     confirmAction({
         title: 'Disable this account?',
-        body: 'The user can no longer sign in until an administrator re-enables the account.',
+        body: 'The user can no longer sign in until an administrator re-enables the account. You can re-enable them here any time.',
         okLabel: 'Disable User',
         onOk: async () => {
             try {
@@ -9993,6 +10352,23 @@ async function disableUser(user_id) {
                 loadPage('security');
             } catch (e) {
                 flashError((e && e.detail) ? e.detail : 'Failed to disable user.');
+            }
+        },
+    });
+}
+
+async function enableUser(user_id) {
+    confirmAction({
+        title: 'Re-enable this account?',
+        body: 'The user can sign in again with their existing password.',
+        okLabel: 'Enable User',
+        onOk: async () => {
+            try {
+                await API.fetch(`/users/${user_id}/`, { method: 'PATCH', body: JSON.stringify({ is_active: true }) });
+                flash('User re-enabled.');
+                loadPage('security');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to re-enable user.');
             }
         },
     });
@@ -11816,15 +12192,26 @@ async function saveCharge() {
 async function deleteCharge() {
     const id = document.getElementById('ch-id')?.value || '';
     if (!id) return;
-    if (!confirm('Delete this charge?')) return;
-    await API.fetch(`/class-charges/${id}/`, { method: 'DELETE' });
-    flash('Charge deleted.');
-    loadPage('charges');
+    confirmAction({
+        title: 'Delete this charge?',
+        body: 'The charge stops applying to the class. This cannot be undone.',
+        okLabel: 'Delete Charge',
+        onOk: async () => {
+            try {
+                await API.fetch(`/class-charges/${id}/`, { method: 'DELETE' });
+                flash('Charge deleted.');
+                loadPage('charges');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to delete charge.');
+            }
+        },
+    });
 }
 
 function clearEventForm() {
     const ids = ['ev-id', 'ev-title', 'ev-start', 'ev-end', 'ev-aud', 'ev-img', 'ev-desc'];
     ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    csvToAudienceBoxes('ev-aud-box', '');
     const tpl = document.getElementById('ev-tpl'); if (tpl) tpl.value = '';
     const pub = document.getElementById('ev-pub'); if (pub) pub.checked = true;
     clearEventImage();
@@ -11846,6 +12233,7 @@ async function openEventEdit(id) {
     document.getElementById('ev-start').value = e.start_date || '';
     document.getElementById('ev-end').value = e.end_date || '';
     document.getElementById('ev-aud').value = (e.audience_roles && e.audience_roles.length) ? e.audience_roles.join(',') : '';
+    csvToAudienceBoxes('ev-aud-box', (e.audience_roles || []).join(','));
     const tpl = document.getElementById('ev-tpl'); if (tpl) tpl.value = '';
     if (document.getElementById('ev-img')) document.getElementById('ev-img').value = e.image_url || '';
     document.getElementById('ev-desc').value = e.description || '';
@@ -11900,10 +12288,20 @@ async function createEventFromTemplate() {
 async function deleteEvent() {
     const id = document.getElementById('ev-id').value;
     if (!id) return;
-    if (!confirm('Delete this event?')) return;
-    await API.fetch(`/events/${id}/`, { method: 'DELETE' });
-    flash('Event deleted.');
-    loadPage('events');
+    confirmAction({
+        title: 'Delete this event?',
+        body: 'The event disappears from the calendar for everyone. This cannot be undone.',
+        okLabel: 'Delete Event',
+        onOk: async () => {
+            try {
+                await API.fetch(`/events/${id}/`, { method: 'DELETE' });
+                flash('Event deleted.');
+                loadPage('events');
+            } catch (e) {
+                flashError((e && e.detail) ? e.detail : 'Failed to delete event.');
+            }
+        },
+    });
 }
 
 function clearEventImage() {
