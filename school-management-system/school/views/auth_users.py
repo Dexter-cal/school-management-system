@@ -28,6 +28,20 @@ class UserViewSet(viewsets.ModelViewSet):
     serializer_class = UserSerializer
     permission_classes = [IsSuperUser]
 
+    @action(detail=False, methods=['get'], url_path='staff-brief',
+            permission_classes=[permissions.IsAuthenticated])
+    def staff_brief(self, request):
+        """Lightweight directory (id, username, name only) for any signed-in
+        staff role. Powers "received by" pickers on finance pages without
+        exposing the full user directory (emails, phones, roles) to bursars."""
+        qs = (User.objects.filter(is_active=True)
+              .order_by('first_name', 'last_name', 'username'))
+        data = []
+        for u in qs[:300]:
+            name = f"{u.first_name} {u.last_name}".strip() or u.username
+            data.append({'id': u.id, 'username': u.username, 'name': name})
+        return Response(data)
+
     def create(self, request, *args, **kwargs):
         role = request.data.get('role', 'admin')
         username = (request.data.get('username') or '').strip()

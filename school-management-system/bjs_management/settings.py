@@ -40,6 +40,17 @@ def _read_repo_env_value(name: str):
     return None
 
 
+def env_int(name: str, default: int) -> int:
+    """Tolerant integer parsing from the environment; falls back to default."""
+    raw = config(name, default=None)
+    if raw is None or str(raw).strip() == "":
+        return default
+    try:
+        return int(str(raw).strip())
+    except (TypeError, ValueError):
+        return default
+
+
 def env_bool(name: str, default: bool = False) -> bool:
     """
     More tolerant boolean parsing than decouple's strict cast=bool.
@@ -226,34 +237,43 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-STATICFILES_DIRS = [
-    BASE_DIR / "school" / "static",
-]
-
-# Use compressed manifest storage in production for better caching and integrity
-if not DEBUG and HAS_WHITENOISE:
-    STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+# NOTE: app static assets live in school/static/ and are collected via
+# AppDirectoriesFinder; STATICFILES_DIRS must not duplicate that path or
+# collectstatic reports skipped/conflicting files.
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 # Optional: support S3 media storage when `USE_S3` is enabled in the environment.
 USE_S3 = env_bool('USE_S3', default=False)
+
+# Django >= 4.2 style STORAGES setting (STATICFILES_STORAGE and
+# DEFAULT_FILE_STORAGE were removed in Django 5.1 and are silently ignored).
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+
 if USE_S3:
     try:
         # Lazy import to avoid hard dependency when not used
-        from storages.backends.s3boto3 import S3Boto3Storage  # type: ignore
+        import storages  # noqa: F401
+        from storages.backends.s3boto3 import S3Boto3Storage  # type: ignore  # noqa: F401
 
         AWS_ACCESS_KEY_ID = config('AWS_ACCESS_KEY_ID', default='')
         AWS_SECRET_ACCESS_KEY = config('AWS_SECRET_ACCESS_KEY', default='')
         AWS_STORAGE_BUCKET_NAME = config('AWS_STORAGE_BUCKET_NAME', default='')
         AWS_S3_REGION_NAME = config('AWS_S3_REGION_NAME', default='')
 
-        DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+        STORAGES["default"]["BACKEND"] = 'storages.backends.s3boto3.S3Boto3Storage'
     except Exception:
         # If django-storages is not installed, fall back to local media but log a warning.
         import warnings
         warnings.warn('USE_S3 is true but django-storages is not available; falling back to local MEDIA_ROOT.')
+
+# Use compressed manifest storage in production for better caching and integrity
+if not DEBUG and HAS_WHITENOISE:
+    STORAGES["staticfiles"]["BACKEND"] = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 
 # Keep CORS permissive for dev; production should be set explicitly via CORS_ALLOWED_ORIGINS.
@@ -264,7 +284,15 @@ CORS_ALLOWED_ORIGINS = config(
     cast=lambda v: [s.strip() for s in v.split(",") if s.strip()],
 )
 
-# Security defaults (tighten automatically when DEBUG=False)
+# ---------------------------------------------------------------------------
+# Security defaults
+#
+# Sensible production values are applied automatically when DEBUG=False, and
+# every setting can be overridden through the environment so hosts with a
+# TLS-terminating proxy or unusual setups can adapt without code changes.
+# In DEBUG=True (local dev / tests) the HTTPS-only switches stay off so the
+# dev server, Docker mount, and test client keep working unchanged.
+# ---------------------------------------------------------------------------
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
@@ -275,23 +303,30 @@ SESSION_COOKIE_HTTPONLY = True
 # We read CSRF from a meta tag in the SPA, so the cookie can safely be HttpOnly.
 CSRF_COOKIE_HTTPONLY = True
 
+# Trusted origins for CSRF (scheme-qualified). Needed in production for the
+# school domain; harmless to leave empty in DEBUG (same-origin requests only).
+CSRF_TRUSTED_ORIGINS = config(
+    "CSRF_TRUSTED_ORIGINS",
+    default="",
+    cast=lambda v: [s.strip() for s in v.split(",") if s.strip()],
+)
+
 if not DEBUG:
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = 31536000
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    SECURE_HSTS_PRELOAD = True
-    SECURE_BROWSER_XSS_FILTER = True
-    SECURE_SSL_REDIRECT = config("SECURE_SSL_REDIRECT", default=True, cast=bool)
-    SECURE_HSTS_SECONDS = config("SECURE_HSTS_SECONDS", default=60 * 60 * 24 * 30, cast=int)  # 30 days
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = config("SECURE_HSTS_INCLUDE_SUBDOMAINS", default=True, cast=bool)
-    SECURE_HSTS_PRELOAD = config("SECURE_HSTS_PRELOAD", default=False, cast=bool)
+    # Cookies: HTTPS-only in production unless explicitly forced otherwise.
+    SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", default=True)
+    CSRF_COOKIE_SECURE = env_bool("CSRF_COOKIE_SECURE", default=True)
+
+    # HSTS: one year, include subdomains, and preload-ready by default.
+    SECURE_HSTS_SECONDS = env_int("SECURE_HSTS_SECONDS", 31536000)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", default=True)
+    SECURE_HSTS_PRELOAD = env_bool("SECURE_HSTS_PRELOAD", default=True)
+
+    # Redirect plain HTTP to HTTPS behind the platform proxy.
+    SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", default=True)
+    # Trust the reverse proxy's X-Forwarded-Proto header (Render, nginx, Caddy).
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    CSRF_TRUSTED_ORIGINS = config(
-        "CSRF_TRUSTED_ORIGINS",
-        default="",
-        cast=lambda v: [s.strip() for s in v.split(",") if s.strip()],
-    )
+
+    SECURE_BROWSER_XSS_FILTER = True
 
 # Email delivery: use the console only in development. Production uses SMTP
 # unless an explicit backend is configured. SMTP credentials must be supplied
@@ -328,48 +363,69 @@ ALLOW_DEMO_SEED_IN_PRODUCTION = env_bool('ALLOW_DEMO_SEED_IN_PRODUCTION', defaul
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='webmaster@bitendejuniorschool.com')
 
 # Logging configuration
+# Production logs go to stdout/stderr (the platform captures them). The
+# debug.log file handler is only attached in development or when
+# LOG_TO_FILE=True is explicitly set (keeps containers writable-fs safe).
+LOG_TO_FILE = env_bool('LOG_TO_FILE', default=DEBUG)
+
+_active_handlers = ['console']
+_formatters = {
+    'verbose': {
+        'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
+        'style': '{',
+    },
+    # Human-readable one-line console format for production.
+    'console': {
+        'format': '[{asctime}] {levelname} {name}: {message}',
+        'style': '{',
+        'datefmt': '%Y-%m-%d %H:%M:%S',
+    },
+}
+
+_handlers = {
+    'console': {
+        'level': 'INFO',
+        'class': 'logging.StreamHandler',
+        'formatter': 'console'
+    },
+}
+
+if LOG_TO_FILE:
+    _active_handlers.append('file')
+    _handlers['file'] = {
+        'level': 'INFO',
+        'class': 'logging.FileHandler',
+        'filename': os.path.join(BASE_DIR, 'debug.log'),
+        'formatter': 'verbose'
+    }
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
-    'formatters': {
-        'verbose': {
-            'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
-            'style': '{',
-        },
-        'simple': {
-            'format': '{levelname} {message}',
-            'style': '{',
-        },
-    },
-    'handlers': {
-        'console': {
-            'level': 'INFO',
-            'class': 'logging.StreamHandler',
-            'formatter': 'simple'
-        },
-        'file': {
-            'level': 'INFO',
-            'class': 'logging.FileHandler',
-            'filename': os.path.join(BASE_DIR, 'debug.log'),
-            'formatter': 'verbose'
-        },
-    },
+    'formatters': _formatters,
+    'handlers': _handlers,
     'loggers': {
         'django': {
-            'handlers': [ 'console', 'file' ],
+            'handlers': _active_handlers,
             'level': 'INFO',
             'propagate': True,
         },
         'school': {
-            'handlers': [ 'console', 'file' ],
+            'handlers': _active_handlers,
             'level': 'INFO',
             'propagate': False,
         },
         'twilio': {
-            'handlers': [ 'console', 'file' ],
+            'handlers': _active_handlers,
             'level': 'INFO',
             'propagate': False,
-        }
+        },
+        # Keep gunicorn/platform noise readable; errors always surface.
+        'gunicorn.error': {
+            'handlers': _active_handlers,
+            'level': 'INFO',
+            'propagate': False,
+        },
     }
 }
 

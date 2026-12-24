@@ -1053,7 +1053,15 @@ class PromotionViewSet(viewsets.ViewSet):
 
 
 class AcademicTermViewSet(viewsets.ViewSet):
-    permission_classes = [permissions.IsAuthenticated, CanManageTerms]
+    # Term info (active term, list, calendar) is display data every signed-in
+    # role needs (topbar badge, fee terms, report-card pickers). Mutations stay
+    # restricted to term managers.
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method in permissions.SAFE_METHODS:
+            return [permissions.IsAuthenticated()]
+        return [CanManageTerms()]
 
     def list(self, request):
         active_term = _current_term()
@@ -2430,7 +2438,15 @@ class ExamPaperViewSet(viewsets.ModelViewSet):
 class ExamTypeViewSet(SimpleFilterMixin, viewsets.ModelViewSet):
     queryset = ExamType.objects.all()
     serializer_class = ExamTypeSerializer
-    permission_classes = [permissions.IsAuthenticated, CanManageTerms]
+    # Teachers must be able to LIST exam types (assessment pickers, exam-stage
+    # flows); creating/editing them stays with term managers.
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method in permissions.SAFE_METHODS:
+            return [permissions.IsAuthenticated()]
+        return [CanManageTerms()]
+
     simple_filters = ['is_active', 'exam_type']
     search_fields = ['name', 'description']
     ordering_fields = ['name', 'created_at']
@@ -2440,7 +2456,14 @@ class ExamTypeViewSet(SimpleFilterMixin, viewsets.ModelViewSet):
 class AcademicCalendarEventViewSet(SimpleFilterMixin, viewsets.ModelViewSet):
     queryset = AcademicCalendarEvent.objects.all()
     serializer_class = AcademicCalendarEventSerializer
-    permission_classes = [permissions.IsAuthenticated, CanManageTerms]
+    # Calendar events (holidays, exam dates) are read-only info for every role.
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method in permissions.SAFE_METHODS:
+            return [permissions.IsAuthenticated()]
+        return [CanManageTerms()]
+
     simple_filters = ['academic_term', 'event_type', 'exam_type']
     search_fields = ['title', 'description']
     ordering_fields = ['event_date', 'created_at']

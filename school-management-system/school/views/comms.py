@@ -57,13 +57,17 @@ class SecurityAuditLogViewSet(viewsets.ReadOnlyModelViewSet):
                 | Q(user__username__icontains=q)
             )
 
-        # Optional limit for the SPA.
+        # Optional limit/offset for the SPA (offset enables "Load more").
         lim = (self.request.query_params.get('limit') or '').strip()
+        off = (self.request.query_params.get('offset') or '').strip()
         if lim.isdigit():
             try:
                 n = int(lim)
                 if 1 <= n <= 500:
-                    qs = qs[:n]
+                    if off.isdigit() and int(off) > 0:
+                        qs = qs[int(off):int(off) + n]
+                    else:
+                        qs = qs[:n]
             except Exception:
                 pass
         return qs
@@ -1424,8 +1428,10 @@ class AnnouncementViewSet(viewsets.ModelViewSet):
         if not is_staff:
             data = [a for a in data if a.get('is_published') and audience_ok(a) and active_ok(a)]
         else:
-            # staff sees drafts, but still respects archive/expiry unless they include them.
-            data = [a for a in data if audience_ok(a) and active_ok(a)]
+            # Staff (authors/admins) manage announcements for every audience, so
+            # they see all of them — audience filtering would hide the very
+            # announcements they just created for parents/teachers.
+            data = [a for a in data if active_ok(a)]
 
         return Response(data)
 

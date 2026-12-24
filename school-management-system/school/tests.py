@@ -14,7 +14,7 @@ from django.contrib.auth.models import User
 from django.db import connection, OperationalError
 from django.http import HttpResponse
 from django.core.cache import cache
-from django.test import Client, TransactionTestCase
+from django.test import Client, TestCase, TransactionTestCase
 from django.test import override_settings
 from django.utils import timezone
 from rest_framework.response import Response
@@ -1994,3 +1994,17 @@ class ChatMessageStorageErrorTests(TransactionTestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.data['code'], 'chat_storage_unavailable')
         self.assertIn('Chat is temporarily unavailable', response.data['detail'])
+
+
+class HealthEndpointTests(TestCase):
+    """The unauthenticated /healthz/ probe must stay cheap and public."""
+
+    def test_healthz_returns_ok_json_without_authentication(self):
+        from django.test import Client
+
+        response = Client().get('/healthz/')
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload['status'], 'ok')
+        self.assertEqual(payload['database'], 'ok')

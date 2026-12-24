@@ -976,6 +976,64 @@ class PaymentViewSet(viewsets.ModelViewSet):
         fn = f"receipt_{p.receipt_number or p.id}.pdf"
         return FileResponse(pdf_buffer, as_attachment=False, filename=fn, content_type='application/pdf')
 
+    @action(detail=False, methods=['get'], url_path='day-close')
+    def day_close(self, request):
+        """Bursar end-of-day summary: totals per payment channel for one day,
+        with the payment list so the desk can reconcile against physical cash,
+        MoMo/Airtel statements and bank slips before closing."""
+        from datetime import datetime as _dt, time as _time
+        from django.db.models import F, Sum
+
+        role = get_role(request.user)
+        if role in ('parent', 'student'):
+            return Response({'detail': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+
+        d = (request.query_params.get('date') or '').strip()
+        if d:
+            try:
+                day = timezone.localdate() if d == 'today' else _dt.strptime(d, '%Y-%m-%d').date()
+            except Exception:
+                return Response({'detail': 'Invalid date. Use YYYY-MM-DD or "today".'},
+                                status=status.HTTP_400_BAD_REQUEST)
+        else:
+            day = timezone.localdate()
+
+        day_start = timezone.make_aware(_dt.combine(day, _time.min))
+        day_end = day_start + timedelta(days=1)
+        qs = Payment.objects.filter(received_at__gte=day_start, received_at__lt=day_end)
+        # Reversed/failed money never entered the drawer, so exclude it from totals
+        # but keep a count so the bursar knows it happened.
+        counted = qs.exclude(status__in=('reversed', 'failed', 'cancelled'))
+        excluded_count = qs.filter(status__in=('reversed', 'failed', 'cancelled')).count()
+
+        METHOD_LABELS = {
+            'cash': 'Cash',
+            'mtn_momo': 'MTN MoMo',
+            'airtel_money': 'Airtel Money',
+            'bank': 'Bank',
+        }
+        channels = []
+        for key, label in METHOD_LABELS.items():
+            rows = counted.filter(method=key)
+            total = rows.aggregate(t=Sum('amount'))['t'] or 0
+            channels.append({'method': key, 'label': label, 'total': str(total), 'count': rows.count()})
+
+        payments = counted.order_by('received_at').values(
+            'id', 'amount', 'method', 'status', 'receipt_number', 'reference', 'received_at',
+            student_name=F('student__first_name'), student_last=F('student__last_name'),
+            student_id_no=F('student__student_id'),
+        )
+
+        return Response({
+            'date': str(day),
+            'channels': channels,
+            'grand_total': str(counted.aggregate(t=Sum('amount'))['t'] or 0),
+            'count': counted.count(),
+            'excluded_count': excluded_count,
+            'payments': list(payments),
+        })
+
+
     @action(detail=True, methods=['post'], url_path='reject')
     def reject(self, request, pk=None):
         p = self.get_object()

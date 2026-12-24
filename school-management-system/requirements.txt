@@ -1,17 +1,19 @@
-Django
-djangorestframework
-django-allauth
-django-cors-headers
-Pillow
-requests
-reportlab
-twilio
-python-decouple
-gunicorn
-qrcode # Added for QR code generation
-whitenoise
-dj-database-url
-psycopg[binary]
+# Exact pins for reproducible builds (matched to the versions the app is
+# tested with; Python 3.12). Update deliberately, then re-run the test suite.
+Django==6.1.4
+djangorestframework==3.18.3
+django-allauth==65.23.3
+django-cors-headers==4.9.0
+Pillow==11.3.0
+requests==2.32.5
+reportlab==4.4.9
+twilio==9.14.1
+python-decouple==3.8
+gunicorn==27.0.1
+qrcode==8.2
+whitenoise==6.12.0
+dj-database-url==3.2.0
+psycopg[binary]==3.3.11
 # Required for allauth/google login JWT
-cryptography
-# django-storages[boto3]  # Optional S3 storage support; enable only if you need AWS S3 and have internet access.
+cryptography==44.0.3
+# django-storages[boto3]==1.14.6  # Optional S3 media storage; enable with USE_S3=True.

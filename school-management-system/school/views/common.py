@@ -2547,12 +2547,39 @@ class SimpleFilterMixin:
     simple_filters = []
     search_fields = []
 
+    @staticmethod
+    def _coerce_filter_value(model, field_name, raw_value):
+        """Coerce ?field=value strings to the model field's type.
+
+        Boolean fields are the common trap: clients send ?is_active=true and
+        qs.filter(is_active='true') raises ValueError/ValidationError. Same for
+        integer fields sent as strings they cannot parse cleanly.
+        """
+        try:
+            field = model._meta.get_field(field_name)
+        except Exception:
+            return raw_value
+        try:
+            from django.db.models import BooleanField, IntegerField, FloatField, DecimalField
+        except Exception:
+            return raw_value
+        sval = str(raw_value).strip()
+        if isinstance(field, BooleanField):
+            return sval.lower() in ('1', 'true', 't', 'yes', 'y', 'on')
+        if isinstance(field, (IntegerField, FloatField, DecimalField)):
+            try:
+                return field.to_python(sval)
+            except Exception:
+                return raw_value
+        return raw_value
+
     def get_queryset(self):
         qs = super().get_queryset()
         params = self.request.query_params
         for f in self.simple_filters:
             v = (params.get(f) or '').strip()
             if v:
+                v = self._coerce_filter_value(qs.model, f, v)
                 try:
                     qs = qs.filter(**{f: v})
                 except (ValueError, TypeError) as e:

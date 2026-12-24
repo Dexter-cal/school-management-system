@@ -7,6 +7,9 @@
 db.sqlite3
 *.sqlite3
 *.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+qa_*.sqlite3
 
 # Logs (contain identifiers, IPs)
 debug.log
@@ -15,7 +18,9 @@ debug.log
 # Django runtime artifacts
 staticfiles/
 media/
+backups/
 celerybeat-schedule
+qa_screens/
 
 # Python
 __pycache__/

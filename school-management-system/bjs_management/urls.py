@@ -23,6 +23,8 @@ from django.conf.urls.static import static
 
 from django.http import HttpResponse
 
+from .views import healthz
+
 def security_txt(request):
     content = """Contact: mailto:security@bitende.com
 Expires: 2027-12-31T23:59:59.000Z
@@ -31,6 +33,8 @@ Preferred-Languages: en
     return HttpResponse(content, content_type="text/plain")
 
 urlpatterns = [
+    # Unauthenticated readiness probe (Docker HEALTHCHECK / Render healthCheckPath).
+    path("healthz/", healthz, name="healthz"),
     path(".well-known/security.txt", security_txt),
     path("admin/", admin.site.urls),
     path("accounts/", include("allauth.urls")),

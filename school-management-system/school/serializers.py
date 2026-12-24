@@ -112,6 +112,11 @@ class SchoolClassSerializer(serializers.ModelSerializer):
         model = SchoolClass
         fields = '__all__'
 
+    def validate_annual_fee(self, value):
+        if value is not None and value < 0:
+            raise serializers.ValidationError('Annual fee cannot be negative.')
+        return value
+
 
 class SubjectSerializer(serializers.ModelSerializer):
     class Meta:
@@ -149,6 +154,18 @@ class StudentSerializer(serializers.ModelSerializer):
         fields = '__all__' # Will now include new fields like conduct_grade, head_teacher_remarks
         # IDs and auto-managed timestamps should not be edited from the client.
         read_only_fields = ('student_id', 'enrollment_date')
+
+    def validate_dob(self, value):
+        from datetime import date as _date
+        if not value:
+            return value
+        today = _date.today()
+        if value > today:
+            raise serializers.ValidationError('Date of birth cannot be in the future.')
+        age = today.year - value.year - ((today.month, today.day) < (value.month, value.day))
+        if age > 90:
+            raise serializers.ValidationError('Date of birth looks unrealistic — please check it (more than 90 years old).')
+        return value
 
     def get_class_teacher(self, obj):
         """
@@ -200,6 +217,25 @@ class FeeStructureSerializer(serializers.ModelSerializer):
     class Meta:
         model = FeeStructure
         fields = '__all__'
+
+    def validate_amount(self, value):
+        if value is None or value < 0:
+            raise serializers.ValidationError('Fee amount cannot be negative.')
+        return value
+
+    def validate_year(self, value):
+        if value is None or not (2000 <= int(value) <= 2100):
+            raise serializers.ValidationError('Year must be between 2000 and 2100.')
+        return int(value)
+
+    def validate_term(self, value):
+        try:
+            tv = int(value)
+        except (TypeError, ValueError):
+            raise serializers.ValidationError('Term must be a number.')
+        if tv not in (1, 2, 3):
+            raise serializers.ValidationError('Term must be 1, 2 or 3.')
+        return tv
 
 
 class ExamPaperSerializer(serializers.ModelSerializer):
@@ -552,6 +588,13 @@ class PaymentSerializer(serializers.ModelSerializer):
     def validate_amount(self, value):
         if value is None or value <= 0:
             raise serializers.ValidationError('Amount must be greater than zero.')
+        # Guard against silently-coerced input: "1e5" parses as Decimal 100000,
+        # "12abc000" style junk must never become money.
+        raw = getattr(self.initial_data, 'get', lambda k, d=None: None)('amount')
+        if raw is not None:
+            s = str(raw).strip().replace(',', '').replace(' ', '')
+            if not s.isdigit() and not (s.count('.') <= 1 and s.replace('.', '').isdigit()):
+                raise serializers.ValidationError('Enter a plain amount, e.g. 50000 or 50000.50.')
         return value
 
     def validate(self, attrs):

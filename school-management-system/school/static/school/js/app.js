@@ -2020,7 +2020,14 @@ async function loadPage(page, el, label) {
         }
 
         if (role === 'parent') {
-            const kids = await API.fetch('/students/mine/');
+            const attQs = (dashboardActiveTerm && dashboardActiveTerm.academic_year)
+                ? `?year=${encodeURIComponent(dashboardActiveTerm.academic_year)}&term=${encodeURIComponent(dashboardActiveTerm.term_number || 1)}`
+                : '';
+            const [kids, recentAtt, timetableRows] = await Promise.all([
+                API.fetch('/students/mine/').catch(() => []),
+                API.fetch(`/attendance/${attQs}`).catch(() => []),
+                API.fetch('/timetable/').catch(() => []),
+            ]);
             const byClass = (kids || []).reduce((acc, s) => {
                 const k = `${s.current_class_level || '-'}${s.section || ''}`.trim();
                 const key = k || '-';
@@ -2040,7 +2047,34 @@ async function loadPage(page, el, label) {
                         ${ct.phone ? ` · ${escapeHtml(ct.phone)}` : ''}
                         ${ct.email ? ` · ${escapeHtml(ct.email)}` : ''}
                       </div>` : '';
-                    return `<div class="ri"><div class="ri-info"><div class="rn">${escapeHtml((s.first_name || '') + ' ' + (s.last_name || ''))}</div><div class="rd">${escapeHtml(s.student_id || '')}</div>${ctHtml}</div><div class="ri-end"><button class="btn btn-xs btn-ghost" onclick="openStudentHistory(${s.id})">History</button></div></div>`;
+                    // Per-child attendance summary (last rows from the term so far).
+                    const rows = (recentAtt || []).filter(a => a.student === s.id);
+                    const present = rows.filter(a => (a.status || '').toLowerCase() === 'present').length;
+                    const late = rows.filter(a => (a.status || '').toLowerCase() === 'late').length;
+                    const absent = rows.filter(a => ['absent'].includes((a.status || '').toLowerCase())).length;
+                    const excused = rows.filter(a => (a.status || '').toLowerCase() === 'excused').length;
+                    const days = rows.length;
+                    const pct = days ? Math.round(((present + late) / days) * 100) : null;
+                    const attHtml = days ? `
+                      <div class="rd">Attendance so far: <strong>${pct}%</strong> <span class="sub">(${present} present · ${late} late · ${absent} absent · ${excused} excused across ${days} recorded days)</span></div>` : `
+                      <div class="rd sub">No attendance recorded yet for this term.</div>`;
+                    // This child's class timetable (compact day rows).
+                    const tt = (timetableRows || []).filter(t =>
+                        (s.current_class && String(t.school_class) === String(s.current_class)) &&
+                        (!t.section || (t.section || '').toUpperCase() === (s.section || '').toUpperCase()));
+                    const ttDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+                    const ttHtml = tt.length ? `
+                      <div class="rd" style="margin-top:6px"><span class="badge blue">Timetable</span>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+                          ${ttDays.map(day => {
+                              const items = tt.filter(t => (t.day_of_week || '').toLowerCase().startsWith(day.slice(0, 3).toLowerCase()))
+                                  .sort((a, b) => (a.start_time || '').localeCompare(b.start_time || ''));
+                              if (!items.length) return '';
+                              return `<div style="min-width:150px"><div style="font-weight:800;font-size:11px">${day}</div>${items.map(i => `<div class="sub">${escapeHtml((i.start_time || '').slice(0,5))} ${escapeHtml(i.subject_name || i.subject || '')}</div>`).join('')}</div>`;
+                          }).join('')}
+                        </div>
+                      </div>` : '';
+                    return `<div class="ri"><div class="ri-info"><div class="rn">${escapeHtml((s.first_name || '') + ' ' + (s.last_name || ''))}</div><div class="rd">${escapeHtml(s.student_id || '')}</div>${attHtml}${ttHtml}${ctHtml}</div><div class="ri-end"><button class="btn btn-xs btn-ghost" onclick="openStudentHistory(${s.id})">History</button></div></div>`;
                 }).join('');
                 return `<div class="card" style="margin-bottom:12px"><div class="card-head"><div class="card-title">Class ${escapeHtml(k)}</div><div class="sub">${arr.length} child(ren)</div></div><div class="card-body">${list || ''}</div></div>`;
             }).join('');
@@ -2049,12 +2083,12 @@ async function loadPage(page, el, label) {
                 <div class="page-hero"><div class="page-title">Parent Dashboard</div></div>
                 ${renderSchoolCalendarBanner(dashboardActiveTerm, dashboardEvents)}
                 <div class="card" style="border-left:4px solid var(--m)"><div class="card-body">
-                  <div style="font-size:12px;color:var(--66)">Your parent username is your phone number: <strong style="color:var(--1a)">${escapeHtml(currentUser.username || '')}</strong>. If you have multiple children, they will all appear below.</div>
+                  <div style="font-size:12px;color:var(--66)">Signed in as <strong style="color:var(--1a)">${escapeHtml(currentUser.username || '')}</strong>. Every linked child appears below with their attendance and class timetable. If a child is missing, ask the school office to link them to your account.</div>
                   <div style="height:10px"></div>
                   <button class="btn btn-primary" onclick="loadPage('my_fees',null,'Fees & Payments')">View Fees & Payments</button>
                 </div></div>
                 <div style="height:12px"></div>
-                ${groups || `<div class="card"><div class="card-body">No linked students found.${(!dashboardActiveTerm || !dashboardActiveTerm.academic_year) ? ' There is also no active term — the school must start a term before fee tracking works.' : ''}</div></div>`}
+                ${groups || noStudentRecordsMessage('parent')}
               </div>`;
             return;
         }
@@ -2504,9 +2538,19 @@ async function loadPage(page, el, label) {
             </td>
           </tr>`).join('');
 
+        // Clear explanation instead of a silent "Students: 0" workspace: the
+        // usual cause is that no Teacher profile / class assignment is linked.
+        const myClassEmpty = !(students || []).length ? `
+          <div class="card" style="border-left:4px solid var(--rd,#C62828);margin-bottom:12px"><div class="card-body">
+            <div style="font-weight:800;margin-bottom:4px">No students are assigned to you yet</div>
+            <div class="sub" style="line-height:1.6">This usually means your staff profile is not linked to a class, or no students are in that class yet.<br>
+            Ask the administrator (Settings → Teachers) to make you the class teacher of your class/section. Attendance and marks entry unlock as soon as students appear here.</div>
+          </div></div>` : '';
+
         main.innerHTML = `
           <div class="page">
             <div class="page-hero"><div class="page-title">My Class</div></div>
+            ${myClassEmpty}
 
             <div class="card" style="border-left:4px solid var(--m)"><div class="card-body">
               <div id="mc-stats" class="sub" style="margin-bottom:8px">Loading summary...</div>
@@ -3912,6 +3956,20 @@ async function loadPage(page, el, label) {
             const pin = a.is_pinned ? '<span class="badge green">pinned</span>' : '';
             const arch = a.is_archived ? '<span class="badge red">archived</span>' : '';
             const exp = a.expires_at ? `<span class="badge">expires</span> <span class="sub mono">${String(a.expires_at).slice(0, 16).replace('T',' ')}</span>` : '';
+            const title = (a.title || '').trim() || '(untitled)';
+            const snippet = escapeHtml((a.body || '').replace(/\s+/g, ' ').slice(0, 90)) + (((a.body || '').length > 90) ? '…' : '');
+            return `<tr>
+              <td><div style="font-weight:800">${escapeHtml(title)}</div><div class="sub">${snippet}</div></td>
+              <td>${escapeHtml(aud)}</td>
+              <td style="white-space:nowrap">${pub} ${pin} ${arch} ${exp}</td>
+              <td class="mono">${a.created_at ? escapeHtml(String(a.created_at).slice(0, 10)) : ''}</td>
+              <td style="white-space:nowrap">
+                <button class="btn btn-ghost" onclick="openAnnouncementEdit(${a.id})">Edit</button>
+                <button class="btn btn-ghost" onclick="announcementQuickToggle(${a.id},'pin')">${a.is_pinned ? 'Unpin' : 'Pin'}</button>
+                <button class="btn btn-ghost" onclick="announcementQuickToggle(${a.id},'archive')">${a.is_archived ? 'Restore' : 'Archive'}</button>
+                <button class="btn btn-ghost" onclick="announcementShare(${a.id})" title="Share via WhatsApp">Share</button>
+              </td>
+            </tr>`;
         }).join('');
 
         const readerView = ['parent', 'student'].includes(role);
@@ -3921,8 +3979,8 @@ async function loadPage(page, el, label) {
             .slice(0, 40).map(a => `
               <div class="ann-card ${a.is_pinned ? 'pinned' : ''}">
                 ${a.image_url ? `<img alt="" src="${escapeHtml(a.image_url)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:10px">` : ''}
-                <h4>${escapeHtml(a.title || 'Announcement')}</h4>
-                <div class="ann-body">${escapeHtml(a.body || '')}</div>
+                <h4>${escapeHtml((a.title || '').trim() || '(untitled announcement)')}</h4>
+                <div class="ann-body">${escapeHtml(a.body || '').replace(/\n/g, '<br>')}</div>
                 <div class="ann-meta">
                   ${a.created_at ? `<span>Posted ${escapeHtml(formatDateTime(a.created_at))}</span>` : ''}
                   ${a.is_pinned ? '<span class="badge green">pinned</span>' : ''}
@@ -4091,7 +4149,10 @@ async function loadPage(page, el, label) {
         if (days) qs.set('since_days', days);
         qs.set('limit', '200');
         const logs = await API.fetch(`/audit-logs/${qs.toString() ? ('?' + qs.toString()) : ''}`);
-        const rows = (logs || []).slice(0, 200).map(l => `<tr><td>${l.timestamp || ''}</td><td>${l.event_type || ''}</td><td>${l.user_username || ''}</td><td>${l.ip_address || ''}</td><td style="font-size:12px;color:var(--66)">${escapeHtml(l.details || '')}</td></tr>`).join('');
+        // Keep state for the Load more button (offset pagination against the API).
+        AUDIT_STATE = { offset: (logs || []).length, rows: (logs || []).slice(), q, ev, days };
+        const canLoadMore = (logs || []).length >= 200;
+        const auditRows = (logs || []).map(l => `<tr><td>${l.timestamp || ''}</td><td>${l.event_type || ''}</td><td>${l.user_username || ''}</td><td>${l.ip_address || ''}</td><td style="font-size:12px;color:var(--66)">${escapeHtml(l.details || '')}</td></tr>`).join('');
         main.innerHTML = `
             <div class="page">
                 <div class="page-hero"><div class="page-title">Audit Logs</div></div>
@@ -4847,7 +4908,7 @@ async function loadPage(page, el, label) {
         main.innerHTML = `
           <div class="page">
             <div class="page-hero"><div class="page-title">Report Cards</div></div>
-            ${(!(kids || []).length) ? '<div class="card"><div class="card-body">No linked students found.</div></div>' : ''}
+            ${(!(kids || []).length) ? noStudentRecordsMessage(role) : ''}
             ${((kids || []).length > 1) ? `<div class="card"><div class="card-body"><div class="field" style="margin:0"><label>Child</label><select class="field-select" id="mr-stu">${childOpts}</select></div></div></div>` : `<input type="hidden" id="mr-stu" value="${((kids || [])[0] || {}).id || ''}">`}
             <div class="card"><div class="card-body">
               <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
@@ -4962,14 +5023,22 @@ async function loadPage(page, el, label) {
             main.innerHTML = `<div class="page"><div class="card"><div class="card-body">Only teachers can access this page.</div></div></div>`;
             return;
         }
-        const data = await API.fetch('/staff-payroll/my-summary/').catch(() => null);
+        const payErr = await API.fetch('/staff-payroll/my-summary/').then((d) => [d, null]).catch((e) => [null, e]);
+        const data = payErr[0];
+        const payErrDetail = payErr[1];
         const latestSalary = data && data.latest_salary ? data.latest_salary : null;
         const latestPayroll = data && data.latest_payroll ? data.latest_payroll : null;
         const salaryRows = ((data && data.salary_history) || []).map(row => `<tr><td>${escapeHtml(row.term_display || '')}</td><td>UGX ${fmt(Number(row.base_salary || 0).toFixed(0))}</td><td>${escapeHtml(row.payment_status || '')}</td><td>${escapeHtml(row.paid_date ? formatDateTime(row.paid_date) : '-')}</td></tr>`).join('') || `<tr><td colspan="4" style="color:var(--99)">No salary history yet.</td></tr>`;
         const allowanceRows = ((data && data.allowance_history) || []).map(row => `<tr><td>${escapeHtml(row.term_display || '')}</td><td>${escapeHtml(row.allowance_type || '')}</td><td>UGX ${fmt(Number(row.amount || 0).toFixed(0))}</td><td>${row.is_paid ? 'Paid' : 'Pending'}</td></tr>`).join('') || `<tr><td colspan="4" style="color:var(--99)">No allowances yet.</td></tr>`;
+        // A failed payroll lookup (e.g. no staff profile linked yet) must show a
+        // clear explanation, not UGX 0 balances that look like unpaid salaries.
+        const payWarn = (!data && payErrDetail)
+            ? `<div class="badge" style="margin-bottom:12px;display:block;padding:10px 12px">Payroll profile not found${(payErrDetail && payErrDetail.detail) ? ` — ${escapeHtml(String(payErrDetail.detail))}` : ''}. Ask the administrator to link your staff profile, then reload this page.</div>`
+            : '';
         main.innerHTML = `
           <div class="page">
             <div class="page-hero"><div class="page-title">My Pay</div></div>
+            ${payWarn}
             <div class="stats stats-3" style="margin-bottom:12px">
               <div class="stat-card"><div class="stat-num">UGX ${fmt(Number((latestSalary && latestSalary.base_salary) || 0).toFixed(0))}</div><div class="stat-label">Latest Base Salary</div><div class="stat-accent blue"></div></div>
               <div class="stat-card"><div class="stat-num">UGX ${fmt(Number((latestPayroll && latestPayroll.net_amount) || 0).toFixed(0))}</div><div class="stat-label">Latest Net Pay</div><div class="stat-accent green"></div></div>
@@ -5396,7 +5465,7 @@ async function loadPage(page, el, label) {
                   </div>
                 </div>
               </div>` : ''}
-            ${cards || `<div class="card"><div class="card-body">No linked students found.</div></div>`}
+            ${cards || noStudentRecordsMessage(role)}
           </div>`;
         const filterEl = document.getElementById('fees-student-filter');
         if (filterEl && selectedStudentFilter) filterEl.value = selectedStudentFilter;
@@ -8253,6 +8322,36 @@ async function openAnnouncementAdd() {
     flash('Ready to create announcement.');
 }
 
+// Open WhatsApp's share sheet with prefilled text (works on phone + WhatsApp Web on desktop).
+function shareViaWhatsApp(text) {
+    const url = 'https://wa.me/?text=' + encodeURIComponent(String(text || '').slice(0, 1500));
+    window.open(url, '_blank', 'noopener');
+}
+
+async function announcementShare(id) {
+    try {
+        const a = await API.fetch(`/announcements/${id}/`);
+        shareViaWhatsApp(`${(a.title || 'School announcement')}\n\n${a.body || ''}`);
+    } catch (e) {
+        flash((e && e.detail) || 'Could not load announcement to share.');
+    }
+}
+
+async function announcementQuickToggle(id, field) {
+    try {
+        const a = await API.fetch(`/announcements/${id}/`);
+        const payload = {};
+        if (field === 'pin') payload.is_pinned = !a.is_pinned;
+        if (field === 'archive') payload.is_archived = !a.is_archived;
+        await API.fetch(`/announcements/${id}/`, { method: 'PATCH', body: JSON.stringify(payload) });
+        if (field === 'pin') flash(payload.is_pinned ? 'Pinned to the top.' : 'Unpinned.');
+        else flash(payload.is_archived ? 'Archived.' : 'Restored from archive.');
+        loadPage('announcements');
+    } catch (e) {
+        flash((e && e.detail) || 'Could not update the announcement.');
+    }
+}
+
 async function openAnnouncementEdit(id) {
     const a = await API.fetch(`/announcements/${id}/`);
     document.getElementById('an-id').value = a.id;
@@ -9022,6 +9121,22 @@ function confirmActionOk() {
     if (cb) cb();
 }
 
+// Shared, role-aware explanation for "we found no student records" — used by
+// fees, report cards and other parent/student pages so a missing link is never
+// a silent dead end.
+function noStudentRecordsMessage(role) {
+    if (role === 'student') {
+        return `<div class="card"><div class="card-body">
+          <div style="font-weight:800;margin-bottom:4px">We could not find your student record</div>
+          <div class="sub" style="line-height:1.6">Your portal username must match your admission number (for example BJS-2026-0001). If you just enrolled or your admission number changed, ask the school office to check your record — they can fix the link in a minute.</div>
+        </div></div>`;
+    }
+    return `<div class="card"><div class="card-body">
+      <div style="font-weight:800;margin-bottom:4px">No children are linked to this account yet</div>
+      <div class="sub" style="line-height:1.6">The school office links children to parent accounts (usually by your phone number). Once linked, fees, report cards and announcements for each child appear here.</div>
+    </div></div>`;
+}
+
 async function myReportsView() {
     const sid = document.getElementById('mr-stu')?.value;
     const termPair = (document.getElementById('mr-term')?.value || '').split('|');
@@ -9048,7 +9163,7 @@ async function myReportsView() {
               <div class="stats stats-3" style="margin:0">
                 <div class="stat-card"><div class="stat-num">${fmt(Number(s.overall_average || 0).toFixed(1))}%</div><div class="stat-label">Overall Average</div><div class="stat-accent blue"></div></div>
                 <div class="stat-card"><div class="stat-num">${escapeHtml(String(s.class_position || '-'))}</div><div class="stat-label">Class Position</div><div class="stat-accent gold"></div></div>
-                <div class="stat-card"><div class="stat-num">${escapeHtml(String(s.total_marks || s.marks_count || '-'))}</div><div class="stat-label">Marks Counted</div><div class="stat-accent green"></div></div>
+                <div class="stat-card"><div class="stat-num">${fmt(Number(s.exam_entries_count || 0))}</div><div class="stat-label">Marks Counted</div><div class="stat-accent green"></div></div>
               </div>
               <div style="height:10px"></div>
               ${trend}
@@ -9064,18 +9179,26 @@ async function myReportsView() {
     }
 }
 
-function myReportsPdf() {
+async function myReportsPdf() {
     const sid = document.getElementById('mr-stu')?.value;
     const termPair = (document.getElementById('mr-term')?.value || '').split('|');
     if (!sid || !termPair[0]) { flashError('Choose a child and term first.'); return; }
-    // Parent/student branch inside downloadReportCard handles held-results UX.
-    const rcStu = document.getElementById('rc-stu');
-    const rcTerm = document.getElementById('rc-term');
-    const rcYear = document.getElementById('rc-year');
-    // Temporarily borrow the hidden report-card modal fields if present.
-    if (rcStu) { rcStu.value = sid; }
-    if (rcTerm) rcTerm.value = termPair[0];
-    if (rcYear) rcYear.value = termPair[1];
+    // Preflight: surface held results / missing marks as a clear message
+    // instead of opening a blank or erroring PDF tab silently.
+    try {
+        const s = await API.fetch(`/report-cards/summary/${sid}/${termPair[0]}/${termPair[1]}/`);
+        if (s && s.results_blocked) {
+            flashError(`PDF blocked: ${s.results_block_reason || 'The school is holding results until fees are cleared.'}`);
+            return;
+        }
+        if (s && Number(s.exam_entries_count || 0) === 0 && Number(s.subjects_count || 0) === 0) {
+            flashError('No marks have been entered for this term yet — nothing to print.');
+            return;
+        }
+    } catch (e) {
+        flashError((e && e.detail) ? e.detail : 'Report card is not available yet.');
+        return;
+    }
     const url = `/api/report-cards/generate/${sid}/${termPair[0]}/${termPair[1]}/`;
     window.open(url, '_blank');
 }
@@ -9535,7 +9658,7 @@ async function openPaymentModal(studentId) {
             <div class="sub" id="pm-stu-picked"></div>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <div class="field" style="margin:0;flex:1;min-width:160px"><label>Amount (UGX)</label><input class="field-input" id="pm-amt" type="number" min="0" placeholder="e.g. 120000"></div>
+            <div class="field" style="margin:0;flex:1;min-width:160px"><label>Amount (UGX)</label><input class="field-input" id="pm-amt" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 120000 or 120,000"></div>
             <div class="field" style="margin:0;min-width:130px"><label>Term</label>
               <select class="field-select" id="pm-term">
                 <option value="1" ${defTerm===1?'selected':''}>Term 1</option>
@@ -9559,6 +9682,7 @@ async function openPaymentModal(studentId) {
             <div class="field" style="margin:0;flex:1;min-width:200px"><label>Notes (optional)</label><input class="field-input" id="pm-notes" placeholder="Purpose, promise follow-up..."></div>
           </div>
         </div>
+        <div id="pm-err" class="badge red" style="display:none;margin-top:10px;width:100%;text-align:left"></div>
         <div class="modal-foot">
           <button class="btn btn-ghost" onclick="closeModal('modal-payment-quick')">Cancel</button>
           <button class="btn btn-primary" id="pm-save" onclick="savePayment()">Record Payment</button>
@@ -9646,16 +9770,45 @@ function mountStudentPicker(inputId, resultsId, hiddenId, pickedId, ledgerFetche
     input.addEventListener('blur', () => setTimeout(() => { results.style.display = 'none'; }, 180));
 }
 
+function setPaymentModalError(msg) {
+    const el = document.getElementById('pm-err');
+    if (!el) return;
+    if (msg) { el.textContent = msg; el.style.display = 'block'; }
+    else { el.textContent = ''; el.style.display = 'none'; }
+}
+
+// Strict money parsing: accepts "50000", "50,000", "50 000", "50000.50".
+// Rejects anything else ("12abc000", "1e5", "", negatives) instead of silently
+// coercing to a different amount — silent coercion is how money goes missing.
+function parsePaymentAmount(raw) {
+    const original = String(raw || '').trim();
+    if (!original) return { error: 'Enter the amount paid.' };
+    if (!/^[0-9][0-9 ,.]*$/.test(original)) {
+        return { error: 'Use digits only — e.g. 50000 or 50,000. Letters and shortcuts like 1e5 are not allowed.' };
+    }
+    const cleaned = original.replace(/[ ,]/g, '');
+    if (!/^\d{1,9}(\.\d{1,2})?$/.test(cleaned)) {
+        return { error: 'That does not look like a valid UGX amount. Use e.g. 50000 or 50000.50.' };
+    }
+    const n = Number(cleaned);
+    if (!isFinite(n) || n <= 0) return { error: 'Amount must be greater than zero.' };
+    if (n > 1000000000) return { error: 'Amount is too large — double-check it.' };
+    return { value: cleaned };
+}
+
 async function savePayment() {
+    setPaymentModalError('');
     const student = PAY_PICKER.studentId || document.getElementById('pm-stu-id')?.value;
-    const amount = (document.getElementById('pm-amt')?.value || '').trim();
+    const amountRaw = (document.getElementById('pm-amt')?.value || '').trim();
+    const parsedAmount = parsePaymentAmount(amountRaw);
     const academic_year = parseInt(document.getElementById('pm-year')?.value || '', 10) || null;
     const term_number = parseInt(document.getElementById('pm-term')?.value || '', 10) || null;
     const method = document.getElementById('pm-method')?.value || 'cash';
     const reference = (document.getElementById('pm-ref')?.value || '').trim();
     const notes = (document.getElementById('pm-notes')?.value || '').trim();
-    if (!student) { flashError('Search and select a student first.'); return; }
-    if (!amount || Number(amount) <= 0) { flashError('Enter the amount paid.'); return; }
+    if (!student) { setPaymentModalError('Search and select a student first.'); return; }
+    if (parsedAmount.error) { setPaymentModalError(parsedAmount.error); return; }
+    const amount = parsedAmount.value;
     const btn = document.getElementById('pm-save');
     if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
     try {

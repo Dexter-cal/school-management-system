@@ -1,23 +1,51 @@
-version: '3.8'
+# Local Docker deployment: a small VPS or a developer laptop.
+#
+# - Defaults give you a working local stack (DEBUG=True, Postgres at db).
+# - For a real VPS deploy, copy .env.example to .env NEXT TO THIS FILE with
+#   DEBUG=False, a strong SECRET_KEY, and MOBILE_CALLBACK_SECRET set; compose
+#   picks up .env automatically for the ${...} defaults below.
 services:
   web:
     build: .
     ports:
-      - "8000:8000"
+      - "${PORT:-8000}:${PORT:-8000}"
     environment:
-      SECRET_KEY: "changeme"
-      DEBUG: "1"
-      DATABASE_URL: "postgresql://bjsuser:bjspassword@db:5432/bjsdb"
-      DB_SSL_REQUIRE: "False"
-      ALLOW_SQLITE_IN_PRODUCTION: "False"
-      PORT: "8000"
+      SECRET_KEY: ${SECRET_KEY:-}
+      DEBUG: ${DEBUG:-True}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://bjsuser:bjspassword@db:5432/bjsdb}
+      DB_CONN_MAX_AGE: ${DB_CONN_MAX_AGE:-600}
+      DB_SSL_REQUIRE: ${DB_SSL_REQUIRE:-False}
+      ALLOW_SQLITE_IN_PRODUCTION: ${ALLOW_SQLITE_IN_PRODUCTION:-False}
+      MOBILE_CALLBACK_SECRET: ${MOBILE_CALLBACK_SECRET:-}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-webmaster@bitendejuniorschool.com}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_PHONE_NUMBER: ${TWILIO_PHONE_NUMBER:-}
+      BOOTSTRAP_SUPERADMIN: ${BOOTSTRAP_SUPERADMIN:-False}
+      BOOTSTRAP_SUPERADMIN_USERNAME: ${BOOTSTRAP_SUPERADMIN_USERNAME:-admin}
+      BOOTSTRAP_SUPERADMIN_PASSWORD: ${BOOTSTRAP_SUPERADMIN_PASSWORD:-}
+      BOOTSTRAP_SUPERADMIN_EMAIL: ${BOOTSTRAP_SUPERADMIN_EMAIL:-admin@example.com}
+      SKIP_MIGRATIONS: ${SKIP_MIGRATIONS:-False}
+      SKIP_COLLECTSTATIC: ${SKIP_COLLECTSTATIC:-False}
+      PORT: ${PORT:-8000}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-3}
     volumes:
-      - .:/app
+      # Persist uploaded media (photos, receipts) across container rebuilds.
+      - media_data:/app/school-management-system/media
     working_dir: /app/school-management-system
+    restart: unless-stopped
     command: sh deploy-start.sh
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import os, urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '8000') + '/healthz/', timeout=4).status == 200 else 1)\" || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
 
   db:
     image: postgres:15
@@ -27,11 +55,13 @@ services:
       POSTGRES_PASSWORD: bjspassword
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U bjsuser"]
+      test: ["CMD-SHELL", "pg_isready -U bjsuser -d bjsdb"]
       interval: 10s
       timeout: 5s
       retries: 5
 
 volumes:
   postgres_data:
+  media_data:
